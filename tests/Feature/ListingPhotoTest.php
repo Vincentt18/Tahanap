@@ -56,6 +56,17 @@ class ListingPhotoTest extends TestCase
         $this->get(route('listings.search'))->assertSee('listings/1/full.webp');
     }
 
+    public function test_listing_photos_are_shown_in_a_carousel_with_controls_only_when_needed(): void
+    {
+        $listing = Listing::factory()->create();
+        $listing->photos()->create(['path' => 'listings/1/first.webp', 'kind' => 'image', 'is_cover' => true]);
+        $url = route('listings.show', $listing->slug);
+
+        $this->get($url)->assertOk()->assertSee('listings/1/first.webp')->assertDontSee('Next photo');
+        $listing->photos()->create(['path' => 'listings/1/second.webp', 'kind' => 'image']);
+        $this->get($url)->assertSee('Next photo')->assertSee('Photo 2 of 2')->assertSee('listings/1/second.webp');
+    }
+
     public function test_listing_cannot_have_more_than_the_maximum_number_of_photos(): void
     {
         Storage::fake('public');

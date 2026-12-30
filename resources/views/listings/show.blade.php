@@ -50,11 +50,7 @@
         <section data-scroll-reveal class="mt-7" aria-labelledby="gallery-heading">
             <h2 id="gallery-heading" class="mb-3 text-xl font-bold text-[#123f42]">{{ __('Photo gallery') }}</h2>
             @if ($listing->photos->isNotEmpty())
-                <div class="grid gap-3 sm:grid-cols-2">
-                    @foreach ($listing->photos as $photo)
-                        <img src="{{ $photo->url() }}" loading="lazy" alt="{{ $photo->alt_text ?? $listing->title }}" class="{{ $loop->first ? 'aspect-[16/10] sm:row-span-2 sm:aspect-auto' : 'aspect-[16/10]' }} w-full rounded-3xl object-cover">
-                    @endforeach
-                </div>
+                @include('listings.photo-carousel')
             @elseif ($listing->tourPhoto)
                 <img src="{{ $listing->tourPhoto->thumbnailUrl() }}" alt="{{ __('Panoramic room image for :title', ['title' => $listing->title]) }}" class="aspect-[16/8] w-full rounded-3xl bg-[#eaf2ef] object-cover">
             @else
