@@ -78,7 +78,12 @@ class VisitSchedule
     public function book(Listing $listing, User $tenant, CarbonInterface $time, Closure $save, ?VisitRequest $except = null): mixed
     {
         return DB::transaction(function () use ($listing, $tenant, $time, $save, $except): mixed {
-            Listing::query()->whereKey($listing->getKey())->lockForUpdate()->first();
+            $currentListing = Listing::query()->whereKey($listing->getKey())->lockForUpdate()->first();
+
+            if (! $currentListing?->isPublished()) {
+                throw ValidationException::withMessages(['requested_at' => __('This listing is not public right now.')]);
+            }
+
             $openSlots = $this->openSlots($listing, $except);
 
             if ($openSlots !== null) {

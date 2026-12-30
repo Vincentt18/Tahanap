@@ -23,7 +23,8 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Reviews from tenants who say they went to a confirmed visit, public landlord replies, and listing reports
   for admins to review. When the landlord says the tenant did not come, an admin decides.
 - Reminders to the tenant and landlord in the 24 hours before a confirmed visit. Deleting a listing or an
-  account cancels its upcoming visits and tells the other person.
+  account, or taking down a reported listing, cancels its upcoming visits and tells the other person.
+- Changing or resetting a password signs the account out on every other device.
 - Saved searches (up to 10 per tenant) with a daily email about new matches.
 - Visiting hours per listing: tenants pick an open one-hour time, and can reschedule or
   cancel from their account.

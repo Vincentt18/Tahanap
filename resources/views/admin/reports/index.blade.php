@@ -25,6 +25,7 @@
                         <div class="min-w-0 flex-1">
                             <label for="reason-{{ $report->id }}" class="block text-sm font-semibold text-[#123f42]">{{ __('Reason sent to the landlord') }}</label>
                             <textarea id="reason-{{ $report->id }}" name="rejection_reason" rows="2" minlength="10" maxlength="1000" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">{{ (int) old('report_id') === $report->id ? old('rejection_reason') : '' }}</textarea>
+                            <p class="mt-1 text-xs leading-5 text-[#52676a]">{{ __('Taking it down also cancels upcoming visits and tells the tenants.') }}</p>
                             @if ((int) old('report_id') === $report->id)
                                 <x-input-error :messages="$errors->get('rejection_reason')" class="mt-1" />
                             @endif

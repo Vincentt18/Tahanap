@@ -5,9 +5,13 @@ namespace Tests\Feature;
 use App\Models\Listing;
 use App\Models\ListingReport;
 use App\Models\User;
+use App\Models\VisitRequest;
 use App\Notifications\ListingReviewed;
+use App\Notifications\VisitRequestCancelled;
+use App\Services\VisitSchedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class ListingReportTest extends TestCase
@@ -77,6 +81,43 @@ class ListingReportTest extends TestCase
             fn (ListingReviewed $notification): bool => $notification->reason === 'The photos are not of this place.',
         );
         $this->post($url, ['rejection_reason' => 'The photos are not of this place.'])->assertConflict();
+    }
+
+    public function test_take_down_cancels_upcoming_visits_and_warns_the_tenants(): void
+    {
+        Notification::fake();
+        $listing = Listing::factory()->create();
+        $visits = VisitRequest::factory()->for($listing)->count(2)->sequence(['status' => 'pending'], ['status' => 'confirmed'])->create();
+        $past = VisitRequest::factory()->for($listing)->attended()->create();
+        $declined = VisitRequest::factory()->for($listing)->create(['status' => 'declined']);
+        $elsewhere = VisitRequest::factory()->create(['status' => 'confirmed']);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->post(route('admin.reports.take-down', ListingReport::factory()->for($listing)->create()), ['rejection_reason' => 'This place does not exist.'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['cancelled', 'cancelled'], $visits->map(fn (VisitRequest $visit): string => $visit->fresh()->status)->all());
+        $this->assertSame(['confirmed', 'declined', 'confirmed'], [$past->fresh()->status, $declined->fresh()->status, $elsewhere->fresh()->status]);
+        Notification::assertSentTimes(VisitRequestCancelled::class, 2);
+        Notification::assertSentTo(
+            $visits->pluck('tenant'),
+            fn (VisitRequestCancelled $notification, array $channels, User $tenant): bool => in_array(
+                'An admin removed this listing after a report. Do not send any payment for it.',
+                $notification->toMail($tenant)->introLines,
+                true,
+            ),
+        );
+        Notification::assertSentTo($listing->landlord, fn (ListingReviewed $notification): bool => $notification->hasCancelledVisits);
+    }
+
+    public function test_a_visit_cannot_be_booked_while_the_listing_is_being_taken_down(): void
+    {
+        $listing = Listing::factory()->create();
+        $tenant = User::factory()->create();
+        Listing::query()->whereKey($listing->id)->update(['status' => 'rejected']);
+
+        $this->expectException(ValidationException::class);
+        app(VisitSchedule::class)->book($listing, $tenant, now()->addDay(), fn () => $this->fail('The visit was saved.'));
     }
 
     public function test_only_admins_can_manage_reports(): void

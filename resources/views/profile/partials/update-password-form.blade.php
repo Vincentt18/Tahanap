@@ -6,6 +6,7 @@
 
         <p class="mt-1 text-sm text-gray-600">
             {{ __('Ensure your account is using a long, random password to stay secure.') }}
+            {{ __('Changing it signs you out on your other devices.') }}
         </p>
     </header>
 

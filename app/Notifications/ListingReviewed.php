@@ -22,8 +22,11 @@ class ListingReviewed extends Notification implements ShouldQueue
 
     public bool $deleteWhenMissingModels = true;
 
-    public function __construct(public Listing $listing, public string $status, public ?string $reason = null)
+    public bool $hasCancelledVisits = false;
+
+    public function __construct(public Listing $listing, public string $status, public ?string $reason = null, bool $hasCancelledVisits = false)
     {
+        $this->hasCancelledVisits = $hasCancelledVisits;
         $this->afterCommit();
     }
 
@@ -51,6 +54,7 @@ class ListingReviewed extends Notification implements ShouldQueue
             ->subject(__('Your listing needs changes: :title', $title))
             ->line(__(':title is not public right now. Please review the feedback below.', $title))
             ->line(__('Admin feedback: :reason', ['reason' => $this->reason]))
+            ->lineIf($this->hasCancelledVisits, __('Upcoming visits to this listing were cancelled, and the tenants were told.'))
             ->action(__('Update your listing'), route('landlord.listings.edit', $this->listing));
     }
 

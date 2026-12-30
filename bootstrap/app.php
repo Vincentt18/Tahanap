@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AddSecurityHeaders::class);
+        $middleware->authenticateSessions();
         $middleware->web(append: [SetLocale::class, EnsureAccountIsActive::class, EnsureTwoStepSignIn::class]);
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

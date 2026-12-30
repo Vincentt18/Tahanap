@@ -7,6 +7,7 @@ use App\Http\Requests\RejectListingRequest;
 use App\Models\AdminAction;
 use App\Models\ListingReport;
 use App\Notifications\ListingReviewed;
+use App\Services\VisitCancellation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,17 +40,19 @@ class ListingReportController extends Controller
             ->with('status', 'Report dismissed.');
     }
 
-    public function takeDown(RejectListingRequest $request, ListingReport $report): RedirectResponse
+    public function takeDown(RejectListingRequest $request, ListingReport $report, VisitCancellation $visitCancellation): RedirectResponse
     {
         abort_unless($report->status === 'open', 409, 'This report was already handled.');
 
         $reason = $request->validated('rejection_reason');
+        $report->load('listing.landlord');
 
-        DB::transaction(function () use ($request, $report, $reason): void {
+        DB::transaction(function () use ($request, $report, $reason, $visitCancellation): void {
+            $cancelledVisitCount = $visitCancellation->cancelForListing($report->listing, isRemovedByAdmin: true);
             $report->listing->reject($reason);
             $report->listing->reports()->where('status', 'open')->update(['status' => 'resolved']);
             AdminAction::record($request->user(), 'listing_taken_down', $report->listing->title, $reason);
-            $report->listing->landlord->notify(new ListingReviewed($report->listing, 'rejected', $reason));
+            $report->listing->landlord->notify(new ListingReviewed($report->listing, 'rejected', $reason, $cancelledVisitCount > 0));
         });
 
         return redirect()

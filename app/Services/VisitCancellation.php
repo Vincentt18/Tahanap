@@ -23,30 +23,36 @@ class VisitCancellation
     }
 
     /**
-     * Cancel the upcoming visits to a listing and tell the tenants.
+     * Cancel the upcoming visits to a listing and tell the tenants. Holding the listing keeps a
+     * new visit from being booked in the meantime, so call this first in the transaction.
+     *
+     * @return int The number of cancelled visits.
      */
-    public function cancelForListing(Listing $listing): void
+    public function cancelForListing(Listing $listing, bool $isRemovedByAdmin = false): int
     {
-        $this->cancel(VisitRequest::query()->whereBelongsTo($listing), $listing->landlord);
+        Listing::query()->whereKey($listing->getKey())->lockForUpdate()->first();
+
+        return $this->cancel(VisitRequest::query()->whereBelongsTo($listing), $listing->landlord, $isRemovedByAdmin);
     }
 
     /**
      * @param  Builder<VisitRequest>  $visits
      */
-    private function cancel(Builder $visits, User $cancelledBy): void
+    private function cancel(Builder $visits, User $cancelledBy, bool $isRemovedByAdmin = false): int
     {
-        $visits->upcoming()
+        return $visits->upcoming()
             ->with(['tenant', 'listing.landlord'])
             ->get()
-            ->each(function (VisitRequest $visitRequest) use ($cancelledBy): void {
+            ->each(function (VisitRequest $visitRequest) use ($cancelledBy, $isRemovedByAdmin): void {
                 $visitRequest->update(['status' => 'cancelled']);
                 $otherPerson = $visitRequest->tenant->is($cancelledBy)
                     ? $visitRequest->listing->landlord
                     : $visitRequest->tenant;
 
                 if (! $otherPerson->isSuspended()) {
-                    $otherPerson->notify(new VisitRequestCancelled($visitRequest));
+                    $otherPerson->notify(new VisitRequestCancelled($visitRequest, $isRemovedByAdmin));
                 }
-            });
+            })
+            ->count();
     }
 }

@@ -26,13 +26,16 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
 
     public string $time;
 
+    public bool $isRemovedByAdmin = false;
+
     /**
      * Keep the details as text, so the notice is still sent after the visit is deleted.
      */
-    public function __construct(VisitRequest $visitRequest)
+    public function __construct(VisitRequest $visitRequest, bool $isRemovedByAdmin = false)
     {
         $this->title = $visitRequest->listing->title;
         $this->time = $visitRequest->requested_at->format('M j, Y g:i A');
+        $this->isRemovedByAdmin = $isRemovedByAdmin;
         $this->afterCommit();
     }
 
@@ -52,6 +55,7 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
             ->subject(__('Visit cancelled: :title', $details))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line(__('The visit to :title on :time was cancelled. Please do not go at that time.', $details))
+            ->lineIf($this->isRemovedByAdmin, __('An admin removed this listing after a report. Do not send any payment for it.'))
             ->action(__('Open your account'), route('dashboard'));
     }
 
@@ -60,6 +64,6 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
-        return $this->bellEntry('calendar', 'Visit cancelled: :title', ['title' => $this->title], 'dashboard');
+        return $this->bellEntry('calendar', $this->isRemovedByAdmin ? 'Visit cancelled, listing removed by an admin: :title' : 'Visit cancelled: :title', ['title' => $this->title], 'dashboard');
     }
 }
