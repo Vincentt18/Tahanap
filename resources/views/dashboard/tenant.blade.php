@@ -35,6 +35,7 @@
 
     <section class="rounded-3xl border border-[#e7e2d7] bg-white p-5 sm:p-6" aria-labelledby="tenant-visits-heading">
         <h2 id="tenant-visits-heading" class="text-lg font-bold text-[#123f42]">{{ __('Your visit requests') }}</h2>
+        <x-input-error :messages="$errors->get('attended')" class="mt-2" />
         @forelse ($tenantVisitRequests as $visitRequest)
             <article class="mt-3 rounded-2xl border border-[#e7e2d7] bg-[#fffefa] p-4">
                 @if ($visitRequest->listing->isPublished())
@@ -61,7 +62,8 @@
                         @endif
                     </div>
                 @endif
-                @if ($visitRequest->status === 'confirmed' && $visitRequest->requested_at->isPast() && $visitRequest->listing->isPublished())
+                <x-visit-attendance :visit-request="$visitRequest" class="mt-3" />
+                @if ($visitRequest->tookPlace() && $visitRequest->listing->isPublished())
                     <a href="{{ route('listings.show', $visitRequest->listing->slug) }}#reviews" class="mt-2 inline-block text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Review your visit') }}</a>
                 @endif
             </article>

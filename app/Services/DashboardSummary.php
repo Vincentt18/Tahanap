@@ -86,6 +86,7 @@ class DashboardSummary
                 ->where('status', 'pending')
                 ->whereHas('landlord', fn (Builder $query) => $query->where('role', 'landlord'))
                 ->count(),
+            'visitDisagreementCount' => VisitRequest::query()->disputed()->count(),
         ];
     }
 }

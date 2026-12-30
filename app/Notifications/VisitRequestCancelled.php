@@ -22,8 +22,17 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
 
     public bool $deleteWhenMissingModels = true;
 
-    public function __construct(public VisitRequest $visitRequest)
+    public string $title;
+
+    public string $time;
+
+    /**
+     * Keep the details as text, so the notice is still sent after the visit is deleted.
+     */
+    public function __construct(VisitRequest $visitRequest)
     {
+        $this->title = $visitRequest->listing->title;
+        $this->time = $visitRequest->requested_at->format('M j, Y g:i A');
         $this->afterCommit();
     }
 
@@ -37,10 +46,7 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $details = [
-            'title' => $this->visitRequest->listing->title,
-            'time' => $this->visitRequest->requested_at->format('M j, Y g:i A'),
-        ];
+        $details = ['title' => $this->title, 'time' => $this->time];
 
         return (new MailMessage)
             ->subject(__('Visit cancelled: :title', $details))
@@ -54,6 +60,6 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
-        return $this->bellEntry('calendar', 'Visit cancelled: :title', ['title' => $this->visitRequest->listing->title], 'dashboard');
+        return $this->bellEntry('calendar', 'Visit cancelled: :title', ['title' => $this->title], 'dashboard');
     }
 }

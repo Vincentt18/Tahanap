@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectListingRequest;
+use App\Models\AdminAction;
 use App\Models\LandlordVerification;
 use App\Notifications\LandlordVerificationReviewed;
 use Illuminate\Http\RedirectResponse;
@@ -27,12 +28,13 @@ class LandlordVerificationController extends Controller
         ]);
     }
 
-    public function document(LandlordVerification $verification): StreamedResponse
+    public function document(Request $request, LandlordVerification $verification): StreamedResponse
     {
         $disk = Storage::disk(LandlordVerification::DISK);
         $path = $verification->document_path;
         abort_if($path === null || ! $disk->exists($path), 404);
 
+        AdminAction::record($request->user(), 'document_opened', $verification->landlord->historyName());
         $extension = pathinfo($path, PATHINFO_EXTENSION);
 
         return $disk->response(
@@ -54,6 +56,7 @@ class LandlordVerificationController extends Controller
                 'reviewed_at' => now(),
             ]);
             $verification->landlord->update(['landlord_verified_at' => now()]);
+            AdminAction::record($request->user(), 'landlord_verified', $verification->landlord->historyName());
             $verification->landlord->notify(new LandlordVerificationReviewed('approved'));
         });
 
@@ -77,6 +80,7 @@ class LandlordVerificationController extends Controller
                 'reviewed_by' => $request->user()->getKey(),
                 'reviewed_at' => now(),
             ]);
+            AdminAction::record($request->user(), 'verification_rejected', $verification->landlord->historyName(), $reason);
             $verification->landlord->notify(new LandlordVerificationReviewed('rejected', $reason));
         });
 

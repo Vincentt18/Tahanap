@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectListingRequest;
+use App\Models\AdminAction;
 use App\Models\ListingReport;
 use App\Notifications\ListingReviewed;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -23,9 +25,14 @@ class ListingReportController extends Controller
         ]);
     }
 
-    public function dismiss(ListingReport $report): RedirectResponse
+    public function dismiss(Request $request, ListingReport $report): RedirectResponse
     {
-        $report->update(['status' => 'dismissed']);
+        abort_unless($report->status === 'open', 409, 'This report was already handled.');
+
+        DB::transaction(function () use ($request, $report): void {
+            $report->update(['status' => 'dismissed']);
+            AdminAction::record($request->user(), 'report_dismissed', $report->listing->title, $report->details);
+        });
 
         return redirect()
             ->route('admin.reports.index')
@@ -38,9 +45,10 @@ class ListingReportController extends Controller
 
         $reason = $request->validated('rejection_reason');
 
-        DB::transaction(function () use ($report, $reason): void {
+        DB::transaction(function () use ($request, $report, $reason): void {
             $report->listing->reject($reason);
             $report->listing->reports()->where('status', 'open')->update(['status' => 'resolved']);
+            AdminAction::record($request->user(), 'listing_taken_down', $report->listing->title, $reason);
             $report->listing->landlord->notify(new ListingReviewed($report->listing, 'rejected', $reason));
         });
 

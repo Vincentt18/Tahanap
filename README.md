@@ -20,7 +20,10 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Landlord statistics (views, saves, inquiries, visit requests), with charts for the last 7 days,
   30 days, or 12 weeks, and a preview of unpublished listings.
 - Estimated move-in cost per room and a badge for verified landlords.
-- Reviews from tenants after a confirmed visit, public landlord replies, and listing reports for admins to review.
+- Reviews from tenants who say they went to a confirmed visit, public landlord replies, and listing reports
+  for admins to review. When the landlord says the tenant did not come, an admin decides.
+- Reminders to the tenant and landlord in the 24 hours before a confirmed visit. Deleting a listing or an
+  account cancels its upcoming visits and tells the other person.
 - Saved searches (up to 10 per tenant) with a daily email about new matches.
 - Visiting hours per listing: tenants pick an open one-hour time, and can reschedule or
   cancel from their account.
@@ -35,9 +38,10 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - A notification bell for visits, listing reviews, verification, tenant reviews, and saved-search matches.
 - English and Filipino, chosen per visitor and saved to the account.
 - Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
+- Two-step sign-in for admins with an authenticator app, and a history of admin actions kept for one year.
 - Terms of use, privacy notice, and a contact page.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
-- GSAP hero and card animations that respect `prefers-reduced-motion`.
+- Hero and card animations that respect `prefers-reduced-motion`.
 - Dashboards that show what needs attention, a step-by-step listing form, and a phone menu bar.
 
 ## Requirements
@@ -103,6 +107,13 @@ the password `password` for local development only.
 | Tenant | `tenant@tahanap.test` |
 | Landlord | `landlord@tahanap.test` |
 | Admin | `admin@tahanap.test` |
+
+Admins must set up two-step sign-in the first time they sign in. If an admin loses both their phone and
+their recovery codes, run this on the server:
+
+```powershell
+php artisan admin:reset-two-step admin@tahanap.test
+```
 
 Seeding is idempotent for these accounts and the sample listings. Do not use
 the demo password or seeded accounts in a deployed environment.
@@ -178,7 +189,10 @@ database (or replace the SQLite file with `database.sqlite`), then copy `files/l
   `40M` and `upload_max_filesize` to at least `20M`.
 - Allow PHP 512 MB of memory for resizing large photos.
 - Run `php artisan schedule:run` every minute with cron. It runs the daily backup (2:00 AM),
-  availability checks (7:00 AM), and saved-search alerts (8:00 AM).
+  availability checks (7:00 AM), saved-search alerts (8:00 AM), and hourly visit reminders
+  (7:00 AM to 9:00 PM).
+- Keep `APP_KEY` safe. The admins' two-step keys are encrypted with it. After changing it, run
+  `php artisan admin:reset-two-step` for each admin.
 - Set `ERROR_ALERT_EMAIL` to get an email about unexpected errors, at most once every
   15 minutes for the same error. This needs a working mailer.
 - Serve the site over HTTPS and set `APP_DEBUG=false`. Security headers are added to every

@@ -17,7 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'role', 'phone', 'privacy_accepted_at', 'landlord_verified_at', 'locale', 'suspended_at', 'suspension_reason', 'suspended_by'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -50,12 +50,29 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function hasVisited(Listing $listing): bool
     {
-        return $this->role === 'tenant'
-            && $this->visitRequests()
-                ->whereBelongsTo($listing)
-                ->where('status', 'confirmed')
-                ->where('requested_at', '<=', now())
-                ->exists();
+        return $this->role === 'tenant' && $this->visitRequests()->whereBelongsTo($listing)->attended()->exists();
+    }
+
+    public function hasTwoStepSignIn(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
+    }
+
+    /**
+     * Locks the admin accounts, so call it in the transaction that removes one.
+     */
+    public function isLastAdmin(): bool
+    {
+        return $this->role === 'admin'
+            && self::query()->where('role', 'admin')->orderBy('id')->lockForUpdate()->pluck('id')->count() <= 1;
+    }
+
+    /**
+     * How the admin history names this account. The number tells people with the same name apart.
+     */
+    public function historyName(): string
+    {
+        return "{$this->name} (#{$this->getKey()})";
     }
 
     public function verifications(): HasMany
@@ -116,6 +133,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'suspended_at' => 'datetime',
             'privacy_accepted_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_step' => 'integer',
         ];
     }
 }

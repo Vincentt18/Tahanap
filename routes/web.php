@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\FeaturedListingController;
+use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\LandlordVerificationController as AdminLandlordVerificationController;
 use App\Http\Controllers\Admin\ListingApprovalController;
 use App\Http\Controllers\Admin\ListingReportController as AdminListingReportController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Admin\ReferencePointController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserSuspensionController;
+use App\Http\Controllers\Admin\VisitDisagreementController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -34,6 +36,7 @@ use App\Http\Controllers\Tenant\InquiryController as TenantInquiryController;
 use App\Http\Controllers\Tenant\ReviewController as TenantReviewController;
 use App\Http\Controllers\Tenant\SavedSearchController;
 use App\Http\Controllers\Tenant\VisitRequestController as TenantVisitRequestController;
+use App\Http\Controllers\VisitAttendanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -84,6 +87,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/rooms/{listing:slug}/reports', [ListingReportController::class, 'store'])
         ->middleware('throttle:community')
         ->name('listings.reports.store');
+    Route::patch('/visit-requests/{visitRequest}/attendance', VisitAttendanceController::class)
+        ->middleware('throttle:community')
+        ->name('visit-requests.attendance');
     Route::put('/reviews/{review}/reply', [ReviewReplyController::class, 'update'])
         ->middleware('throttle:community')
         ->name('reviews.reply.update');
@@ -130,6 +136,9 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::patch('/reports/{report}/dismiss', [AdminListingReportController::class, 'dismiss'])->name('reports.dismiss');
     Route::post('/reports/{report}/take-down', [AdminListingReportController::class, 'takeDown'])->name('reports.take-down');
     Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+    Route::get('/history', HistoryController::class)->name('history');
+    Route::get('/visits', [VisitDisagreementController::class, 'index'])->name('visits.index');
+    Route::patch('/visits/{visitRequest}', [VisitDisagreementController::class, 'update'])->name('visits.update');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role.update');
     Route::post('/users/{user}/suspension', [UserSuspensionController::class, 'store'])->name('users.suspend');

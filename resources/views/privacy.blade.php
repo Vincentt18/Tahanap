@@ -28,6 +28,11 @@
         </section>
 
         <section>
+            <h2 class="font-semibold text-[#123f42]">{{ __('Record of admin decisions') }}</h2>
+            <p class="mt-1">{{ __('We keep a record of what admins do, such as suspending an account or deleting a review. It can include your name and the deleted review. Only admins can see it, and entries are deleted after one year.') }}</p>
+        </section>
+
+        <section>
             <h2 class="font-semibold text-[#123f42]">{{ __('Keeping information safe') }}</h2>
             <p class="mt-1">{{ __('Tahanap applies account access controls and standard safeguards. Do not share your password. Contact us if you need help with an account data request.') }} <a href="{{ route('contact') }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Contact us') }}</a></p>
         </section>

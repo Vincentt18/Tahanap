@@ -13,6 +13,11 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
+     * The key from the RFC 6238 examples.
+     */
+    public const string TWO_STEP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+
+    /**
      * The current password being used by the factory.
      */
     protected static ?string $password;
@@ -32,6 +37,23 @@ class UserFactory extends Factory
             'role' => 'tenant',
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Admins have two-step sign-in turned on, because no admin page opens without it.
+     */
+    public function configure(): static
+    {
+        return $this->afterMaking(function (User $user): void {
+            if ($user->role === 'admin') {
+                $user->forceFill(['two_factor_secret' => self::TWO_STEP_SECRET, 'two_factor_confirmed_at' => now()]);
+            }
+        });
+    }
+
+    public function withoutTwoStepSignIn(): static
+    {
+        return $this->afterMaking(fn (User $user) => $user->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null]));
     }
 
     /**

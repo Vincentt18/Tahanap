@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\TwoStepSignInController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +55,27 @@ Route::middleware('auth')->group(function () {
         ->name('password.confirm');
 
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
+
+    Route::get('two-step', [TwoStepSignInController::class, 'challenge'])
+        ->name('two-step.challenge');
+
+    Route::post('two-step', [TwoStepSignInController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('two-step.verify');
+
+    Route::get('two-step/setup', [TwoStepSignInController::class, 'setup'])
+        ->name('two-step.setup');
+
+    Route::post('two-step/setup', [TwoStepSignInController::class, 'enable'])
+        ->middleware('throttle:10,1')
+        ->name('two-step.enable');
+
+    Route::get('two-step/recovery-codes', [TwoStepSignInController::class, 'recoveryCodes'])
+        ->name('two-step.recovery-codes');
+
+    Route::post('two-step/recovery-codes', [TwoStepSignInController::class, 'replaceRecoveryCodes'])
+        ->middleware('throttle:6,1')
+        ->name('two-step.recovery-codes.replace');
 
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
 

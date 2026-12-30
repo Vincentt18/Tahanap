@@ -77,7 +77,7 @@ class ListingSearch
     }
 
     /**
-     * Find approved listings that match, or null when the reference place is no longer active.
+     * Find approved listings that match a tenant's saved search, or null when the reference place is no longer active.
      *
      * @param  array<string, mixed>  $filters
      * @return list<int>|null
@@ -96,17 +96,19 @@ class ListingSearch
             }
         }
 
-        return $this->query([...$this->withDefaults($filters), 'sort' => 'newest'], $referencePoint)
+        return $this->query([...$this->withDefaults($filters), 'sort' => 'newest'], $referencePoint, canSearchAddress: true)
             ->pluck('listings.id')
             ->map(fn (mixed $id): int => (int) $id)
             ->all();
     }
 
     /**
+     * Search addresses only for people who may see them; otherwise a search could reveal a hidden address.
+     *
      * @param  array<string, mixed>  $filters
      * @return Builder<Listing>
      */
-    public function query(array $filters, ?ReferencePoint $referencePoint): Builder
+    public function query(array $filters, ?ReferencePoint $referencePoint, bool $canSearchAddress = false): Builder
     {
         $query = Listing::query()
             ->select('listings.*')
@@ -124,12 +126,9 @@ class ListingSearch
             ->withCount('reviews')
             ->withAvg('reviews', 'rating');
 
-        if (isset($filters['q']) && trim($filters['q']) !== '') {
-            $term = '%'.trim($filters['q']).'%';
-            $query->where(function (Builder $searchQuery) use ($term): void {
-                $searchQuery->whereLike('title', $term)
-                    ->orWhereLike('neighborhood', $term);
-            });
+        $columns = ['listings.title', 'listings.neighborhood', ...($canSearchAddress ? ['listings.address'] : [])];
+        foreach ($this->searchWords($filters['q'] ?? '') as $word) {
+            $query->whereAny($columns, 'like', "%{$word}%");
         }
 
         foreach ($filters['utilities'] ?? [] as $utility) {
@@ -147,6 +146,16 @@ class ListingSearch
         };
 
         return $query;
+    }
+
+    /**
+     * Every word must match, in any order, so “12 Mabini, Diliman” also finds “12 Mabini Street”.
+     *
+     * @return list<string>
+     */
+    private function searchWords(string $term): array
+    {
+        return preg_split('/[\s,]+/u', $term, flags: PREG_SPLIT_NO_EMPTY) ?: [];
     }
 
     /**

@@ -16,7 +16,7 @@ class ReviewTest extends TestCase
 
     public function test_tenant_can_add_update_and_remove_a_review_after_a_confirmed_visit(): void
     {
-        $visit = VisitRequest::factory()->create(['status' => 'confirmed', 'requested_at' => now()->subHour()]);
+        $visit = VisitRequest::factory()->attended()->create();
         $listing = $visit->listing;
         $url = route('tenant.reviews.store', $listing->slug);
 
@@ -35,7 +35,7 @@ class ReviewTest extends TestCase
     #[TestWith(['confirmed', '+1 hour'])]
     public function test_tenant_cannot_review_without_a_completed_confirmed_visit(string $status, string $visitTime): void
     {
-        $visit = VisitRequest::factory()->create(['status' => $status, 'requested_at' => now()->modify($visitTime)]);
+        $visit = VisitRequest::factory()->attended()->create(['status' => $status, 'requested_at' => now()->modify($visitTime)]);
 
         $this->actingAs($visit->tenant)->get(route('listings.show', $visit->listing->slug))->assertDontSee('Save review');
         $this->post(route('tenant.reviews.store', $visit->listing->slug), ['review_rating' => 5])->assertForbidden();
@@ -48,7 +48,7 @@ class ReviewTest extends TestCase
     #[TestWith([null])]
     public function test_rating_must_be_from_one_to_five(?int $rating): void
     {
-        $visit = VisitRequest::factory()->create(['status' => 'confirmed', 'requested_at' => now()->subHour()]);
+        $visit = VisitRequest::factory()->attended()->create();
 
         $this->actingAs($visit->tenant)
             ->post(route('tenant.reviews.store', $visit->listing->slug), ['review_rating' => $rating])
@@ -57,7 +57,7 @@ class ReviewTest extends TestCase
 
     public function test_landlord_cannot_change_a_confirmed_visit_after_it_took_place(): void
     {
-        $visit = VisitRequest::factory()->create(['status' => 'confirmed', 'requested_at' => now()->subHour()]);
+        $visit = VisitRequest::factory()->attended()->create();
 
         $this->actingAs($visit->listing->landlord)
             ->patch(route('landlord.visit-requests.update', $visit), ['status' => 'declined'])

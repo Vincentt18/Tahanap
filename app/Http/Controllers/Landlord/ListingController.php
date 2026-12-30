@@ -8,10 +8,12 @@ use App\Http\Requests\UpdateListingRequest;
 use App\Models\Amenity;
 use App\Models\Listing;
 use App\Services\ListingPhotoStorage;
+use App\Services\VisitCancellation;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -109,11 +111,14 @@ class ListingController extends Controller
             ->with('status', $needsReview ? 'Changes saved and sent for admin review.' : 'Changes saved.');
     }
 
-    public function destroy(Listing $listing): RedirectResponse
+    public function destroy(Listing $listing, VisitCancellation $visitCancellation): RedirectResponse
     {
         Gate::authorize('delete', $listing);
 
-        $listing->delete();
+        DB::transaction(function () use ($listing, $visitCancellation): void {
+            $visitCancellation->cancelForListing($listing);
+            $listing->delete();
+        });
         $this->photoStorage->deleteAllFor($listing->id);
 
         return redirect()

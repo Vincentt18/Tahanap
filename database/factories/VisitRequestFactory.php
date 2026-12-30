@@ -29,4 +29,16 @@ class VisitRequestFactory extends Factory
             'consent_at' => now(),
         ];
     }
+
+    /**
+     * A confirmed visit that is over and that the tenant says they went to.
+     */
+    public function attended(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => 'confirmed',
+            'requested_at' => now()->subHour(),
+            'tenant_attended' => true,
+        ]);
+    }
 }

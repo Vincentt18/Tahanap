@@ -51,6 +51,9 @@ class PublicListingController extends Controller
             'visitSlots' => $user?->role === 'tenant' && $canSeeContactDetails ? $visitSchedule->openSlots($listing) : null,
             'reviews' => $listing->reviews()->with('author:id,name')->latest('id')->paginate(5, ['*'], 'reviews_page'),
             'canReview' => $canSeeContactDetails && ! $isPreview && $user->hasVisited($listing),
+            'visitToAnswer' => $user?->role === 'tenant' && ! $isPreview
+                ? $user->visitRequests()->whereBelongsTo($listing)->where('status', 'confirmed')->where('requested_at', '<=', now())->latest('requested_at')->first()
+                : null,
             'ownReview' => $user ? $listing->reviews()->whereBelongsTo($user, 'author')->first() : null,
             'canReply' => Gate::check('update', $listing),
             'canReport' => $canSeeContactDetails && ! $isPreview && ! Gate::check('view', $listing),

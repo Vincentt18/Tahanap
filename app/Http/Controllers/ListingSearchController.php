@@ -24,7 +24,8 @@ class ListingSearchController extends Controller
             ? ReferencePoint::query()->where('is_active', true)->findOrFail($filters['reference_point_id'])
             : null;
 
-        $query = $listingSearch->query($filters, $referencePoint);
+        $canSeeExactLocation = auth()->user()?->hasVerifiedEmail() ?? false;
+        $query = $listingSearch->query($filters, $referencePoint, $canSeeExactLocation);
 
         if (auth()->user()?->role === 'tenant') {
             $tenantId = auth()->id();
@@ -50,7 +51,6 @@ class ListingSearchController extends Controller
             });
         }
 
-        $canSeeExactLocation = auth()->user()?->hasVerifiedEmail() ?? false;
         $mapListings = $listings->getCollection()
             ->map(function (Listing $listing) use ($listingMapLocation, $canSeeExactLocation): array {
                 return [

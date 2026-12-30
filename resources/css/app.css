@@ -131,3 +131,33 @@ html:has(.photo-carousel-full[open]) {
         font-size: 1rem !important;
     }
 }
+
+/* Home page heading: each part fades in shortly after the one before it. */
+@media (prefers-reduced-motion: no-preference) {
+    [data-hero-reveal] {
+        animation: hero-reveal 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    [data-hero-reveal]:nth-child(2) {
+        animation-delay: 70ms;
+    }
+
+    [data-hero-reveal]:nth-child(3) {
+        animation-delay: 140ms;
+    }
+
+    form[data-hero-reveal]:nth-child(n) {
+        animation-delay: 210ms;
+    }
+
+    form[data-hero-reveal] ~ [data-hero-reveal] {
+        animation-delay: 280ms;
+    }
+
+    @keyframes hero-reveal {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+    }
+}

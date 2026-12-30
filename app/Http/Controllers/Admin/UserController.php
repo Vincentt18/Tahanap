@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateUserRoleRequest;
 use App\Http\Requests\UserSearchRequest;
+use App\Models\AdminAction;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -51,13 +52,6 @@ class UserController extends Controller
         );
 
         $role = $request->validated('role');
-        if ($user->role === 'admin' && $role !== 'admin') {
-            abort_if(
-                User::query()->where('role', 'admin')->count() <= 1,
-                409,
-                'The last administrator account cannot be demoted.',
-            );
-        }
 
         abort_if(
             $role === 'admin' && $user->isSuspended(),
@@ -70,11 +64,21 @@ class UserController extends Controller
             $attributes['landlord_verified_at'] = null;
         }
 
-        $user->update($attributes);
+        DB::transaction(function () use ($request, $user, $role, $attributes): void {
+            abort_if(
+                $role !== 'admin' && $user->isLastAdmin(),
+                409,
+                'The last administrator account cannot be demoted.',
+            );
 
-        if ($user->wasChanged('role')) {
-            $user->notifications()->delete();
-        }
+            $previousRole = $user->role;
+            $user->update($attributes);
+
+            if ($user->wasChanged('role')) {
+                $user->notifications()->delete();
+                AdminAction::record($request->user(), 'role_changed', $user->historyName(), ucfirst($previousRole).' → '.ucfirst($role));
+            }
+        });
 
         return back(fallback: route('admin.users.index'))
             ->with('status', 'User role updated.');
@@ -91,6 +95,7 @@ class UserController extends Controller
                 'revoked_by' => $request->user()->getKey(),
                 'revoked_at' => now(),
             ]);
+            AdminAction::record($request->user(), 'verification_removed', $user->historyName());
         });
 
         return back(fallback: route('admin.users.index'))

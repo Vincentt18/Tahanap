@@ -30,6 +30,14 @@ class Review extends Model
         ]));
     }
 
+    /**
+     * What the admin history keeps after this review is deleted.
+     */
+    public function historyDetails(): string
+    {
+        return trim($this->author->historyName()." · {$this->rating}/5\n".$this->comment);
+    }
+
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class);

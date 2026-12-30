@@ -4,6 +4,11 @@
         <x-rating :average="$listing->reviews_avg_rating" :count="$listing->reviews_count" class="mt-1 block" />
     @endif
 
+    @if ($visitToAnswer && ! $canReview)
+        <x-visit-attendance :visit-request="$visitToAnswer" class="mt-4 border border-[#e7e2d7]" />
+        <x-input-error :messages="$errors->get('attended')" class="mt-1" />
+    @endif
+
     @if ($canReview)
         <form method="POST" action="{{ route('tenant.reviews.store', $listing) }}" class="mt-4 rounded-3xl border border-[#e7e2d7] bg-white p-5">
             @csrf

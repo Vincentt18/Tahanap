@@ -1,7 +1,10 @@
 <form method="GET" action="{{ route('listings.search') }}" class="mt-5 space-y-5">
     <div>
-        <label for="{{ $idPrefix }}q" class="block text-sm font-semibold text-[#123f42]">{{ __('Neighborhood or name') }}</label>
+        <label for="{{ $idPrefix }}q" class="block text-sm font-semibold text-[#123f42]">{{ $canSeeExactLocation ? __('Street, neighborhood, or name') : __('Neighborhood or name') }}</label>
         <input id="{{ $idPrefix }}q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="100" class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
+        @unless ($canSeeExactLocation)
+            <p class="mt-1 text-xs leading-5 text-[#52676a]">{{ auth()->check() ? __('Verify your email to search by street.') : __('Sign in to search by street.') }}</p>
+        @endunless
     </div>
 
     <div>

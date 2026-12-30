@@ -7,6 +7,7 @@ use App\Http\Requests\SuspendUserRequest;
 use App\Models\User;
 use App\Services\AccountSuspension;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class UserSuspensionController extends Controller
 {
@@ -22,11 +23,11 @@ class UserSuspensionController extends Controller
         return back(fallback: route('admin.users.index'))->with('status', 'Account suspended.');
     }
 
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
         abort_unless($user->isSuspended(), 409, __('This account is not suspended.'));
 
-        $this->accountSuspension->restore($user);
+        $this->accountSuspension->restore($user, $request->user());
 
         return back(fallback: route('admin.users.index'))->with('status', 'Account restored.');
     }

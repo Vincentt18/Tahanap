@@ -11,7 +11,7 @@
 
             <form data-hero-reveal method="GET" action="{{ route('listings.search') }}" class="mt-9 grid gap-3 rounded-3xl bg-white p-4 shadow-[0_24px_70px_rgba(4,27,29,0.28)] sm:grid-cols-[1.3fr_1fr_auto] sm:items-end sm:p-5">
                 <div>
-                    <label for="q" class="block text-xs font-semibold uppercase tracking-wide text-[#52676a]">{{ __('Neighborhood or listing') }}</label>
+                    <label for="q" class="block text-xs font-semibold uppercase tracking-wide text-[#52676a]">{{ auth()->user()?->hasVerifiedEmail() ? __('Street, neighborhood, or name') : __('Neighborhood or listing') }}</label>
                     <input id="q" name="q" type="search" maxlength="100" placeholder="{{ __('Try Katipunan or Diliman') }}" class="mt-2 block w-full rounded-xl border-[#d6d2c8] px-4 py-3 text-[#17383a] placeholder:text-[#899695] focus:border-[#123f42] focus:ring-[#123f42]">
                 </div>
                 <div>

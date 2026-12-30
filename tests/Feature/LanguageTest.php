@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Requests\UserSearchRequest;
+use App\Models\AdminAction;
 use App\Models\LandlordVerification;
 use App\Models\Listing;
 use App\Models\ListingReport;
@@ -73,6 +74,7 @@ class LanguageTest extends TestCase
         $translations = json_decode(File::get(lang_path('fil.json')), true, flags: JSON_THROW_ON_ERROR);
         $phrases = collect([
             ...array_values(ListingReport::REASONS),
+            ...array_values(AdminAction::LABELS),
             ...array_values(LandlordVerification::DOCUMENT_TYPES),
             ...array_values(UserSearchRequest::STATUSES),
             ...array_values(VisitingHour::WEEKDAYS),

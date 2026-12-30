@@ -66,7 +66,7 @@ class ReviewReplyTest extends TestCase
 
     public function test_landlord_is_told_about_a_new_review_once(): void
     {
-        $visit = VisitRequest::factory()->create(['status' => 'confirmed', 'requested_at' => now()->subHour()]);
+        $visit = VisitRequest::factory()->attended()->create();
         $url = route('tenant.reviews.store', $visit->listing->slug);
 
         $this->actingAs($visit->tenant)->post($url, ['review_rating' => 3])->assertSessionHasNoErrors();

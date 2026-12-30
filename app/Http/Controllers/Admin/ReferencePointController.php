@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreReferencePointRequest;
 use App\Http\Requests\UpdateReferencePointRequest;
+use App\Models\AdminAction;
 use App\Models\ReferencePoint;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ReferencePointController extends Controller
@@ -32,7 +35,10 @@ class ReferencePointController extends Controller
     {
         $attributes = $request->validated();
         $attributes['is_active'] = $request->boolean('is_active');
-        ReferencePoint::create($attributes);
+        DB::transaction(function () use ($request, $attributes): void {
+            $referencePoint = ReferencePoint::create($attributes);
+            AdminAction::record($request->user(), 'reference_point_created', $referencePoint->name);
+        });
 
         return redirect()
             ->route('admin.reference-points.index')
@@ -53,16 +59,22 @@ class ReferencePointController extends Controller
     ): RedirectResponse {
         $attributes = $request->validated();
         $attributes['is_active'] = $request->boolean('is_active');
-        $referencePoint->update($attributes);
+        DB::transaction(function () use ($request, $referencePoint, $attributes): void {
+            $referencePoint->update($attributes);
+            AdminAction::record($request->user(), 'reference_point_updated', $referencePoint->name);
+        });
 
         return redirect()
             ->route('admin.reference-points.index')
             ->with('status', 'Reference point updated.');
     }
 
-    public function destroy(ReferencePoint $referencePoint): RedirectResponse
+    public function destroy(Request $request, ReferencePoint $referencePoint): RedirectResponse
     {
-        $referencePoint->delete();
+        DB::transaction(function () use ($request, $referencePoint): void {
+            $referencePoint->delete();
+            AdminAction::record($request->user(), 'reference_point_deleted', $referencePoint->name);
+        });
 
         return redirect()
             ->route('admin.reference-points.index')

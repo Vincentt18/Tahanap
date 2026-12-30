@@ -73,7 +73,8 @@
                         @if ($visitRequest->message)
                             <p class="mt-4 whitespace-pre-line text-sm leading-6 text-[#40575a]">{{ $visitRequest->message }}</p>
                         @endif
-                        @if ($visitRequest->status !== 'cancelled')
+                        <x-visit-attendance :visit-request="$visitRequest" is-landlord class="mt-4" />
+                        @if ($visitRequest->status !== 'cancelled' && ! $visitRequest->hasPassed())
                         <form method="POST" action="{{ route('landlord.visit-requests.update', $visitRequest) }}" class="mt-4 flex flex-wrap items-end gap-3 border-t border-[#eeeae2] pt-4">
                             @csrf
                             @method('PATCH')

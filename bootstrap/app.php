@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureTwoStepSignIn;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\SetLocale;
 use App\Services\ErrorAlert;
@@ -18,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AddSecurityHeaders::class);
-        $middleware->web(append: [SetLocale::class, EnsureAccountIsActive::class]);
+        $middleware->web(append: [SetLocale::class, EnsureAccountIsActive::class, EnsureTwoStepSignIn::class]);
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminAction;
 use App\Models\Listing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class FeaturedListingController extends Controller
@@ -44,7 +46,13 @@ class FeaturedListingController extends Controller
             }
         }
 
-        $listing->update(['is_featured' => $isFeatured]);
+        DB::transaction(function () use ($request, $listing, $isFeatured): void {
+            $listing->update(['is_featured' => $isFeatured]);
+
+            if ($listing->wasChanged('is_featured')) {
+                AdminAction::record($request->user(), $isFeatured ? 'listing_featured' : 'listing_unfeatured', $listing->title);
+            }
+        });
 
         return back()->with('status', $isFeatured ? 'Listing added to the home page.' : 'Listing removed from the home page.');
     }

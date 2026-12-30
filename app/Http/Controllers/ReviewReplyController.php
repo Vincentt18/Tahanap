@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreReviewReplyRequest;
+use App\Models\AdminAction;
 use App\Models\Review;
 use App\Notifications\ReviewReplied;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ReviewReplyController extends Controller
@@ -22,10 +25,17 @@ class ReviewReplyController extends Controller
         return back()->withFragment('reviews')->with('status', 'Your reply is public.');
     }
 
-    public function destroy(Review $review): RedirectResponse
+    public function destroy(Request $request, Review $review): RedirectResponse
     {
         Gate::authorize('removeReply', $review);
-        $review->setLandlordReply(null);
+
+        DB::transaction(function () use ($request, $review): void {
+            if ($request->user()->role === 'admin' && $review->landlord_reply !== null) {
+                AdminAction::record($request->user(), 'review_reply_deleted', $review->listing->title, $review->landlord_reply);
+            }
+
+            $review->setLandlordReply(null);
+        });
 
         return back()->withFragment('reviews')->with('status', 'Reply removed.');
     }
