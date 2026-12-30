@@ -49,6 +49,10 @@
     transform: translateX(-50%);
 }
 
+html:has(.photo-carousel-full[open]) {
+    overflow: hidden;
+}
+
 .photo-carousel-strip.is-still,
 .photo-carousel-strip.is-still .photo-carousel-panel {
     transition: none;

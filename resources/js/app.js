@@ -49,7 +49,8 @@ Alpine.data('photoCarousel', (slides) => {
         column: 0,
         hover: -1,
         still: false,
-        touchX: 0,
+        touchX: null,
+        isFull: false,
         get open() {
             return this.cards[-this.column].slide;
         },
@@ -68,15 +69,33 @@ Alpine.data('photoCarousel', (slides) => {
             const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             timer = setTimeout(() => this.settle(), reduced ? 0 : 1020);
         },
-        choose(column) {
+        choose(column, isRepeatClick) {
             this.$refs.row.focus({ preventScroll: true });
             if (column > 0) {
                 this.step(column);
+            } else if (column === 0 && ! isRepeatClick) {
+                this.showFull();
             }
         },
-        swipe(x) {
-            if (Math.abs(x - this.touchX) > 40) {
-                this.step(x < this.touchX ? 1 : -1);
+        showFull() {
+            this.isFull = true;
+            this.$refs.fullPhoto.showModal();
+        },
+        startSwipe(event) {
+            const isZoomed = (window.visualViewport?.scale ?? 1) > 1.05;
+            this.touchX = event.touches.length === 1 && ! isZoomed ? event.touches[0].clientX : null;
+        },
+        endSwipe(event) {
+            if (this.touchX === null) {
+                return;
+            }
+            const distance = event.changedTouches[0].clientX - this.touchX;
+            this.touchX = null;
+            if (Math.abs(distance) > 40) {
+                if (event.cancelable) {
+                    event.preventDefault();
+                }
+                this.step(distance < 0 ? 1 : -1);
             }
         },
         settle() {
