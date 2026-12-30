@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? 'Account' }} · Tahanap</title>
+        <title>{{ $title ?? __('Account') }} · Tahanap</title>
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -28,5 +28,6 @@
                 {{ $slot }}
             </main>
         </div>
+        @include('layouts.js-translations')
     </body>
 </html>

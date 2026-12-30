@@ -1,21 +1,30 @@
 <?php
 
+use App\Http\Controllers\Admin\FeaturedListingController;
 use App\Http\Controllers\Admin\ListingApprovalController;
+use App\Http\Controllers\Admin\ListingReportController as AdminListingReportController;
 use App\Http\Controllers\Admin\ReferencePointController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InquiryConversationController;
 use App\Http\Controllers\Landlord\EngagementController;
 use App\Http\Controllers\Landlord\ListingController as LandlordListingController;
 use App\Http\Controllers\Landlord\PhotoController as LandlordPhotoController;
 use App\Http\Controllers\Landlord\RoomController as LandlordRoomController;
+use App\Http\Controllers\Landlord\StatisticsController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\ListingReportController;
 use App\Http\Controllers\ListingSearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicListingController;
 use App\Http\Controllers\RoleDashboardController;
 use App\Http\Controllers\Tenant\FavoriteController;
 use App\Http\Controllers\Tenant\InquiryController as TenantInquiryController;
+use App\Http\Controllers\Tenant\ReviewController as TenantReviewController;
+use App\Http\Controllers\Tenant\SavedSearchController;
 use App\Http\Controllers\Tenant\VisitRequestController as TenantVisitRequestController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +36,7 @@ Route::post('/compare/{listing}', [ComparisonController::class, 'store'])->name(
 Route::delete('/compare/{listing}', [ComparisonController::class, 'destroy'])->name('comparison.destroy');
 
 Route::view('/privacy', 'privacy')->name('privacy');
+Route::post('/language', LanguageController::class)->name('language.update');
 
 Route::get('/dashboard', DashboardController::class)
     ->middleware('auth')
@@ -37,6 +47,25 @@ Route::middleware(['auth', 'role:tenant', 'verified'])->prefix('tenant')->name('
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/favorites/{listing}', [FavoriteController::class, 'store'])->name('favorites.store');
     Route::delete('/favorites/{listing}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
+    Route::get('/saved-searches', [SavedSearchController::class, 'index'])->name('saved-searches.index');
+    Route::post('/saved-searches', [SavedSearchController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('saved-searches.store');
+    Route::delete('/saved-searches/{savedSearch}', [SavedSearchController::class, 'destroy'])->name('saved-searches.destroy');
+    Route::post('/reviews/{listing:slug}', [TenantReviewController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('reviews.store');
+    Route::delete('/reviews/{listing:slug}', [TenantReviewController::class, 'destroy'])->name('reviews.destroy');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/inquiries/{inquiry}', [InquiryConversationController::class, 'show'])->name('inquiries.show');
+    Route::post('/inquiries/{inquiry}/replies', [InquiryConversationController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('inquiries.replies.store');
+    Route::post('/rooms/{listing:slug}/reports', [ListingReportController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('listings.reports.store');
 });
 
 Route::middleware(['auth', 'role:tenant', 'verified', 'throttle:tenant-contact'])->group(function () {
@@ -48,6 +77,7 @@ Route::middleware(['auth', 'role:tenant', 'verified', 'throttle:tenant-contact']
 
 Route::middleware(['auth', 'role:landlord', 'verified'])->prefix('landlord')->name('landlord.')->group(function () {
     Route::get('/dashboard', RoleDashboardController::class)->name('dashboard');
+    Route::get('/statistics', StatisticsController::class)->name('statistics');
     Route::get('/inquiries', [EngagementController::class, 'index'])->name('inquiries.index');
     Route::patch('/inquiries/{inquiry}', [EngagementController::class, 'updateInquiry'])->name('inquiries.update');
     Route::patch('/visit-requests/{visitRequest}', [EngagementController::class, 'updateVisitRequest'])->name('visit-requests.update');
@@ -65,6 +95,12 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::get('/listings/pending', [ListingApprovalController::class, 'index'])->name('listings.index');
     Route::post('/listings/{listing}/approve', [ListingApprovalController::class, 'approve'])->name('listings.approve');
     Route::post('/listings/{listing}/reject', [ListingApprovalController::class, 'reject'])->name('listings.reject');
+    Route::get('/listings/featured', [FeaturedListingController::class, 'index'])->name('featured.index');
+    Route::patch('/listings/{listing}/featured', [FeaturedListingController::class, 'update'])->name('featured.update');
+    Route::get('/reports', [AdminListingReportController::class, 'index'])->name('reports.index');
+    Route::patch('/reports/{report}/dismiss', [AdminListingReportController::class, 'dismiss'])->name('reports.dismiss');
+    Route::post('/reports/{report}/take-down', [AdminListingReportController::class, 'takeDown'])->name('reports.take-down');
+    Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role.update');
     Route::post('/users/{user}/verify-landlord', [AdminUserController::class, 'verifyLandlord'])->name('users.verify');

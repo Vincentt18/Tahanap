@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'room_type',
     'monthly_rent',
     'deposit',
+    'monthly_utilities',
     'gender_policy',
     'curfew',
     'is_available',
@@ -31,9 +32,18 @@ class Room extends Model
         return [
             'monthly_rent' => 'integer',
             'deposit' => 'integer',
+            'monthly_utilities' => 'integer',
             'is_available' => 'boolean',
             'available_from' => 'date',
         ];
+    }
+
+    /**
+     * First month's rent, the deposit, and one month of utilities when known.
+     */
+    public function moveInCost(): int
+    {
+        return $this->monthly_rent + $this->deposit + ($this->monthly_utilities ?? 0);
     }
 
     public function listing(): BelongsTo

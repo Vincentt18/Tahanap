@@ -23,6 +23,7 @@ class EngagementController extends Controller
             'inquiries' => Inquiry::query()
                 ->whereHas('listing', fn (Builder $query) => $query->where('user_id', $landlordId))
                 ->with(['tenant:id,name,email', 'listing:id,title,slug,user_id', 'room:id,name'])
+                ->withCount('replies')
                 ->latest()
                 ->paginate(10, ['*'], 'inquiries_page'),
             'visitRequests' => VisitRequest::query()
@@ -49,6 +50,12 @@ class EngagementController extends Controller
         UpdateLandlordVisitRequestRequest $request,
         VisitRequest $visitRequest,
     ): RedirectResponse {
+        if ($visitRequest->status === 'confirmed' && $visitRequest->requested_at->isPast()) {
+            return redirect()
+                ->route('landlord.inquiries.index')
+                ->withErrors(['visit' => __('A confirmed visit cannot be changed after it has taken place.')]);
+        }
+
         $visitRequest->update($request->validated());
 
         if ($visitRequest->wasChanged('status')) {

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\VerifyEmailAddress;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,9 +14,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'phone', 'privacy_accepted_at', 'landlord_verified_at'])]
+#[Fillable(['name', 'email', 'password', 'role', 'phone', 'privacy_accepted_at', 'landlord_verified_at', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -28,6 +29,31 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailAddress);
+    }
+
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function isVerifiedLandlord(): bool
+    {
+        return $this->role === 'landlord' && $this->landlord_verified_at !== null;
+    }
+
+    public function hasVisited(Listing $listing): bool
+    {
+        return $this->role === 'tenant'
+            && $this->visitRequests()
+                ->whereBelongsTo($listing)
+                ->where('status', 'confirmed')
+                ->where('requested_at', '<=', now())
+                ->exists();
+    }
+
+    public function savedSearches(): HasMany
+    {
+        return $this->hasMany(SavedSearch::class);
     }
 
     public function listings(): HasMany

@@ -50,4 +50,14 @@ class RegistrationTest extends TestCase
         $isValid ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors('phone');
         $this->assertSame($isValid, User::where('phone', $phone)->exists());
     }
+
+    public function test_repeated_sign_ups_from_one_address_are_limited(): void
+    {
+        for ($attempt = 1; $attempt <= 10; $attempt++) {
+            $this->post(route('register'))->assertSessionHasErrors('email');
+        }
+
+        $this->post(route('register'))->assertTooManyRequests();
+        $this->get(route('register'))->assertOk();
+    }
 }

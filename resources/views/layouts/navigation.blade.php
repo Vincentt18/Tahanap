@@ -1,3 +1,25 @@
+@php
+    $links = [['Dashboard', 'dashboard', ['dashboard', '*.dashboard']], ...match (Auth::user()->role) {
+        'landlord' => [
+            ['Listings', 'landlord.listings.index', ['landlord.listings.*']],
+            ['Inquiries', 'landlord.inquiries.index', ['landlord.inquiries.*', 'inquiries.*']],
+            ['Statistics', 'landlord.statistics', ['landlord.statistics']],
+        ],
+        'tenant' => [
+            ['Find a room', 'listings.search', []],
+            ['Favorites', 'tenant.favorites.index', ['tenant.favorites.*']],
+            ['Saved searches', 'tenant.saved-searches.index', ['tenant.saved-searches.*']],
+        ],
+        'admin' => [
+            ['Approval queue', 'admin.listings.index', ['admin.listings.*']],
+            ['Reports', 'admin.reports.index', ['admin.reports.*']],
+            ['Featured', 'admin.featured.index', ['admin.featured.*']],
+            ['Users', 'admin.users.index', ['admin.users.*']],
+            ['Reference points', 'admin.reference-points.index', ['admin.reference-points.*']],
+        ],
+        default => [],
+    }];
+@endphp
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,37 +33,16 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    @if (Auth::user()->role === 'landlord')
-                        <x-nav-link :href="route('landlord.listings.index')" :active="request()->routeIs('landlord.listings.*')">
-                            Listings
-                        </x-nav-link>
-                        <x-nav-link :href="route('landlord.inquiries.index')" :active="request()->routeIs('landlord.inquiries.*', 'landlord.visit-requests.*')">
-                            Inquiries
-                        </x-nav-link>
-                    @elseif (Auth::user()->role === 'tenant')
-                        <x-nav-link :href="route('tenant.favorites.index')" :active="request()->routeIs('tenant.favorites.*')">
-                            Favorites
-                        </x-nav-link>
-                    @elseif (Auth::user()->role === 'admin')
-                        <x-nav-link :href="route('admin.listings.index')" :active="request()->routeIs('admin.listings.*')">
-                            Approval queue
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                            Users
-                        </x-nav-link>
-                        <x-nav-link :href="route('admin.reference-points.index')" :active="request()->routeIs('admin.reference-points.*')">
-                            Reference points
-                        </x-nav-link>
-                    @endif
+                <div class="hidden space-x-5 lg:-my-px lg:ms-8 lg:flex">
+                    @foreach ($links as [$label, $routeName, $patterns])
+                        <x-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)">{{ __($label) }}</x-nav-link>
+                    @endforeach
                 </div>
             </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden lg:flex lg:items-center lg:gap-4 lg:ms-6">
+                <x-language-switcher />
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
@@ -75,8 +76,9 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
+            <div class="-me-2 flex items-center gap-3 lg:hidden">
+                <x-language-switcher />
+                <button type="button" aria-label="{{ __('Menu') }}" :aria-expanded="open" @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -87,33 +89,11 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            @if (Auth::user()->role === 'landlord')
-                <x-responsive-nav-link :href="route('landlord.listings.index')" :active="request()->routeIs('landlord.listings.*')">
-                    Listings
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('landlord.inquiries.index')" :active="request()->routeIs('landlord.inquiries.*', 'landlord.visit-requests.*')">
-                    Inquiries
-                </x-responsive-nav-link>
-            @elseif (Auth::user()->role === 'tenant')
-                <x-responsive-nav-link :href="route('tenant.favorites.index')" :active="request()->routeIs('tenant.favorites.*')">
-                    Favorites
-                </x-responsive-nav-link>
-            @elseif (Auth::user()->role === 'admin')
-                <x-responsive-nav-link :href="route('admin.listings.index')" :active="request()->routeIs('admin.listings.*')">
-                    Approval queue
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                    Users
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.reference-points.index')" :active="request()->routeIs('admin.reference-points.*')">
-                    Reference points
-                </x-responsive-nav-link>
-            @endif
+            @foreach ($links as [$label, $routeName, $patterns])
+                <x-responsive-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)">{{ __($label) }}</x-responsive-nav-link>
+            @endforeach
         </div>
 
         <!-- Responsive Settings Options -->

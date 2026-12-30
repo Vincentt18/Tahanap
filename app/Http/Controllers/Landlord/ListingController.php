@@ -7,18 +7,19 @@ use App\Http\Requests\StoreListingRequest;
 use App\Http\Requests\UpdateListingRequest;
 use App\Models\Amenity;
 use App\Models\Listing;
+use App\Services\ListingPhotoStorage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use RuntimeException;
 
 class ListingController extends Controller
 {
+    public function __construct(private ListingPhotoStorage $photoStorage) {}
+
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Listing::class);
@@ -111,12 +112,8 @@ class ListingController extends Controller
     {
         Gate::authorize('delete', $listing);
 
-        $photoPaths = $listing->photos()->pluck('path')->all();
-        if ($photoPaths !== [] && ! Storage::disk('public')->delete($photoPaths)) {
-            throw new RuntimeException('Listing photos could not be deleted.');
-        }
-
         $listing->delete();
+        $this->photoStorage->deleteAllFor($listing->id);
 
         return redirect()
             ->route('landlord.listings.index')
@@ -139,13 +136,8 @@ class ListingController extends Controller
         $hasCover = $listing->photos()->where('is_cover', true)->exists();
 
         foreach ($photos as $photo) {
-            $path = $photo->storePublicly("listings/{$listing->id}", 'public');
-            if (! is_string($path)) {
-                throw new RuntimeException('A listing photo could not be stored.');
-            }
-
             $listing->photos()->create([
-                'path' => $path,
+                ...$this->photoStorage->store($photo, $listing),
                 'alt_text' => $listing->title,
                 'kind' => 'image',
                 'is_cover' => ! $hasCover,
@@ -160,26 +152,22 @@ class ListingController extends Controller
             return;
         }
 
-        $path = $tourImage->storePublicly("listings/{$listing->id}", 'public');
-        if (! is_string($path)) {
-            throw new RuntimeException('The listing tour image could not be stored.');
-        }
-
+        $paths = $this->photoStorage->store($tourImage, $listing, ListingPhotoStorage::PANORAMA_MAX_SIDE);
         $tourPhoto = $listing->tourPhoto()->first();
-        $oldPath = $tourPhoto?->path;
-        if ($tourPhoto !== null) {
-            $tourPhoto->update(['path' => $path, 'alt_text' => $listing->title]);
-        } else {
+
+        if ($tourPhoto === null) {
             $listing->tourPhoto()->create([
-                'path' => $path,
+                ...$paths,
                 'alt_text' => $listing->title,
                 'kind' => 'panorama',
                 'is_cover' => false,
             ]);
+
+            return;
         }
 
-        if ($oldPath !== null && ! Storage::disk('public')->delete($oldPath)) {
-            throw new RuntimeException('The previous listing tour image could not be deleted.');
-        }
+        $oldPaths = [$tourPhoto->path, $tourPhoto->thumbnail_path];
+        $tourPhoto->update([...$paths, 'alt_text' => $listing->title]);
+        $this->photoStorage->deleteFiles($oldPaths);
     }
 }

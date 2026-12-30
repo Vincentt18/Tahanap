@@ -85,6 +85,7 @@ class DatabaseSeeder extends Seeder
                     'room_type' => $index % 3 === 0 ? 'private' : 'shared',
                     'monthly_rent' => 3500 + ($index * 250),
                     'deposit' => 3500 + ($index * 250),
+                    'monthly_utilities' => $index % 3 === 0 ? 0 : 500 + ($index * 25),
                     'gender_policy' => $index % 4 === 0 ? 'women_only' : 'any',
                     'curfew' => $index % 3 === 0 ? null : '22:00:00',
                     'is_available' => $index % 4 !== 0,

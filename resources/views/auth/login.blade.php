@@ -1,8 +1,8 @@
 <x-guest-layout>
     <div class="mb-7">
-        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">Welcome back</p>
-        <h1 class="mt-2 text-3xl font-bold tracking-tight text-[#123f42]">Log in to Tahanap</h1>
-        <p class="mt-2 text-sm leading-6 text-[#52676a]">Your next place to call home is a few steps away.</p>
+        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ __('Welcome back') }}</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight text-[#123f42]">{{ __('Log in to Tahanap') }}</h1>
+        <p class="mt-2 text-sm leading-6 text-[#52676a]">{{ __('Your next place to call home is a few steps away.') }}</p>
     </div>
 
     <!-- Session Status -->
@@ -12,7 +12,7 @@
         @csrf
 
         <div>
-            <x-input-label for="email" value="Email address" />
+            <x-input-label for="email" :value="__('Email address')" />
             <x-text-input id="email" class="mt-1 block w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
@@ -40,7 +40,7 @@
     </form>
 
     <p class="mt-6 text-center text-sm text-[#52676a]">
-        New to Tahanap?
-        <a class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2" href="{{ route('register') }}">Create an account</a>
+        {{ __('New to Tahanap?') }}
+        <a class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2" href="{{ route('register') }}">{{ __('Create an account') }}</a>
     </p>
 </x-guest-layout>

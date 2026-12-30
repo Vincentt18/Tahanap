@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Listing;
+use App\Models\ReferencePoint;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+
+class ListingSearch
+{
+    private const array DEFAULT_FILTERS = [
+        'availability' => 'available',
+        'sort' => 'newest',
+        'utilities' => [],
+    ];
+
+    public function __construct(private WalkingTimeEstimator $walkingTimeEstimator) {}
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function withDefaults(array $filters): array
+    {
+        return array_merge(self::DEFAULT_FILTERS, array_filter($filters, fn (mixed $value): bool => $value !== null));
+    }
+
+    /**
+     * Find approved listings that match, or null when the reference place is no longer active.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<int>|null
+     */
+    public function matchingIds(array $filters): ?array
+    {
+        $referencePoint = null;
+
+        if (isset($filters['reference_point_id'])) {
+            $referencePoint = ReferencePoint::query()
+                ->where('is_active', true)
+                ->find($filters['reference_point_id']);
+
+            if ($referencePoint === null) {
+                return null;
+            }
+        }
+
+        return $this->query([...$this->withDefaults($filters), 'sort' => 'newest'], $referencePoint)
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Listing>
+     */
+    public function query(array $filters, ?ReferencePoint $referencePoint): Builder
+    {
+        $query = Listing::query()
+            ->select('listings.*')
+            ->where('status', 'approved')
+            ->whereHas('rooms', fn (Builder $roomQuery) => $this->applyRoomFilters($roomQuery, $filters))
+            ->with([
+                'photos' => fn ($photoQuery) => $photoQuery->where('is_cover', true),
+                'rooms' => fn (Relation $roomRelation) => $this->applyRoomFilters($roomRelation->getQuery(), $filters),
+                'amenities',
+                'landlord:id,role,landlord_verified_at',
+            ])
+            ->withMin([
+                'rooms as minimum_rent' => fn (Builder $roomQuery) => $this->applyRoomFilters($roomQuery, $filters),
+            ], 'monthly_rent')
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating');
+
+        if (isset($filters['q']) && trim($filters['q']) !== '') {
+            $term = '%'.trim($filters['q']).'%';
+            $query->where(function (Builder $searchQuery) use ($term): void {
+                $searchQuery->whereLike('title', $term)
+                    ->orWhereLike('neighborhood', $term);
+            });
+        }
+
+        foreach ($filters['utilities'] ?? [] as $utility) {
+            $query->whereHas('amenities', fn (Builder $amenityQuery) => $amenityQuery->where('slug', $utility));
+        }
+
+        if ($referencePoint !== null) {
+            $this->applyWalkingDistance($query, $filters, $referencePoint);
+        }
+
+        match ($filters['sort'] ?? 'newest') {
+            'distance' => $query->orderBy('walking_distance_squared')->orderBy('listings.id'),
+            'rent' => $query->orderBy('minimum_rent')->orderBy('listings.id'),
+            default => $query->latest('listings.created_at')->orderByDesc('listings.id'),
+        };
+
+        return $query;
+    }
+
+    /**
+     * @param  Builder<Listing>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyWalkingDistance(Builder $query, array $filters, ReferencePoint $referencePoint): void
+    {
+        $walkingExpression = $this->walkingTimeEstimator->sqlDistanceSquaredExpression(
+            (float) $referencePoint->latitude,
+            (float) $referencePoint->longitude,
+        );
+        $query->selectRaw($walkingExpression['sql'].' as walking_distance_squared', $walkingExpression['bindings']);
+
+        if (isset($filters['walking_minutes'])) {
+            $minimumMinutes = (int) $filters['walking_minutes'] === 20;
+            $thresholdMinutes = $minimumMinutes ? 19 : (int) $filters['walking_minutes'];
+            $thresholdMeters = ($thresholdMinutes * 80) / 1.3;
+            $operator = $minimumMinutes ? '>' : '<=';
+            $query->whereRaw(
+                '('.$walkingExpression['sql'].") {$operator} CAST(? AS DECIMAL(20, 6))",
+                [...$walkingExpression['bindings'], $thresholdMeters ** 2],
+            );
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyRoomFilters(Builder $query, array $filters): void
+    {
+        if (($filters['availability'] ?? 'available') === 'available') {
+            $query->where('is_available', true);
+        }
+
+        if (isset($filters['min_rent'])) {
+            $query->where('monthly_rent', '>=', $filters['min_rent']);
+        }
+
+        if (isset($filters['max_rent'])) {
+            $query->where('monthly_rent', '<=', $filters['max_rent']);
+        }
+
+        if (isset($filters['room_type'])) {
+            $query->where('room_type', $filters['room_type']);
+        }
+
+        if (isset($filters['gender_policy'])) {
+            $query->where('gender_policy', $filters['gender_policy']);
+        }
+
+        if (($filters['curfew'] ?? null) === 'none') {
+            $query->whereNull('curfew');
+        } elseif (isset($filters['curfew'])) {
+            $query->where(function (Builder $curfewQuery) use ($filters): void {
+                $curfewQuery->whereNull('curfew')
+                    ->orWhereTime('curfew', '>=', $filters['curfew']);
+            });
+        }
+    }
+}

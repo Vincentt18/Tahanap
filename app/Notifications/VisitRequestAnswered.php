@@ -36,14 +36,19 @@ class VisitRequestAnswered extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
+        $isConfirmed = $this->status === 'confirmed';
         $listing = $this->visitRequest->listing;
         $visitTime = $this->visitRequest->requested_at->format('M j, Y g:i A');
 
         return (new MailMessage)
-            ->subject("Visit {$this->status}: {$listing->title}")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("The landlord {$this->status} your visit to {$listing->title} on {$visitTime}.")
-            ->lineIf($this->status === 'declined', 'You can send another request with a different time.')
-            ->action('View your requests', route('tenant.dashboard'));
+            ->subject($isConfirmed
+                ? __('Visit confirmed: :title', ['title' => $listing->title])
+                : __('Visit declined: :title', ['title' => $listing->title]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line($isConfirmed
+                ? __('The landlord confirmed your visit to :title on :time.', ['title' => $listing->title, 'time' => $visitTime])
+                : __('The landlord declined your visit to :title on :time.', ['title' => $listing->title, 'time' => $visitTime]))
+            ->lineIf(! $isConfirmed, __('You can send another request with a different time.'))
+            ->action(__('View your requests'), route('tenant.dashboard'));
     }
 }

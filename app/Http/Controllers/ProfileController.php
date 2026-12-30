@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\ListingPhotoStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,17 +45,19 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, ListingPhotoStorage $photoStorage): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
+        $listingIds = $user->listings()->pluck('id');
 
         Auth::logout();
 
         $user->delete();
+        $listingIds->each(fn (int $listingId) => $photoStorage->deleteAllFor($listingId));
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

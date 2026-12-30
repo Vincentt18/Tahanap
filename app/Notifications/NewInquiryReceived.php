@@ -40,11 +40,11 @@ class NewInquiryReceived extends Notification implements ShouldQueue
         $room = $this->inquiry->room;
 
         return (new MailMessage)
-            ->subject("New inquiry for {$listing->title}")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("{$this->inquiry->tenant->name} sent an inquiry about {$listing->title}.")
-            ->lineIf($room !== null, "Room: {$room?->name}")
-            ->action('Read the inquiry', route('landlord.inquiries.index'))
-            ->line('Sign in to read the message and see the tenant’s contact details.');
+            ->subject(__('New inquiry for :title', ['title' => $listing->title]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__(':name sent an inquiry about :title.', ['name' => $this->inquiry->tenant->name, 'title' => $listing->title]))
+            ->lineIf($room !== null, __('Room: :name', ['name' => $room?->name]))
+            ->action(__('Read the inquiry'), route('landlord.inquiries.index'))
+            ->line(__('Sign in to read the message and see the tenant’s contact details.'));
     }
 }

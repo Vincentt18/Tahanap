@@ -18,14 +18,15 @@ class RoleDashboardController extends Controller
         };
         $tenantInquiries = $user->role === 'tenant'
             ? $user->inquiries()
-                ->with(['listing:id,title,slug', 'room:id,name'])
+                ->with(['listing:id,title,slug,status', 'room:id,name'])
+                ->withCount('replies')
                 ->latest()
                 ->limit(8)
                 ->get()
             : collect();
         $tenantVisitRequests = $user->role === 'tenant'
             ? $user->visitRequests()
-                ->with(['listing:id,title,slug', 'room:id,name'])
+                ->with(['listing:id,title,slug,status', 'room:id,name'])
                 ->latest('requested_at')
                 ->limit(8)
                 ->get()

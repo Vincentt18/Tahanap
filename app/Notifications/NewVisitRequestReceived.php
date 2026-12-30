@@ -40,12 +40,12 @@ class NewVisitRequestReceived extends Notification implements ShouldQueue
         $room = $this->visitRequest->room;
 
         return (new MailMessage)
-            ->subject("New visit request for {$listing->title}")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("{$this->visitRequest->tenant->name} would like to visit {$listing->title}.")
-            ->line('Preferred time: '.$this->visitRequest->requested_at->format('M j, Y g:i A'))
-            ->lineIf($room !== null, "Room: {$room?->name}")
-            ->action('Respond to the request', route('landlord.inquiries.index'))
-            ->line('Sign in to confirm or decline the visit.');
+            ->subject(__('New visit request for :title', ['title' => $listing->title]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__(':name would like to visit :title.', ['name' => $this->visitRequest->tenant->name, 'title' => $listing->title]))
+            ->line(__('Preferred time: :time', ['time' => $this->visitRequest->requested_at->format('M j, Y g:i A')]))
+            ->lineIf($room !== null, __('Room: :name', ['name' => $room?->name]))
+            ->action(__('Respond to the request'), route('landlord.inquiries.index'))
+            ->line(__('Sign in to confirm or decline the visit.'));
     }
 }

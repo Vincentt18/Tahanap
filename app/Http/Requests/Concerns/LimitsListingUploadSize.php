@@ -24,7 +24,23 @@ trait LimitsListingUploadSize
                 if ($totalBytes > Listing::MAX_UPLOAD_MEGABYTES * 1024 * 1024) {
                     $validator->errors()->add(
                         'photos',
-                        'Photos and the 360° image can total up to '.Listing::MAX_UPLOAD_MEGABYTES.' MB per save. Upload fewer files, then add the rest in another save.',
+                        __('Photos and the 360° image can total up to :max MB per save. Upload fewer files, then add the rest in another save.', ['max' => Listing::MAX_UPLOAD_MEGABYTES]),
+                    );
+                }
+
+                $listing = $this->route('listing');
+                $existingPhotoCount = $listing instanceof Listing
+                    ? $listing->photos()->where('kind', 'image')->count()
+                    : 0;
+                $newPhotoCount = count(Arr::wrap($this->file('photos')));
+
+                if ($newPhotoCount > 0 && $existingPhotoCount + $newPhotoCount > Listing::MAX_PHOTOS) {
+                    $validator->errors()->add(
+                        'photos',
+                        __('A listing can have up to :max photos and this one already has :count. Remove some first.', [
+                            'max' => Listing::MAX_PHOTOS,
+                            'count' => $existingPhotoCount,
+                        ]),
                     );
                 }
             },

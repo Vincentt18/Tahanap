@@ -14,15 +14,20 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Tenant favorites and guest-accessible, side-by-side comparison of up to three listings.
 - Tenant inquiries and visit requests with explicit consent and tenant-visible statuses.
 - Landlord registration and self-service listing, room, photo, and 360° tour management.
-- Landlord inquiry inbox and visit-request responses.
-- Email notifications for new inquiries, new visit requests, and visit responses.
-- Admin listing approval, user-role management, landlord verification, and reference-point management.
-- Privacy consent, role-specific dashboards, login throttling, and rate-limited contact requests.
+- Landlord inquiry inbox, in-app replies between tenant and landlord, and visit-request responses.
+- Landlord statistics (views, saves, inquiries, visit requests) and a preview of unpublished listings.
+- Estimated move-in cost per room and a badge for verified landlords.
+- Reviews from tenants after a confirmed visit, and listing reports for admins to review.
+- Saved searches (up to 10 per tenant) with a daily email about new matches.
+- Email notifications for inquiries, replies, visits, and listing approval or rejection.
+- English and Filipino, chosen per visitor and saved to the account.
+- Admin listing approval, featured listings (up to 3), reports, user-role management, landlord verification, and reference-point management.
+- Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
 - GSAP section/card animations that respect `prefers-reduced-motion`.
 
 ## Requirements
 
-- PHP 8.3 or later and Composer
+- PHP 8.3 or later and Composer, with the GD extension (WebP support) and EXIF
 - Node.js and npm
 - MySQL
 
@@ -49,16 +54,18 @@ php artisan migrate --seed
 php artisan storage:link
 ```
 
-Start the application, Vite, and the queue worker in separate terminals:
+Start the application, Vite, the queue worker, and the scheduler in separate terminals:
 
 ```powershell
 php artisan serve
 npm run dev
 php artisan queue:work
+php artisan schedule:work
 ```
 
 The queue worker sends notification emails. With the default `log` mailer they are
-written to `storage/logs/laravel.log` instead of being delivered.
+written to `storage/logs/laravel.log` instead of being delivered. The scheduler sends
+saved-search alerts at 8:00 AM; run `php artisan saved-searches:alert` to send them now.
 
 Open `http://localhost:8000`. Use the same address as `APP_URL`, because links in
 emails point there.
@@ -106,8 +113,8 @@ Maps use OpenStreetMap tiles and display attribution. OSM tile access requires
 network connectivity. The walking-time label is approximate: the estimator
 uses straight-line distance multiplied by 1.3, divided by 80 meters per minute.
 
-Uploaded listing photos and panorama images are stored on Laravel's `public`
-disk. The panorama viewer uses Pannellum; listings without a panorama retain
+Uploaded listing photos and panorama images are resized, converted to WebP, and
+stored on Laravel's `public` disk. A listing can have up to 20 photos. The panorama viewer uses Pannellum; listings without a panorama retain
 the photo gallery.
 
 ## Configuration notes
@@ -118,11 +125,17 @@ the photo gallery.
   can choose utilities and amenities. It does not create demo accounts.
 - Listing uploads can total 35 MB per save. Set PHP's `post_max_size` to at least
   `40M` and `upload_max_filesize` to at least `20M`.
+- Allow PHP 512 MB of memory for resizing large photos.
+- Run `php artisan schedule:run` every minute with cron for saved-search alerts.
+- Behind a proxy or load balancer, configure trusted proxies in `bootstrap/app.php`.
+  Otherwise all visitors share one sign-up limit (10 per minute, 30 per hour).
+- Filipino text is in `lang/fil.json` and `lang/fil/`. A test fails when a phrase has
+  no translation.
 - Dates and times use Philippine time (`Asia/Manila`).
 - The default mailer logs messages locally. Configure a real mail transport
   before relying on email delivery, and set `APP_URL` so email links work.
 - Keep `php artisan queue:work` running in production, and restart it after each
-  deployment. Verification, inquiry, and visit emails are not sent
+  deployment. No emails are sent
   without it, and new users cannot use their accounts until they verify.
 - Run `php artisan migrate --force` as part of production deployment after
   reviewing the migrations.

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['listing_id', 'room_id', 'path', 'alt_text', 'kind', 'sort_order', 'is_cover'])]
+#[Fillable(['listing_id', 'room_id', 'path', 'thumbnail_path', 'alt_text', 'kind', 'sort_order', 'is_cover'])]
 class Photo extends Model
 {
     protected function casts(): array
@@ -15,6 +15,16 @@ class Photo extends Model
             'is_cover' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public function url(): string
+    {
+        return asset('storage/'.$this->path);
+    }
+
+    public function thumbnailUrl(): string
+    {
+        return asset('storage/'.($this->thumbnail_path ?? $this->path));
     }
 
     public function listing(): BelongsTo

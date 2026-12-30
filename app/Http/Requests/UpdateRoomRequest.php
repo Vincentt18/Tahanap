@@ -19,6 +19,7 @@ class UpdateRoomRequest extends FormRequest
             'room_type' => ['required', Rule::in(['private', 'shared', 'studio'])],
             'monthly_rent' => ['required', 'integer', 'between:500,200000'],
             'deposit' => ['required', 'integer', 'between:0,200000'],
+            'monthly_utilities' => ['nullable', 'integer', 'between:0,50000'],
             'gender_policy' => ['required', Rule::in(['any', 'women_only', 'men_only'])],
             'curfew' => ['nullable', 'date_format:H:i'],
             'is_available' => ['required', 'boolean'],

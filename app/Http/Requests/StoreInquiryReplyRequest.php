@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
+
+class StoreInquiryReplyRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('participate', $this->route('inquiry')) ?? false;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'message' => ['required', 'string', 'max:2000'],
+        ];
+    }
+
+    /**
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($this->route('inquiry')->status === 'closed') {
+                    $validator->errors()->add('message', __('This inquiry is closed, so new replies cannot be added.'));
+                }
+            },
+        ];
+    }
+}

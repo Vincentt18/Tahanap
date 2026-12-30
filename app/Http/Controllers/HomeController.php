@@ -19,9 +19,12 @@ class HomeController extends Controller
             ->with([
                 'photos' => fn ($query) => $query->where('is_cover', true),
                 'rooms' => fn ($query) => $query->where('is_available', true)->orderBy('monthly_rent'),
+                'landlord:id,role,landlord_verified_at',
             ])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->latest('approved_at')
-            ->limit(3);
+            ->limit(Listing::MAX_FEATURED);
 
         if ($tenantId !== null) {
             $featuredListings->withExists([

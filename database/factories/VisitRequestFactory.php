@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\VisitRequest;
 use App\Models\Listing;
 use App\Models\User;
+use App\Models\VisitRequest;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

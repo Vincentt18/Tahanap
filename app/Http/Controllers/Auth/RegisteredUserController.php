@@ -35,6 +35,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'privacy_accepted_at' => now(),
+            'locale' => app()->getLocale(),
         ]);
 
         event(new Registered($user));

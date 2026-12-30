@@ -22,8 +22,11 @@ class ComparisonController extends Controller
                 'photos' => fn ($query) => $query->where('is_cover', true),
                 'rooms' => fn ($query) => $query->orderBy('monthly_rent'),
                 'amenities',
+                'landlord:id,role,landlord_verified_at',
             ])
             ->withMin('rooms as minimum_rent', 'monthly_rent')
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->withMax('rooms as maximum_rent', 'monthly_rent')
             ->get()
             ->sortBy(fn (Listing $listing) => array_search($listing->getKey(), $listingIds, true))

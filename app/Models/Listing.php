@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'rejection_reason',
     'is_featured',
     'approved_at',
+    'view_count',
 ])]
 class Listing extends Model
 {
@@ -34,6 +35,20 @@ class Listing extends Model
      * Combined upload limit per save; keep it below PHP's post_max_size.
      */
     public const int MAX_UPLOAD_MEGABYTES = 35;
+
+    public const int MAX_PHOTOS = 20;
+
+    public const int MAX_FEATURED = 3;
+
+    public function reject(string $reason): void
+    {
+        $this->update([
+            'status' => 'rejected',
+            'is_featured' => false,
+            'approved_at' => null,
+            'rejection_reason' => $reason,
+        ]);
+    }
 
     public function requestReview(): void
     {
@@ -77,6 +92,16 @@ class Listing extends Model
     public function tourPhoto(): HasOne
     {
         return $this->hasOne(Photo::class)->where('kind', 'panorama');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ListingReport::class);
     }
 
     public function favorites(): HasMany

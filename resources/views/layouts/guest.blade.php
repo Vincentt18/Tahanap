@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? 'Tahanap' }} · Tahanap</title>
+        <title>{{ $title ?? __('Tahanap') }} · Tahanap</title>
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -20,7 +20,9 @@
                 {{ $slot }}
             </div>
 
-            <p class="mt-6 text-center text-sm text-[#52676a]">Hanap-tahanan, malapit lang.</p>
+            <p class="mt-6 text-center text-sm text-[#52676a]">{{ __('Hanap-tahanan, malapit lang.') }}</p>
+            <div class="mt-3"><x-language-switcher /></div>
         </div>
+        @include('layouts.js-translations')
     </body>
 </html>

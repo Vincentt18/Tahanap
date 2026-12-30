@@ -22,6 +22,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 window.Alpine = Alpine;
 
+const translations = JSON.parse(document.getElementById('js-translations')?.textContent ?? '{}');
+const translate = (text) => translations[text] ?? text;
+
 Alpine.start();
 
 const tileAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
@@ -45,7 +48,7 @@ function createMap(element, center, zoom = 15) {
     tiles.on('tileerror', () => {
         if (status && !hasLoadedTile) {
             status.hidden = false;
-            status.textContent = 'Map tiles could not be loaded. Check your internet connection.';
+            status.textContent = translate('Map tiles could not be loaded. Check your internet connection.');
         }
     });
 
@@ -61,12 +64,12 @@ function addListingPopup(marker, listing) {
     link.href = listing.url;
     link.textContent = listing.title;
     link.className = 'font-semibold text-[#123f42] underline';
-    details.textContent = `${listing.neighborhood} · ₱${Number(listing.minimum_rent).toLocaleString()} / month`;
+    details.textContent = `${listing.neighborhood} · ₱${Number(listing.minimum_rent).toLocaleString()} / ${translate('month')}`;
     details.className = 'mt-1 text-sm text-[#40575a]';
     content.append(link, details);
 
     if (listing.approximate) {
-        locationNote.textContent = 'Approximate area only';
+        locationNote.textContent = translate('Approximate area only');
         locationNote.className = 'mt-1 text-xs text-[#52676a]';
         content.append(locationNote);
     }
@@ -100,12 +103,12 @@ document.querySelectorAll('[data-detail-map]').forEach((element) => {
     const location = JSON.parse(element.dataset.location);
     const map = createMap(element, [location.latitude, location.longitude]);
     const marker = L.marker([location.latitude, location.longitude], {
-        alt: location.approximate ? 'Approximate listing location' : 'Listing location',
-        title: location.approximate ? 'Approximate listing location' : 'Listing location',
+        alt: translate(location.approximate ? 'Approximate listing location' : 'Listing location'),
+        title: translate(location.approximate ? 'Approximate listing location' : 'Listing location'),
     }).addTo(map);
     const popup = document.createElement('p');
 
-    popup.textContent = location.approximate ? 'Approximate area only' : location.address;
+    popup.textContent = location.approximate ? translate('Approximate area only') : location.address;
     marker.bindPopup(popup);
     element._tahanapMap = map;
 });
@@ -126,9 +129,9 @@ document.querySelectorAll('[data-map-picker]').forEach((element) => {
         : defaultMapCenter;
     const map = createMap(element, initialCoordinates, hasCoordinates ? 16 : 12);
     const marker = L.marker(initialCoordinates, {
-        alt: 'Listing pin; drag to adjust its location',
+        alt: translate('Listing pin; drag to adjust its location'),
         draggable: true,
-        title: 'Drag to adjust the listing location',
+        title: translate('Drag to adjust the listing location'),
     }).addTo(map);
 
     function updateInputs(coordinates) {
@@ -175,7 +178,9 @@ if (photosInput) {
             .flatMap((input) => [...input.files])
             .reduce((total, file) => total + file.size, 0);
         const message = totalBytes > maxMegabytes * 1024 * 1024
-            ? `These files total ${(totalBytes / 1024 / 1024).toFixed(1)} MB. Choose up to ${maxMegabytes} MB per save.`
+            ? translate('These files total :size MB. Choose up to :max MB per save.')
+                .replace(':size', (totalBytes / 1024 / 1024).toFixed(1))
+                .replace(':max', maxMegabytes)
             : '';
 
         photosInput.setCustomValidity(message);

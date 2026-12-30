@@ -24,7 +24,7 @@ class ListingSearchRequest extends FormRequest
             ],
             'walking_minutes' => ['nullable', Rule::in([5, 10, 15, 20])],
             'min_rent' => ['nullable', 'integer', 'between:500,200000'],
-            'max_rent' => ['nullable', 'integer', 'between:500,200000', 'gte:min_rent'],
+            'max_rent' => ['nullable', 'integer', 'between:500,200000', Rule::when($this->filled('min_rent'), 'gte:min_rent')],
             'utilities' => ['nullable', 'array', 'max:3'],
             'utilities.*' => ['required', 'string', 'distinct', Rule::in(['water', 'electricity', 'wi-fi'])],
             'room_type' => ['nullable', Rule::in(['private', 'shared', 'studio'])],

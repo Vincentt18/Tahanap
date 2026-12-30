@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\Listing;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class ListingReviewed extends Notification implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 3;
+
+    /**
+     * @var list<int>
+     */
+    public array $backoff = [30, 120];
+
+    public bool $deleteWhenMissingModels = true;
+
+    public function __construct(public Listing $listing, public string $status, public ?string $reason = null)
+    {
+        $this->afterCommit();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function via(object $notifiable): array
+    {
+        return ['mail'];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $title = ['title' => $this->listing->title];
+        $mail = (new MailMessage)->greeting(__('Hello :name,', ['name' => $notifiable->name]));
+
+        if ($this->status === 'approved') {
+            return $mail
+                ->subject(__('Your listing is live: :title', $title))
+                ->line(__(':title was approved and tenants can now find it.', $title))
+                ->action(__('View your listing'), route('listings.show', $this->listing->slug));
+        }
+
+        return $mail
+            ->subject(__('Your listing needs changes: :title', $title))
+            ->line(__(':title is not public right now. Please review the feedback below.', $title))
+            ->line(__('Admin feedback: :reason', ['reason' => $this->reason]))
+            ->action(__('Update your listing'), route('landlord.listings.edit', $this->listing));
+    }
+}

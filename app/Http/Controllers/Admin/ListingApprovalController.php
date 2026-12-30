@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectListingRequest;
 use App\Models\Listing;
+use App\Notifications\ListingReviewed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -31,6 +32,7 @@ class ListingApprovalController extends Controller
             'approved_at' => now(),
             'rejection_reason' => null,
         ]);
+        $listing->landlord->notify(new ListingReviewed($listing, 'approved'));
 
         return redirect()
             ->route('admin.listings.index')
@@ -41,11 +43,9 @@ class ListingApprovalController extends Controller
     {
         abort_unless($listing->status === 'pending', 409, 'Only pending listings can be rejected.');
 
-        $listing->update([
-            'status' => 'rejected',
-            'approved_at' => null,
-            'rejection_reason' => $request->validated('rejection_reason'),
-        ]);
+        $reason = $request->validated('rejection_reason');
+        $listing->reject($reason);
+        $listing->landlord->notify(new ListingReviewed($listing, 'rejected', $reason));
 
         return redirect()
             ->route('admin.listings.index')

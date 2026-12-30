@@ -19,8 +19,11 @@ class FavoriteController extends Controller
                 'photos' => fn ($query) => $query->where('is_cover', true),
                 'rooms' => fn ($query) => $query->where('is_available', true)->orderBy('monthly_rent'),
                 'amenities',
+                'landlord:id,role,landlord_verified_at',
             ])
             ->withMin('rooms as minimum_rent', 'monthly_rent')
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->orderByDesc('favorites.created_at')
             ->paginate(9);
 

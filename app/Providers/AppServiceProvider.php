@@ -25,6 +25,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Markdown::withSecuredEncoding();
 
+        RateLimiter::for('registration', fn (Request $request): array => [
+            Limit::perMinute(10)->by('registration-minute:'.$request->ip()),
+            Limit::perHour(30)->by('registration-hour:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('community', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by('community:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         RateLimiter::for('tenant-contact', function (Request $request): Limit {
             $identifier = $request->user()?->getAuthIdentifier() ?? $request->ip();
 
