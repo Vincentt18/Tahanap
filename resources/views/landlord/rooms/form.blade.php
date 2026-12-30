@@ -4,10 +4,12 @@
     <x-input-error :messages="$errors->get('name')" class="mt-2" />
 </div>
 
+@php($opensOn = $room?->opensOn())
+<div class="space-y-5" x-data="{ roomType: {{ Js::from(old('room_type', $room?->room_type ?? 'private')) }}, isAvailable: {{ Js::from((string) (int) old('is_available', ($room?->is_available ?? true) && ! $opensOn)) }} }">
 <div class="grid gap-5 sm:grid-cols-2">
     <div>
         <x-input-label for="room_type" :value="__('Room type')" />
-        <select id="room_type" name="room_type" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+        <select id="room_type" x-model="roomType" name="room_type" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
             @foreach (['private' => 'Private room', 'shared' => 'Shared room', 'studio' => 'Studio'] as $value => $label)
                 <option value="{{ $value }}" @selected(old('room_type', $room?->room_type ?? 'private') === $value)>{{ __($label) }}</option>
             @endforeach
@@ -51,6 +53,12 @@
         <x-text-input id="capacity" name="capacity" type="number" min="1" max="12" step="1" class="mt-1 block w-full" :value="old('capacity', $room?->capacity ?? 1)" required />
         <x-input-error :messages="$errors->get('capacity')" class="mt-2" />
     </div>
+    <div x-show="roomType === 'shared'">
+        <x-input-label for="occupied_beds" :value="__('Beds already taken')" />
+        <x-text-input id="occupied_beds" name="occupied_beds" type="number" min="0" max="12" step="1" class="mt-1 block w-full" :value="old('occupied_beds', $room?->occupied_beds ?? 0)" aria-describedby="occupied-beds-help" />
+        <p id="occupied-beds-help" class="mt-2 text-xs text-[#52676a]">{{ __('Tenants see how many beds are left. The room shows as full when every bed is taken.') }}</p>
+        <x-input-error :messages="$errors->get('occupied_beds')" class="mt-2" />
+    </div>
     <div>
         <x-input-label for="curfew" :value="__('Curfew (optional)')" />
         <x-text-input id="curfew" name="curfew" type="time" class="mt-1 block w-full" :value="old('curfew', $room?->curfew ? substr($room->curfew, 0, 5) : '')" />
@@ -61,15 +69,17 @@
 <div class="grid gap-5 sm:grid-cols-2">
     <div>
         <x-input-label for="is_available" :value="__('Availability')" />
-        <select id="is_available" name="is_available" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
-            <option value="1" @selected(old('is_available', $room?->is_available ?? true))>{{ __('Available now') }}</option>
-            <option value="0" @selected(! old('is_available', $room?->is_available ?? true))>{{ __('Not available') }}</option>
+        <select id="is_available" x-model="isAvailable" name="is_available" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+            <option value="1" @selected(old('is_available', ($room?->is_available ?? true) && ! $opensOn))>{{ __('Available now') }}</option>
+            <option value="0" @selected(! old('is_available', ($room?->is_available ?? true) && ! $opensOn))>{{ __('Not available') }}</option>
         </select>
         <x-input-error :messages="$errors->get('is_available')" class="mt-2" />
     </div>
-    <div>
+    <div x-show="isAvailable === '0'">
         <x-input-label for="available_from" :value="__('Available from (optional)')" />
-        <x-text-input id="available_from" name="available_from" type="date" class="mt-1 block w-full" :value="old('available_from', $room?->available_from?->format('Y-m-d'))" />
+        <x-text-input id="available_from" name="available_from" type="date" min="{{ today()->addDay()->format('Y-m-d') }}" class="mt-1 block w-full" :value="old('available_from', $opensOn?->format('Y-m-d'))" aria-describedby="available-from-help" />
+        <p id="available-from-help" class="mt-2 text-xs text-[#52676a]">{{ __('Tenants will see this date. Choose “Available now” when the room is ready.') }}</p>
         <x-input-error :messages="$errors->get('available_from')" class="mt-2" />
     </div>
+</div>
 </div>

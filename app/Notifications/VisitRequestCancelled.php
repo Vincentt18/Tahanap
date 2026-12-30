@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\VisitRequest;
+use App\Notifications\Concerns\ShowsInBell;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -10,7 +11,7 @@ use Illuminate\Notifications\Notification;
 
 class VisitRequestCancelled extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, ShowsInBell;
 
     public int $tries = 3;
 
@@ -31,7 +32,7 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -46,5 +47,13 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line(__('The visit to :title on :time was cancelled. Please do not go at that time.', $details))
             ->action(__('Open your account'), route('dashboard'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->bellEntry('calendar', 'Visit cancelled: :title', ['title' => $this->visitRequest->listing->title], 'dashboard');
     }
 }

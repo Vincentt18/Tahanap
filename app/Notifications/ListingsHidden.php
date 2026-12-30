@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Listing;
+use App\Notifications\Concerns\ShowsInBell;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -10,7 +11,7 @@ use Illuminate\Notifications\Notification;
 
 class ListingsHidden extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, ShowsInBell;
 
     public int $tries = 3;
 
@@ -34,7 +35,7 @@ class ListingsHidden extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -51,5 +52,13 @@ class ListingsHidden extends Notification implements ShouldQueue
         return $mail
             ->line(__('You can show them again with one click. They do not need another review.'))
             ->action(__('Show my listings again'), route('landlord.listings.index'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->bellEntry('clock', 'Some of your listings are now hidden', [], 'landlord.listings.index');
     }
 }

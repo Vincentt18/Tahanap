@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Listing;
+use App\Notifications\Concerns\ShowsInBell;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -10,7 +11,7 @@ use Illuminate\Notifications\Notification;
 
 class ListingReviewed extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, ShowsInBell;
 
     public int $tries = 3;
 
@@ -31,7 +32,7 @@ class ListingReviewed extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -51,5 +52,15 @@ class ListingReviewed extends Notification implements ShouldQueue
             ->line(__(':title is not public right now. Please review the feedback below.', $title))
             ->line(__('Admin feedback: :reason', ['reason' => $this->reason]))
             ->action(__('Update your listing'), route('landlord.listings.edit', $this->listing));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->status === 'approved'
+            ? $this->bellEntry('check', 'Your listing is live: :title', ['title' => $this->listing->title], 'listings.show', $this->listing->slug)
+            : $this->bellEntry('flag', 'Your listing needs changes: :title', ['title' => $this->listing->title], 'landlord.listings.edit', $this->listing->getKey());
     }
 }

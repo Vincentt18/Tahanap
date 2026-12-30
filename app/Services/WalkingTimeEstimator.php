@@ -22,20 +22,33 @@ class WalkingTimeEstimator
             * cos(deg2rad($fromLatitude));
         $straightLineMeters = sqrt($latitudeMeters ** 2 + $longitudeMeters ** 2);
 
-        return (int) ceil($straightLineMeters * self::WALKING_FACTOR / self::WALKING_METERS_PER_MINUTE);
+        return $this->minutesForMeters($straightLineMeters * self::WALKING_FACTOR);
+    }
+
+    public function minutesForMeters(float $meters): int
+    {
+        return (int) ceil($meters / self::WALKING_METERS_PER_MINUTE);
+    }
+
+    public function metersForMinutes(int $minutes): float
+    {
+        return $minutes * self::WALKING_METERS_PER_MINUTE;
     }
 
     /**
+     * Squared walking meters: the real route when it is known, otherwise the estimate.
+     * Needs the walking_routes table joined to the query.
+     *
      * @return array{sql: string, bindings: list<float>}
      */
-    public function sqlDistanceSquaredExpression(float $referenceLatitude, float $referenceLongitude): array
+    public function sqlWalkingMetersSquared(float $referenceLatitude, float $referenceLongitude): array
     {
         $latitudeDelta = '((listings.latitude - ?) * '.self::METERS_PER_LATITUDE_DEGREE.')';
         $longitudeDelta = '((listings.longitude - ?) * ? * '.self::METERS_PER_LATITUDE_DEGREE.')';
         $longitudeScale = cos(deg2rad($referenceLatitude));
 
         return [
-            'sql' => "({$latitudeDelta} * {$latitudeDelta}) + ({$longitudeDelta} * {$longitudeDelta})",
+            'sql' => "COALESCE(walking_routes.meters * walking_routes.meters, (({$latitudeDelta} * {$latitudeDelta}) + ({$longitudeDelta} * {$longitudeDelta})) * ".self::WALKING_FACTOR ** 2 .')',
             'bindings' => [
                 $referenceLatitude,
                 $referenceLatitude,

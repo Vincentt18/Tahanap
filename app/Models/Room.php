@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Database\Factories\RoomFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'listing_id',
@@ -21,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'is_available',
     'available_from',
     'capacity',
+    'occupied_beds',
 ])]
 class Room extends Model
 {
@@ -35,7 +39,47 @@ class Room extends Model
             'monthly_utilities' => 'integer',
             'is_available' => 'boolean',
             'available_from' => 'date',
+            'capacity' => 'integer',
+            'occupied_beds' => 'integer',
         ];
+    }
+
+    /**
+     * Rooms a tenant can move into now: open for rent and not full.
+     *
+     * @param  Builder<Room>  $query
+     */
+    #[Scope]
+    protected function available(Builder $query): void
+    {
+        $query->where('rooms.is_available', true)
+            ->whereColumn('rooms.occupied_beds', '<', 'rooms.capacity');
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->is_available && ! $this->isFull();
+    }
+
+    public function isFull(): bool
+    {
+        return $this->occupied_beds >= $this->capacity;
+    }
+
+    /**
+     * Beds left in a shared room. Private rooms and studios are rented as a whole.
+     */
+    public function freeBeds(): ?int
+    {
+        return $this->room_type === 'shared' ? max(0, $this->capacity - $this->occupied_beds) : null;
+    }
+
+    /**
+     * The day the room opens, or null when no future date is set.
+     */
+    public function opensOn(): ?Carbon
+    {
+        return $this->available_from?->isAfter(today()) ? $this->available_from : null;
     }
 
     /**

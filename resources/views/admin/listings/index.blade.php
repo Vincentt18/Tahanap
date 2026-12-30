@@ -40,7 +40,7 @@
                                     <td class="py-2 pe-4 font-medium text-[#123f42]">{{ $room->name }}</td>
                                     <td class="py-2 pe-4">{{ __(ucfirst($room->room_type)) }}</td>
                                     <td class="py-2 pe-4">₱{{ number_format($room->monthly_rent) }} / {{ __('month') }}</td>
-                                    <td class="py-2 pe-4">{{ $room->is_available ? __('Available') : __('Unavailable') }}</td>
+                                    <td class="py-2 pe-4"><x-room-availability :room="$room" /></td>
                                 </tr>
                             @empty
                                 <tr><td colspan="4" class="py-3 text-[#8b3c2c]">{{ __('No rooms added yet. Ask the landlord to add room information before publication.') }}</td></tr>

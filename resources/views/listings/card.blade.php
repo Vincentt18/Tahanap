@@ -21,8 +21,8 @@
             @php($minimumRent = $listing->minimum_rent ?? $listing->rooms->min('monthly_rent'))
             <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <p class="text-xl font-bold text-[#123f42]">₱{{ number_format($minimumRent) }}<span class="text-sm font-medium text-[#52676a]"> / {{ __('month') }}</span></p>
-                @if (isset($listing->approximate_walking_minutes))
-                    <span class="inline-flex items-center gap-1 rounded-full bg-[#edf4ef] px-3 py-1 text-sm font-semibold text-[#24543e]"><x-icon name="walk" class="h-4 w-4" />{{ __(':count min · approximate', ['count' => $listing->approximate_walking_minutes]) }}</span>
+                @if (isset($listing->walking_minutes))
+                    <span class="inline-flex items-center gap-1 rounded-full bg-[#edf4ef] px-3 py-1 text-sm font-semibold text-[#24543e]"><x-icon name="walk" class="h-4 w-4" />{{ $listing->has_walking_route ? __(':count min walk', ['count' => $listing->walking_minutes]) : __(':count min · approximate', ['count' => $listing->walking_minutes]) }}</span>
                 @endif
             </div>
             @if ($listing->reviews_count > 0)
@@ -33,6 +33,12 @@
                     <span class="rounded-full bg-[#f7f5ef] px-3 py-1 text-xs font-medium text-[#40575a]">{{ __($amenity->name) }}</span>
                 @endforeach
                 <span class="rounded-full bg-[#f7f5ef] px-3 py-1 text-xs font-medium text-[#40575a]">{{ trans_choice(':count room|:count rooms', $listing->rooms->count()) }}</span>
+                @if ($listing->freeBedCount() > 0)
+                    <span class="rounded-full bg-[#edf4ef] px-3 py-1 text-xs font-semibold text-[#24543e]">{{ trans_choice(':count bed left|:count beds left', $listing->freeBedCount()) }}</span>
+                @endif
+                @if ($nextOpening = $listing->nextOpening())
+                    <span class="rounded-full bg-[#fbf4e8] px-3 py-1 text-xs font-semibold text-[#76501d]">{{ __('Available from :date', ['date' => $nextOpening->format('M j, Y')]) }}</span>
+                @endif
             </div>
         </div>
     </a>

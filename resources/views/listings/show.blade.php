@@ -83,7 +83,7 @@
                                     <p class="font-bold text-[#123f42]">₱{{ number_format($room->monthly_rent) }}<span class="text-sm font-medium text-[#52676a]"> / {{ __('month') }}</span></p>
                                 </div>
                                 <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#52676a]">
-                                    <span>{{ $room->is_available ? __('Available now') : __('Currently unavailable') }}</span>
+                                    <x-room-availability :room="$room" class="font-semibold text-[#24543e]" />
                                     <span>{{ __('Deposit: ₱:amount', ['amount' => number_format($room->deposit)]) }}</span>
                                     <span>{{ $room->curfew ? __('Curfew :time', ['time' => \Illuminate\Support\Carbon::parse($room->curfew)->format('g:i A')]) : __('No curfew') }}</span>
                                 </div>
@@ -155,7 +155,7 @@
                                 <label for="inquiry-room" class="mt-4 block text-sm font-semibold text-[#123f42]">{{ __('Room (optional)') }}</label>
                                 <select id="inquiry-room" name="inquiry_room_id" class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
                                     <option value="">{{ __('Not sure yet') }}</option>
-                                    @foreach ($listing->rooms->where('is_available', true) as $room)
+                                    @foreach ($listing->rooms->filter(fn ($room) => $room->isAvailable()) as $room)
                                         <option value="{{ $room->id }}" @selected((string) old('inquiry_room_id') === (string) $room->id)>{{ $room->name }} · ₱{{ number_format($room->monthly_rent) }}/{{ __('month') }}</option>
                                     @endforeach
                                 </select>
@@ -180,7 +180,7 @@
                                 <label for="visit-room" class="mt-4 block text-sm font-semibold text-[#123f42]">{{ __('Room (optional)') }}</label>
                                 <select id="visit-room" name="visit_room_id" class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
                                     <option value="">{{ __('Not sure yet') }}</option>
-                                    @foreach ($listing->rooms->where('is_available', true) as $room)
+                                    @foreach ($listing->rooms->filter(fn ($room) => $room->isAvailable()) as $room)
                                         <option value="{{ $room->id }}" @selected((string) old('visit_room_id') === (string) $room->id)>{{ $room->name }} · ₱{{ number_format($room->monthly_rent) }}/{{ __('month') }}</option>
                                     @endforeach
                                 </select>

@@ -6,6 +6,7 @@ use App\Models\Listing;
 use App\Models\ReferencePoint;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 
@@ -96,7 +97,7 @@ class ListingSearch
         }
 
         return $this->query([...$this->withDefaults($filters), 'sort' => 'newest'], $referencePoint)
-            ->pluck('id')
+            ->pluck('listings.id')
             ->map(fn (mixed $id): int => (int) $id)
             ->all();
     }
@@ -154,16 +155,20 @@ class ListingSearch
      */
     private function applyWalkingDistance(Builder $query, array $filters, ReferencePoint $referencePoint): void
     {
-        $walkingExpression = $this->walkingTimeEstimator->sqlDistanceSquaredExpression(
+        $walkingExpression = $this->walkingTimeEstimator->sqlWalkingMetersSquared(
             (float) $referencePoint->latitude,
             (float) $referencePoint->longitude,
         );
-        $query->selectRaw($walkingExpression['sql'].' as walking_distance_squared', $walkingExpression['bindings']);
+        $query->leftJoin('walking_routes', fn (JoinClause $join) => $join
+            ->on('walking_routes.listing_id', '=', 'listings.id')
+            ->where('walking_routes.reference_point_id', $referencePoint->getKey()));
+        $query->addSelect('walking_routes.meters as walking_route_meters')
+            ->selectRaw($walkingExpression['sql'].' as walking_distance_squared', $walkingExpression['bindings']);
 
         if (isset($filters['walking_minutes'])) {
             $minimumMinutes = (int) $filters['walking_minutes'] === 20;
             $thresholdMinutes = $minimumMinutes ? 19 : (int) $filters['walking_minutes'];
-            $thresholdMeters = ($thresholdMinutes * 80) / 1.3;
+            $thresholdMeters = $this->walkingTimeEstimator->metersForMinutes($thresholdMinutes);
             $operator = $minimumMinutes ? '>' : '<=';
             $query->whereRaw(
                 '('.$walkingExpression['sql'].") {$operator} CAST(? AS DECIMAL(20, 6))",
@@ -178,7 +183,7 @@ class ListingSearch
     private function applyRoomFilters(Builder $query, array $filters): void
     {
         if (($filters['availability'] ?? 'available') === 'available') {
-            $query->where('is_available', true);
+            $query->available();
         }
 
         if (isset($filters['min_rent'])) {

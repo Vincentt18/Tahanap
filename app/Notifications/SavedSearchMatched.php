@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Listing;
 use App\Models\SavedSearch;
+use App\Notifications\Concerns\ShowsInBell;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -11,7 +12,7 @@ use Illuminate\Notifications\Notification;
 
 class SavedSearchMatched extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, ShowsInBell;
 
     public int $tries = 3;
 
@@ -35,7 +36,7 @@ class SavedSearchMatched extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -67,5 +68,13 @@ class SavedSearchMatched extends Notification implements ShouldQueue
     public function shouldSend(object $notifiable, string $channel): bool
     {
         return Listing::query()->whereKey($this->listingIds)->published()->exists();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->bellEntry('search', 'New places for “:name”', ['name' => $this->savedSearch->name], 'listings.search', $this->savedSearch->filters);
     }
 }

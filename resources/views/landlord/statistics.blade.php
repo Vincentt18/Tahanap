@@ -7,6 +7,44 @@
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <x-flash-status class="mb-6" />
 
+        <section aria-labelledby="trends-heading" class="mb-10">
+            <h2 id="trends-heading" class="text-xl font-bold text-[#123f42]">{{ __('Over time') }}</h2>
+            <form method="GET" action="{{ route('landlord.statistics') }}" class="mt-3 flex flex-wrap items-end gap-3">
+                <div>
+                    <label for="days" class="block text-sm font-semibold text-[#123f42]">{{ __('Period') }}</label>
+                    <select id="days" name="days" class="mt-1 block rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
+                        @foreach ([7 => __('Last 7 days'), 30 => __('Last 30 days'), 84 => __('Last 12 weeks')] as $value => $label)
+                            <option value="{{ $value }}" @selected($days === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @if ($listings->count() > 1)
+                    <div class="min-w-0 max-w-full">
+                        <label for="listing" class="block text-sm font-semibold text-[#123f42]">{{ __('Listing') }}</label>
+                        <select id="listing" name="listing" class="mt-1 block max-w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42] sm:max-w-xs">
+                            <option value="">{{ __('All listings') }}</option>
+                            @foreach ($listings->sortBy('title') as $listing)
+                                <option value="{{ $listing->id }}" @selected($selectedListing?->is($listing))>{{ $listing->title }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+                <button type="submit" class="rounded-xl bg-[#123f42] px-5 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">{{ __('Show') }}</button>
+            </form>
+            <div class="mt-4 grid gap-4 md:grid-cols-2">
+                @foreach ($trends as $label => $trend)
+                    <x-trend-chart :label="__($label)" :trend="$trend" :days="$days" />
+                @endforeach
+            </div>
+            <p class="mt-3 text-xs text-[#52676a]">
+                @if ($viewsRecordedSince)
+                    {{ __('Daily views are recorded since :date.', ['date' => $viewsRecordedSince->format('M j, Y')]) }}
+                @endif
+                {{ __('Saves that tenants removed later are not counted.') }}
+            </p>
+        </section>
+
+        <h2 class="mb-3 text-xl font-bold text-[#123f42]">{{ __('All time') }}</h2>
         <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             @foreach ($totals as $label => $total)
                 <div class="rounded-2xl border border-[#e7e2d7] bg-white p-5 shadow-sm">
@@ -43,7 +81,7 @@
                             <td class="px-5 py-4 text-right tabular-nums">{{ number_format($listing->visit_requests_count) }}</td>
                             <td class="px-5 py-4">
                                 @if ($listing->reviews_count > 0)
-                                    <x-rating :average="$listing->reviews_avg_rating" :count="$listing->reviews_count" />
+                                    <a href="{{ route('listings.show', $listing->slug) }}#reviews" class="underline decoration-[#c57d2a] underline-offset-2"><x-rating :average="$listing->reviews_avg_rating" :count="$listing->reviews_count" /></a>
                                 @else
                                     {{ __('No reviews yet') }}
                                 @endif

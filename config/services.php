@@ -28,6 +28,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+     * Any OSRM service with walking routes. Leave the URL empty to use estimates only.
+     */
+    'walking_routes' => [
+        'url' => env('WALKING_ROUTES_URL', 'https://routing.openstreetmap.de/routed-foot'),
+        'user_agent' => env('WALKING_ROUTES_USER_AGENT') ?: 'Laravel walking route updater',
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

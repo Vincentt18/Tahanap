@@ -58,6 +58,7 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        $user->notifications()->delete();
         $user->delete();
         Storage::disk(LandlordVerification::DISK)->deleteDirectory(LandlordVerification::directoryFor($user->getKey()));
         $listingIds->each(fn (int $listingId) => $photoStorage->deleteAllFor($listingId));

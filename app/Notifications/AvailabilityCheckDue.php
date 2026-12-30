@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Listing;
+use App\Notifications\Concerns\ShowsInBell;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -10,7 +11,7 @@ use Illuminate\Notifications\Notification;
 
 class AvailabilityCheckDue extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, ShowsInBell;
 
     public int $tries = 3;
 
@@ -34,7 +35,7 @@ class AvailabilityCheckDue extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -51,5 +52,13 @@ class AvailabilityCheckDue extends Notification implements ShouldQueue
         return $mail
             ->line(__('Listings without an answer in :days days will be hidden from tenants. You can show them again at any time.', ['days' => Listing::AVAILABILITY_ANSWER_DAYS]))
             ->action(__('Confirm availability'), route('landlord.listings.index'));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(object $notifiable): array
+    {
+        return $this->bellEntry('clock', 'Are your listings still available?', [], 'landlord.listings.index');
     }
 }

@@ -90,7 +90,8 @@ class DatabaseSeeder extends Seeder
                     'curfew' => $index % 3 === 0 ? null : '22:00:00',
                     'is_available' => $index % 4 !== 0,
                     'available_from' => $index % 4 === 0 ? now()->addDays(14)->toDateString() : null,
-                    'capacity' => $index % 3 === 0 ? 1 : 2,
+                    'capacity' => $index % 3 === 0 ? 1 : 4,
+                    'occupied_beds' => $index % 3 === 0 ? 0 : $index % 4,
                 ],
             );
 

@@ -15,10 +15,10 @@ class HomeController extends Controller
         $featuredListings = Listing::query()
             ->published()
             ->where('is_featured', true)
-            ->whereHas('rooms', fn ($query) => $query->where('is_available', true))
+            ->whereHas('rooms', fn (Builder $query) => $query->available())
             ->with([
                 'photos' => fn ($query) => $query->where('is_cover', true),
-                'rooms' => fn ($query) => $query->where('is_available', true)->orderBy('monthly_rent'),
+                'rooms' => fn ($query) => $query->available()->orderBy('monthly_rent'),
                 'landlord:id,role,landlord_verified_at',
             ])
             ->withCount('reviews')

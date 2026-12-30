@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['listing_id', 'user_id', 'rating', 'comment'])]
+#[Fillable(['listing_id', 'user_id', 'rating', 'comment', 'landlord_reply', 'landlord_replied_at'])]
 class Review extends Model
 {
     /** @use HasFactory<ReviewFactory> */
@@ -16,7 +16,18 @@ class Review extends Model
 
     protected function casts(): array
     {
-        return ['rating' => 'integer'];
+        return ['rating' => 'integer', 'landlord_replied_at' => 'datetime'];
+    }
+
+    /**
+     * Save or remove the public answer without changing the date shown on the review.
+     */
+    public function setLandlordReply(?string $reply): void
+    {
+        self::withoutTimestamps(fn (): bool => $this->update([
+            'landlord_reply' => $reply,
+            'landlord_replied_at' => $reply === null ? null : now(),
+        ]));
     }
 
     public function listing(): BelongsTo

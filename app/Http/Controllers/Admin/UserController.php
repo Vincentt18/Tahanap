@@ -72,6 +72,10 @@ class UserController extends Controller
 
         $user->update($attributes);
 
+        if ($user->wasChanged('role')) {
+            $user->notifications()->delete();
+        }
+
         return back(fallback: route('admin.users.index'))
             ->with('status', 'User role updated.');
     }

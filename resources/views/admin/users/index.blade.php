@@ -37,7 +37,7 @@
         </form>
         <p class="mb-3 text-sm text-[#52676a]">{{ trans_choice(':count account found|:count accounts found', $users->total()) }}</p>
 
-        <div class="overflow-x-auto rounded-3xl border border-[#e7e2d7] bg-white shadow-sm">
+        <div class="relative overflow-x-auto rounded-3xl border border-[#e7e2d7] bg-white shadow-sm">
             <table class="w-full min-w-[54rem] text-left text-sm">
                 <caption class="sr-only">{{ __('Tahanap user accounts and landlord verification') }}</caption>
                 <thead class="bg-[#f7f5ef] text-xs uppercase tracking-wide text-[#52676a]">

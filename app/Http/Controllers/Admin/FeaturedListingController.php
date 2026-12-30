@@ -16,7 +16,7 @@ class FeaturedListingController extends Controller
             'listings' => Listing::query()
                 ->published()
                 ->with('landlord:id,name')
-                ->withExists(['rooms as has_available_room' => fn ($query) => $query->where('is_available', true)])
+                ->withExists(['rooms as has_available_room' => fn ($query) => $query->available()])
                 ->orderByDesc('is_featured')
                 ->orderBy('title')
                 ->paginate(20),

@@ -7,11 +7,11 @@
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ __('Find your place') }}</p>
             <h1 class="mt-2 text-3xl font-bold tracking-tight text-[#123f42]">{{ __('Rooms near your school or work') }}</h1>
-            <p class="mt-2 text-sm text-[#52676a]">{{ __('Walking times are approximate estimates based on straight-line distance.') }}</p>
+            <p class="mt-2 text-sm text-[#52676a]">{{ __('Walking times follow real streets and paths. Times marked approximate are estimated from straight-line distance.') }}</p>
         </div>
     </section>
 
-    <div class="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[17rem_1fr] lg:px-8">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:px-8">
         <div x-data="{}" @keydown.escape.window="if ($refs.mobileFilters.open) $refs.mobileFilters.close()" class="lg:hidden">
             <button type="button" aria-haspopup="dialog" @click="$refs.mobileFilters.showModal()" class="w-full rounded-2xl border border-[#e7e2d7] bg-white px-5 py-4 text-left text-sm font-semibold text-[#123f42] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">
                 {{ __('Open filters') }}@if ($filterTags !== []) ({{ count($filterTags) }})@endif
@@ -37,7 +37,10 @@
                 <div>
                     <h2 id="results-heading" class="text-xl font-bold text-[#123f42]">{{ trans_choice(':count place to explore|:count places to explore', $listings->total()) }}</h2>
                     @if ($referencePoint)
-                        <p class="mt-1 text-sm text-[#52676a]">{{ __('Near :place · walking time is approximate', ['place' => $referencePoint->name]) }}</p>
+                        <p class="mt-1 text-sm text-[#52676a]">{{ __('Near :place', ['place' => $referencePoint->name]) }}</p>
+                        @if ($listings->contains('has_walking_route', true))
+                            <p class="mt-1 text-xs text-[#52676a]">{{ __('Walking routes: © OpenStreetMap contributors, routing by FOSSGIS.') }} <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">{{ __('Fix the map') }}</a></p>
+                        @endif
                     @endif
                 </div>
             </div>

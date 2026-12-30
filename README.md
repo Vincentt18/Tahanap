@@ -7,7 +7,8 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 
 - Public home page, approved listing search, filters, pagination, and listing details.
 - Mobile filter bottom sheet and phone-sized list/map toggle.
-- Approximate walking-time estimates based on straight-line distance.
+- Walking times along real streets and paths, with a straight-line estimate until the route is known.
+- Free beds in shared rooms (“2 of 4 beds left”) and the date a room becomes available.
 - Leaflet maps using OpenStreetMap tiles, with attribution.
 - Exact addresses, phone numbers, and map coordinates shown only to users with a
   verified email.
@@ -15,9 +16,10 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Tenant inquiries and visit requests with explicit consent and tenant-visible statuses.
 - Landlord registration and self-service listing, room, photo, and 360° tour management.
 - Landlord inquiry inbox, in-app replies between tenant and landlord, and visit-request responses.
-- Landlord statistics (views, saves, inquiries, visit requests) and a preview of unpublished listings.
+- Landlord statistics (views, saves, inquiries, visit requests), with charts for the last 7 days,
+  30 days, or 12 weeks, and a preview of unpublished listings.
 - Estimated move-in cost per room and a badge for verified landlords.
-- Reviews from tenants after a confirmed visit, and listing reports for admins to review.
+- Reviews from tenants after a confirmed visit, public landlord replies, and listing reports for admins to review.
 - Saved searches (up to 10 per tenant) with a daily email about new matches.
 - Visiting hours per listing: tenants pick an open one-hour time, and can reschedule or
   cancel from their account.
@@ -29,6 +31,7 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
   upcoming visits.
 - Page descriptions, link previews, `/sitemap.xml`, and `/robots.txt`.
 - Email notifications for inquiries, replies, visits, and listing approval or rejection.
+- A notification bell for visits, listing reviews, verification, tenant reviews, and saved-search matches.
 - English and Filipino, chosen per visitor and saved to the account.
 - Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
@@ -76,6 +79,8 @@ php artisan schedule:work
 The queue worker sends notification emails. With the default `log` mailer they are
 written to `storage/logs/laravel.log` instead of being delivered. The scheduler sends
 saved-search alerts at 8:00 AM; run `php artisan saved-searches:alert` to send them now.
+It also looks up missing walking routes every 10 minutes; run `php artisan walking-routes:update`
+to do it now.
 
 Open `http://localhost:8000`. Use the same address as `APP_URL`, because links in
 emails point there.
@@ -120,8 +125,17 @@ npm run build
 ## Maps and media
 
 Maps use OpenStreetMap tiles and display attribution. OSM tile access requires
-network connectivity. The walking-time label is approximate: the estimator
-uses straight-line distance multiplied by 1.3, divided by 80 meters per minute.
+network connectivity.
+
+Walking distances come from an OSRM service and are saved in the `walking_routes` table. Only map
+positions are sent. Walking times assume 80 meters per minute. Until a route is known, the label says
+“approximate” and uses straight-line distance multiplied by 1.3.
+
+- `WALKING_ROUTES_URL`: the default is the free public server run by FOSSGIS, which allows light use
+  only (at most one request per second). Use your own OSRM server for heavy traffic, or leave the
+  value empty to use estimates only.
+- `WALKING_ROUTES_USER_AGENT`: set this to your site’s name and address before going live, so the
+  service can identify it.
 
 Uploaded listing photos and panorama images are resized, converted to WebP, and
 stored on Laravel's `public` disk. A listing can have up to 20 photos. The panorama viewer uses Pannellum; listings without a panorama retain

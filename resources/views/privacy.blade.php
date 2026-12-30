@@ -14,7 +14,7 @@
 
         <section>
             <h2 class="font-semibold text-[#123f42]">{{ __('How it is used') }}</h2>
-            <p class="mt-1">{{ __('Account information supports sign-in, account management, room inquiries, visit coordination, and listing administration. Details you submit with an inquiry or visit request are shared with the landlord responsible for that listing so they can respond. Reviews are public and show your first name. Reports are visible only to admins. If you save a search, we use its filters to email you about new matches.') }}</p>
+            <p class="mt-1">{{ __('Account information supports sign-in, account management, room inquiries, visit coordination, and listing administration. Details you submit with an inquiry or visit request are shared with the landlord responsible for that listing so they can respond. Reviews are public and show your first name. Reports are visible only to admins. If you save a search, we use its filters to email you about new matches.') }} {{ __('To work out walking times, we send a listing’s map position to a walking route service, without names or contact details.') }}</p>
         </section>
 
         <section>

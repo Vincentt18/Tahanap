@@ -62,7 +62,15 @@
                             </div>
                             <div>
                                 <dt class="font-semibold text-[#123f42]">{{ __('Availability') }}</dt>
-                                <dd class="mt-1 text-[#40575a]">{{ $listing->rooms->contains('is_available', true) ? __('Available rooms') : __('No rooms currently available') }}</dd>
+                                <dd class="mt-1 text-[#40575a]">
+                                    @if ($nextOpening = $listing->nextOpening())
+                                        {{ __('Available from :date', ['date' => $nextOpening->format('M j, Y')]) }}
+                                    @elseif ($listing->rooms->contains(fn ($room) => $room->isAvailable()))
+                                        {{ __('Available rooms') }}@if ($listing->freeBedCount() > 0) · {{ trans_choice(':count bed left|:count beds left', $listing->freeBedCount()) }}@endif
+                                    @else
+                                        {{ __('No rooms currently available') }}
+                                    @endif
+                                </dd>
                             </div>
                             <div>
                                 <dt class="font-semibold text-[#123f42]">{{ __('Utilities') }}</dt>

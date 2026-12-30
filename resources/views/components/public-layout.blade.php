@@ -20,6 +20,7 @@
                     <a href="{{ route('comparison.index') }}" class="text-sm font-semibold text-[#40575a] hover:text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Compare') }}</a>
                     <x-language-switcher />
                     @auth
+                        <x-notification-bell :count="$unreadNotificationCount" />
                         <a href="{{ route('dashboard') }}" class="max-sm:hidden rounded-xl bg-[#123f42] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('My account') }}</a>
                     @else
                         <a href="{{ route('login') }}" class="max-sm:hidden text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Log in') }}</a>

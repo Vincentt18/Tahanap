@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'user_id',
@@ -75,6 +76,26 @@ class Listing extends Model
             && ! $this->landlord->isSuspended();
     }
 
+    /**
+     * Beds left in the loaded shared rooms that are open for rent.
+     */
+    public function freeBedCount(): int
+    {
+        return (int) $this->rooms->filter(fn (Room $room): bool => $room->isAvailable())->sum(fn (Room $room): int => $room->freeBeds() ?? 0);
+    }
+
+    /**
+     * The first day a loaded room opens, or null when a room is free now or no date is known.
+     */
+    public function nextOpening(): ?Carbon
+    {
+        if ($this->rooms->contains(fn (Room $room): bool => $room->isAvailable())) {
+            return null;
+        }
+
+        return $this->rooms->map(fn (Room $room): ?Carbon => $room->opensOn())->filter()->min();
+    }
+
     public function answerAvailability(bool $isAvailable): void
     {
         $this->update([
@@ -101,6 +122,15 @@ class Listing extends Model
             'approved_at' => null,
             'rejection_reason' => null,
         ]);
+    }
+
+    protected static function booted(): void
+    {
+        static::updated(function (Listing $listing): void {
+            if ($listing->wasChanged(['latitude', 'longitude'])) {
+                $listing->walkingRoutes()->detach();
+            }
+        });
     }
 
     protected function casts(): array
@@ -144,6 +174,14 @@ class Listing extends Model
     public function tourPhoto(): HasOne
     {
         return $this->hasOne(Photo::class)->where('kind', 'panorama');
+    }
+
+    /**
+     * Places with a known walking distance to this listing.
+     */
+    public function walkingRoutes(): BelongsToMany
+    {
+        return $this->belongsToMany(ReferencePoint::class, 'walking_routes')->withPivot('meters');
     }
 
     public function reviews(): HasMany

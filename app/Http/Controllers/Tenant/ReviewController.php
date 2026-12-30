@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreReviewRequest;
 use App\Models\Listing;
+use App\Notifications\NewReviewReceived;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -14,13 +15,17 @@ class ReviewController extends Controller
     {
         abort_unless($listing->isPublished(), 404);
 
-        $listing->reviews()->updateOrCreate(
+        $review = $listing->reviews()->updateOrCreate(
             ['user_id' => $request->user()->getKey()],
             [
                 'rating' => $request->integer('review_rating'),
                 'comment' => $request->validated('review_comment'),
             ],
         );
+
+        if ($review->wasRecentlyCreated) {
+            $listing->landlord->notify(new NewReviewReceived($review));
+        }
 
         return redirect()
             ->route('listings.show', $listing->slug)

@@ -36,9 +36,11 @@ class ListingSearchController extends Controller
         $listings = $query->paginate(12)->withQueryString();
         if ($referencePoint !== null) {
             $listings->getCollection()->each(function (Listing $listing) use ($referencePoint, $walkingTimeEstimator): void {
+                $hasRoute = $listing->walking_route_meters !== null;
+                $listing->setAttribute('has_walking_route', $hasRoute);
                 $listing->setAttribute(
-                    'approximate_walking_minutes',
-                    $walkingTimeEstimator->estimateWalkingMinutes(
+                    'walking_minutes',
+                    $hasRoute ? $walkingTimeEstimator->minutesForMeters((float) $listing->walking_route_meters) : $walkingTimeEstimator->estimateWalkingMinutes(
                         (float) $referencePoint->latitude,
                         (float) $referencePoint->longitude,
                         (float) $listing->latitude,

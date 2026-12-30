@@ -5,8 +5,11 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +27,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Markdown::withSecuredEncoding();
+
+        View::composer(['layouts.navigation', 'components.public-layout'], fn (ViewInstance $view) => $view->with(
+            'unreadNotificationCount',
+            Auth::user()?->unreadNotifications()->count() ?? 0,
+        ));
 
         RateLimiter::for('registration', fn (Request $request): array => [
             Limit::perMinute(10)->by('registration-minute:'.$request->ip()),

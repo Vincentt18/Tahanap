@@ -1,11 +1,17 @@
 @php
-    $availableRooms = $listing->rooms->where('is_available', true);
+    $availableRooms = $listing->rooms->filter(fn ($room) => $room->isAvailable());
     $factRooms = $availableRooms->isNotEmpty() ? $availableRooms : $listing->rooms;
     $curfews = $factRooms->map(fn ($room) => $room->curfew ? \Illuminate\Support\Carbon::parse($room->curfew)->format('g:i A') : null)->unique();
     $policies = $factRooms->pluck('gender_policy')->unique();
     $facts = [];
     if ($factRooms->isNotEmpty()) {
         $facts[] = ['door', $availableRooms->isNotEmpty() ? trans_choice(':count room available|:count rooms available', $availableRooms->count()) : __('No rooms available')];
+        if ($listing->freeBedCount() > 0) {
+            $facts[] = ['bed', trans_choice(':count bed left|:count beds left', $listing->freeBedCount())];
+        }
+        if ($nextOpening = $listing->nextOpening()) {
+            $facts[] = ['calendar', __('Available from :date', ['date' => $nextOpening->format('M j, Y')])];
+        }
         $facts[] = ['users', $policies->count() > 1 ? __('Who can stay varies by room') : match ($policies->first()) {
             'women_only' => __('Women only'),
             'men_only' => __('Men only'),

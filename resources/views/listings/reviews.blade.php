@@ -39,6 +39,7 @@
                 @if ($review->comment)
                     <p class="mt-2 whitespace-pre-line break-words text-sm leading-6 text-[#40575a]">{{ $review->comment }}</p>
                 @endif
+                @include('listings.review-reply')
                 @if (auth()->user()?->role === 'admin')
                     <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" class="mt-2">
                         @csrf

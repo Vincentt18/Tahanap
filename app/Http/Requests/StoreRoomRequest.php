@@ -12,6 +12,17 @@ class StoreRoomRequest extends FormRequest
         return $this->user()?->can('update', $this->route('listing')) ?? false;
     }
 
+    /**
+     * Only shared rooms count beds, and an opening date only applies to rooms that are not free yet.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'occupied_beds' => $this->input('room_type') === 'shared' ? ($this->input('occupied_beds') ?? 0) : 0,
+            'available_from' => $this->boolean('is_available') ? null : $this->input('available_from'),
+        ]);
+    }
+
     public function rules(): array
     {
         return [
@@ -23,8 +34,9 @@ class StoreRoomRequest extends FormRequest
             'gender_policy' => ['required', Rule::in(['any', 'women_only', 'men_only'])],
             'curfew' => ['nullable', 'date_format:H:i'],
             'is_available' => ['required', 'boolean'],
-            'available_from' => ['nullable', 'date'],
+            'available_from' => ['nullable', 'date', 'after:today'],
             'capacity' => ['required', 'integer', 'between:1,12'],
+            'occupied_beds' => ['required', 'integer', 'min:0', 'lte:capacity'],
         ];
     }
 }

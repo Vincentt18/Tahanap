@@ -23,8 +23,10 @@ use App\Http\Controllers\Landlord\VisitingHoursController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ListingReportController;
 use App\Http\Controllers\ListingSearchController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicListingController;
+use App\Http\Controllers\ReviewReplyController;
 use App\Http\Controllers\RoleDashboardController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Tenant\FavoriteController;
@@ -80,6 +82,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/rooms/{listing:slug}/reports', [ListingReportController::class, 'store'])
         ->middleware('throttle:community')
         ->name('listings.reports.store');
+    Route::put('/reviews/{review}/reply', [ReviewReplyController::class, 'update'])
+        ->middleware('throttle:community')
+        ->name('reviews.reply.update');
+    Route::delete('/reviews/{review}/reply', [ReviewReplyController::class, 'destroy'])->name('reviews.reply.destroy');
 });
 
 Route::middleware(['auth', 'role:tenant', 'verified', 'throttle:tenant-contact'])->group(function () {
@@ -138,6 +144,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read', [NotificationController::class, 'markAllAsRead'])->name('notifications.read');
+    Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
 });
 
 require __DIR__.'/auth.php';

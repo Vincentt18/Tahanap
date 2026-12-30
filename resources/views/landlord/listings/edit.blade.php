@@ -87,7 +87,7 @@
                 <article class="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#f7f5ef] p-4">
                     <div>
                         <h3 class="font-semibold text-[#123f42]">{{ $room->name }}</h3>
-                        <p class="mt-1 text-sm text-[#52676a]">₱{{ number_format($room->monthly_rent) }} / {{ __('month') }} · {{ __(ucfirst($room->room_type)) }} · {{ $room->is_available ? __('Available') : __('Not available') }}</p>
+                        <p class="mt-1 text-sm text-[#52676a]">₱{{ number_format($room->monthly_rent) }} / {{ __('month') }} · {{ __(ucfirst($room->room_type)) }} · <x-room-availability :room="$room" /></p>
                     </div>
                     <div class="flex items-center gap-4">
                         <a href="{{ route('landlord.listings.rooms.edit', [$listing, $room]) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Edit') }}</a>

@@ -17,6 +17,8 @@
     'door' => 'M6 21V3.5h12V21M3.5 21h17M14.5 12.5h.01',
     'walk' => 'M13 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM9 21l2.5-6.5M15.5 21l-1-5-3-2.500 1-5.500-4 2-.5 3.500M12.500 8l2.500 3.500 3 .5',
     'more' => 'M5 12h.01M12 12h.01M19 12h.01',
+    'bell' => 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.500 2h-15l1.500-2ZM10 21h4',
+    'bed' => 'M3 19v-13M3 16h18M21 19v-5a3 3 0 0 0-3-3H3M7 11V8.500h4V11',
     'close' => 'M6 6l12 12M18 6L6 18',
 ])
 <svg {{ $attributes->merge(['class' => 'h-5 w-5 shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $name === 'more' ? 3 : 1.9 }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $paths[$name] }}" /></svg>
