@@ -1,7 +1,18 @@
-<x-public-layout :title="$listing->title">
+@php
+    $summary = $listing->rooms->isNotEmpty()
+        ? __('Rooms from ₱:amount per month in :place.', ['amount' => number_format($listing->rooms->min('monthly_rent')), 'place' => $listing->neighborhood])
+        : __('Boarding house in :place.', ['place' => $listing->neighborhood]);
+@endphp
+<x-public-layout
+    :title="$listing->title"
+    :description="$summary.' '.Str::limit(Str::squish($listing->description), 110)"
+    :image="($listing->photos->firstWhere('is_cover', true) ?? $listing->photos->first())?->url()"
+    :canonical="route('listings.show', $listing->slug)"
+    :indexable="! $isPreview"
+>
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         @if ($isPreview)
-            <div role="status" class="mb-6 rounded-2xl border border-[#ecd9b5] bg-[#fbf4e8] px-4 py-3 text-sm text-[#5b482e]">{{ __('Preview only. This listing is not public yet; only its landlord and admins can see this page.') }}</div>
+            <div role="status" class="mb-6 rounded-2xl border border-[#ecd9b5] bg-[#fbf4e8] px-4 py-3 text-sm text-[#5b482e]">{{ __('Preview only. This listing is not public right now; only its landlord and admins can see this page.') }}</div>
         @endif
         <a href="{{ route('listings.search') }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">← {{ __('Back to search') }}</a>
 
@@ -174,9 +185,7 @@
                                 </select>
                                 @error('visit_room_id')<p class="mt-1 text-sm text-[#8b3c2c]">{{ $message }}</p>@enderror
 
-                                <label for="requested-at" class="mt-4 block text-sm font-semibold text-[#123f42]">{{ __('Preferred date and time') }}</label>
-                                <input id="requested-at" name="requested_at" type="datetime-local" min="{{ now()->format('Y-m-d\TH:i') }}" value="{{ old('requested_at') }}" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
-                                @error('requested_at')<p class="mt-1 text-sm text-[#8b3c2c]">{{ $message }}</p>@enderror
+                                <x-visit-time-input class="mt-4" :slots="$visitSlots" />
 
                                 <label for="visit-message" class="mt-4 block text-sm font-semibold text-[#123f42]">{{ __('Note (optional)') }}</label>
                                 <textarea id="visit-message" name="visit_message" rows="3" maxlength="2000" class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">{{ old('visit_message') }}</textarea>
@@ -188,7 +197,7 @@
                                 </label>
                                 @error('visit_privacy_consent')<p class="mt-1 text-sm text-[#8b3c2c]">{{ $message }}</p>@enderror
 
-                                <button type="submit" class="mt-5 w-full rounded-xl bg-[#c57d2a] px-4 py-3 text-sm font-semibold text-white hover:bg-[#a9631c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123f42]">{{ __('Send visit request') }}</button>
+                                <button type="submit" @disabled($visitSlots?->isEmpty()) class="mt-5 w-full rounded-xl bg-[#c57d2a] px-4 py-3 text-sm font-semibold text-white hover:bg-[#a9631c] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#123f42]">{{ __('Send visit request') }}</button>
                             </form>
                         </section>
                     @endif

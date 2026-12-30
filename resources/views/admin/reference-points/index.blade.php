@@ -37,7 +37,7 @@
                             <td class="px-5 py-4">
                                 <div class="flex flex-wrap gap-3">
                                     <a href="{{ route('admin.reference-points.edit', $referencePoint) }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Edit') }}</a>
-                                    <form method="POST" action="{{ route('admin.reference-points.destroy', $referencePoint) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('Remove this reference point?')) }})">
+                                    <form method="POST" action="{{ route('admin.reference-points.destroy', $referencePoint) }}" data-confirm="{{ __('Remove this reference point?') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="font-semibold text-[#8b3c2c] underline decoration-[#e2b9ae] underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Delete') }}</button>

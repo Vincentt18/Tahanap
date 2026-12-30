@@ -14,7 +14,7 @@ class FeaturedListingController extends Controller
     {
         return view('admin.listings.featured', [
             'listings' => Listing::query()
-                ->where('status', 'approved')
+                ->published()
                 ->with('landlord:id,name')
                 ->withExists(['rooms as has_available_room' => fn ($query) => $query->where('is_available', true)])
                 ->orderByDesc('is_featured')
@@ -25,13 +25,13 @@ class FeaturedListingController extends Controller
 
     public function update(Request $request, Listing $listing): RedirectResponse
     {
-        abort_unless($listing->status === 'approved', 409, 'Only approved listings can be featured.');
+        abort_unless($listing->isPublished(), 409, 'Only approved listings can be featured.');
 
         $isFeatured = $request->boolean('is_featured');
 
         if ($isFeatured && ! $listing->is_featured) {
             $featuredCount = Listing::query()
-                ->where('status', 'approved')
+                ->published()
                 ->where('is_featured', true)
                 ->count();
 

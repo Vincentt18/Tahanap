@@ -4,16 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Listing;
 use App\Services\ListingMapLocation;
+use App\Services\VisitSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class PublicListingController extends Controller
 {
-    public function show(Request $request, Listing $listing, ListingMapLocation $listingMapLocation): View
+    public function show(Request $request, Listing $listing, ListingMapLocation $listingMapLocation, VisitSchedule $visitSchedule): View
     {
         $user = $request->user();
-        $isPreview = $listing->status !== 'approved';
+        $isPreview = ! $listing->isPublished();
         abort_if($isPreview && Gate::denies('view', $listing), 404);
 
         $listing->load([
@@ -21,7 +22,7 @@ class PublicListingController extends Controller
             'tourPhoto',
             'rooms' => fn ($query) => $query->orderBy('monthly_rent'),
             'amenities',
-            'landlord:id,name,phone,role,landlord_verified_at',
+            'landlord:id,name,phone,role,landlord_verified_at,suspended_at',
         ])->loadCount('reviews')->loadAvg('reviews', 'rating');
 
         $canSeeContactDetails = $user?->hasVerifiedEmail() ?? false;
@@ -44,6 +45,7 @@ class PublicListingController extends Controller
             'mapLocation' => $mapLocation,
             'canSeeContactDetails' => $canSeeContactDetails,
             'isPreview' => $isPreview,
+            'visitSlots' => $user?->role === 'tenant' && $canSeeContactDetails ? $visitSchedule->openSlots($listing) : null,
             'reviews' => $listing->reviews()->with('author:id,name')->latest('id')->paginate(5, ['*'], 'reviews_page'),
             'canReview' => $canSeeContactDetails && ! $isPreview && $user->hasVisited($listing),
             'ownReview' => $user ? $listing->reviews()->whereBelongsTo($user, 'author')->first() : null,

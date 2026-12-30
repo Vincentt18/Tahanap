@@ -12,7 +12,7 @@ class InquiryController extends Controller
 {
     public function store(StoreInquiryRequest $request, Listing $listing): RedirectResponse
     {
-        abort_unless($listing->status === 'approved', 404);
+        abort_unless($listing->isPublished(), 404);
 
         $validated = $request->validated();
         $inquiry = $request->user()->inquiries()->create([

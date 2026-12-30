@@ -19,15 +19,24 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Estimated move-in cost per room and a badge for verified landlords.
 - Reviews from tenants after a confirmed visit, and listing reports for admins to review.
 - Saved searches (up to 10 per tenant) with a daily email about new matches.
+- Visiting hours per listing: tenants pick an open one-hour time, and can reschedule or
+  cancel from their account.
+- Monthly "still available?" emails. Listings without an answer after 14 days are hidden
+  until the landlord shows them again.
+- Landlord verification with an ID or permit that only admins can open, and a record of
+  who approved it.
+- Account suspension, which signs the person out, hides their listings, and cancels their
+  upcoming visits.
+- Page descriptions, link previews, `/sitemap.xml`, and `/robots.txt`.
 - Email notifications for inquiries, replies, visits, and listing approval or rejection.
 - English and Filipino, chosen per visitor and saved to the account.
-- Admin listing approval, featured listings (up to 3), reports, user-role management, landlord verification, and reference-point management.
+- Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
 - GSAP section/card animations that respect `prefers-reduced-motion`.
 
 ## Requirements
 
-- PHP 8.3 or later and Composer, with the GD extension (WebP support) and EXIF
+- PHP 8.3 or later and Composer, with the GD (WebP support), EXIF, and Zip extensions
 - Node.js and npm
 - MySQL
 
@@ -117,6 +126,22 @@ Uploaded listing photos and panorama images are resized, converted to WebP, and
 stored on Laravel's `public` disk. A listing can have up to 20 photos. The panorama viewer uses Pannellum; listings without a panorama retain
 the photo gallery.
 
+## Backups
+
+`php artisan app:backup` saves the database, listing photos, and verification documents in
+one ZIP file and checks it. It runs daily and keeps 7 days of backups.
+
+- `BACKUP_PATH`: use another drive or a synced folder. The default, `storage/app/backups`,
+  would be lost together with the server.
+- `BACKUP_PASSWORD`: encrypts the ZIP file, which contains personal data and IDs. Keep the
+  password somewhere other than the server.
+- `BACKUP_MYSQLDUMP`: full path to `mysqldump` when it is not in the system path, such as
+  `C:/xampp/mysql/bin/mysqldump.exe`.
+
+To restore, unzip the file with 7-Zip or a similar tool, import `database.sql` into an empty
+database (or replace the SQLite file with `database.sqlite`), then copy `files/listings` to
+`storage/app/public/listings` and `files/verifications` to `storage/app/private/verifications`.
+
 ## Configuration notes
 
 - Configure production database, session, cache, mail, and storage settings in
@@ -126,7 +151,13 @@ the photo gallery.
 - Listing uploads can total 35 MB per save. Set PHP's `post_max_size` to at least
   `40M` and `upload_max_filesize` to at least `20M`.
 - Allow PHP 512 MB of memory for resizing large photos.
-- Run `php artisan schedule:run` every minute with cron for saved-search alerts.
+- Run `php artisan schedule:run` every minute with cron. It runs the daily backup (2:00 AM),
+  availability checks (7:00 AM), and saved-search alerts (8:00 AM).
+- Set `ERROR_ALERT_EMAIL` to get an email about unexpected errors, at most once every
+  15 minutes for the same error. This needs a working mailer.
+- Serve the site over HTTPS and set `APP_DEBUG=false`. Security headers are added to every
+  page by `AddSecurityHeaders`; new outside images or scripts must be allowed there. The
+  content policy is off while `npm run dev` is running.
 - Behind a proxy or load balancer, configure trusted proxies in `bootstrap/app.php`.
   Otherwise all visitors share one sign-up limit (10 per minute, 30 per hour).
 - Filipino text is in `lang/fil.json` and `lang/fil/`. A test fails when a phrase has

@@ -23,15 +23,41 @@
                             {{ __(ucfirst($listing->status)) }}
                         </span>
                     </div>
+                    @if ($listing->status === 'approved')
+                        <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                            @if ($listing->paused_at)
+                                <p class="font-semibold text-[#8b3c2c]">{{ __('Hidden from tenants') }}</p>
+                            @elseif ($listing->availability_reminded_at)
+                                <p class="font-semibold text-[#76501d]">{{ __('Still available? Please answer by :date.', ['date' => $listing->availability_reminded_at->addDays(\App\Models\Listing::AVAILABILITY_ANSWER_DAYS)->format('M j')]) }}</p>
+                            @endif
+                            @if ($listing->paused_at || $listing->availability_reminded_at)
+                                <form method="POST" action="{{ route('landlord.listings.availability', $listing) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="is_available" value="1">
+                                    <button type="submit" class="rounded-xl bg-[#123f42] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ $listing->paused_at ? __('Show to tenants') : __('Yes, still available') }}</button>
+                                </form>
+                            @endif
+                            @unless ($listing->paused_at)
+                                <form method="POST" action="{{ route('landlord.listings.availability', $listing) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="is_available" value="0">
+                                    <button type="submit" class="font-semibold text-[#8b3c2c] underline decoration-[#e2b9ae] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Hide from tenants') }}</button>
+                                </form>
+                            @endunless
+                        </div>
+                    @endif
                     <p class="mt-2 text-sm text-[#52676a]">{{ $listing->neighborhood }} · {{ trans_choice(':count room|:count rooms', $listing->rooms_count) }} · {{ trans_choice(':count photo|:count photos', $listing->photos_count) }}</p>
                     @if ($listing->rejection_reason)
                         <p class="mt-2 text-sm text-[#8b3c2c]">{{ __('Review feedback: :reason', ['reason' => $listing->rejection_reason]) }}</p>
                     @endif
                 </div>
-                <div class="mt-4 flex shrink-0 items-center gap-3 sm:mt-0">
-                    <a href="{{ route('listings.show', $listing->slug) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ $listing->status === 'approved' ? __('View') : __('Preview') }}</a>
+                <div class="mt-4 flex shrink-0 flex-wrap items-center gap-3 sm:mt-0">
+                    <a href="{{ route('listings.show', $listing->slug) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ $listing->isPublished() ? __('View') : __('Preview') }}</a>
+                    <a href="{{ route('landlord.listings.visiting-hours.edit', $listing) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ __('Visiting hours') }}</a>
                     <a href="{{ route('landlord.listings.edit', $listing) }}" class="rounded-xl border border-[#d6d2c8] px-4 py-2 text-sm font-semibold text-[#123f42] transition hover:border-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Manage') }}</a>
-                    <form method="POST" action="{{ route('landlord.listings.destroy', $listing) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('Delete this listing, its rooms, and its photos?')) }})">
+                    <form method="POST" action="{{ route('landlord.listings.destroy', $listing) }}" data-confirm="{{ __('Delete this listing, its rooms, and its photos?') }}">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="rounded-xl px-3 py-2 text-sm font-semibold text-[#8b3c2c] transition hover:bg-[#fff0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Delete') }}</button>

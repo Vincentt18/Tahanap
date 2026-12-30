@@ -27,6 +27,13 @@ const translate = (text) => translations[text] ?? text;
 
 Alpine.start();
 
+document.addEventListener('submit', (event) => {
+    const question = event.target.dataset.confirm;
+    if (question && !window.confirm(question)) {
+        event.preventDefault();
+    }
+});
+
 const tileAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 const defaultMapCenter = [14.5995, 120.9842];
 

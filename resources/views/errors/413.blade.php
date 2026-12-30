@@ -1,5 +1,4 @@
-<x-guest-layout>
-    <h1 class="text-3xl font-bold tracking-tight text-[#123f42]">{{ __('Upload too large') }}</h1>
-    <p class="mt-3 text-sm leading-6 text-[#52676a]">{{ __('Those files are too large to send together, so nothing was saved. Go back and upload fewer or smaller files, then add the rest in another save.') }}</p>
-    <a href="{{ url()->previous() }}" class="mt-6 inline-flex font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Go back') }}</a>
-</x-guest-layout>
+<x-error-layout code="413" :title="__('Upload too large')">
+    {{ __('Those files are too large to send together, so nothing was saved. Go back and upload fewer or smaller files, then add the rest in another save.') }}
+    <x-slot name="actions"><a href="{{ url()->previous() }}" class="rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Go back') }}</a></x-slot>
+</x-error-layout>

@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <x-slot name="title">{{ __('Privacy Notice') }}</x-slot>
     <div class="mb-7">
         <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ __('Your information') }}</p>
         <h1 class="mt-2 text-3xl font-bold tracking-tight text-[#123f42]">{{ __('Privacy Notice') }}</h1>
@@ -19,6 +20,11 @@
         <section>
             <h2 class="font-semibold text-[#123f42]">{{ __('Visibility and retention') }}</h2>
             <p class="mt-1">{{ __('Your account email and other private contact details are not intended for public listing pages. If you publish a listing, users with a verified email can see your name and any phone number you provide. We retain information while needed to provide the service and meet applicable obligations. You can update your profile or delete your account from Account settings.') }}</p>
+        </section>
+
+        <section>
+            <h2 class="font-semibold text-[#123f42]">{{ __('Verification documents') }}</h2>
+            <p class="mt-1">{{ __('Landlords may send an ID or permit to get a verified badge. Only admins can open it. We delete rejected documents right away and approved documents when the account is deleted. Backup copies are removed when the backups expire.') }}</p>
         </section>
 
         <section>

@@ -10,7 +10,7 @@ class ListingReportController extends Controller
 {
     public function store(StoreListingReportRequest $request, Listing $listing): RedirectResponse
     {
-        abort_unless($listing->status === 'approved', 404);
+        abort_unless($listing->isPublished(), 404);
 
         $listing->reports()->updateOrCreate(
             ['user_id' => $request->user()->getKey()],

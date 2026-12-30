@@ -8,7 +8,8 @@
             <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $listing->status === 'approved' ? 'bg-[#eaf4ed] text-[#24543e]' : ($listing->status === 'rejected' ? 'bg-[#fff0ec] text-[#8b3c2c]' : 'bg-[#fbf4e8] text-[#76501d]') }}">
                 {{ __(ucfirst($listing->status)) }}
             </span>
-            <a href="{{ route('listings.show', $listing->slug) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ $listing->status === 'approved' ? __('View public page') : __('Preview public page') }}</a>
+            <a href="{{ route('listings.show', $listing->slug) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ $listing->isPublished() ? __('View public page') : __('Preview public page') }}</a>
+            <a href="{{ route('landlord.listings.visiting-hours.edit', $listing) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ __('Visiting hours') }}</a>
         </div>
     </x-slot>
 

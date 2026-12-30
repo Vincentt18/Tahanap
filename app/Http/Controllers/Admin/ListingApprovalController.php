@@ -30,6 +30,9 @@ class ListingApprovalController extends Controller
         $listing->update([
             'status' => 'approved',
             'approved_at' => now(),
+            'availability_confirmed_at' => now(),
+            'availability_reminded_at' => null,
+            'paused_at' => null,
             'rejection_reason' => null,
         ]);
         $listing->landlord->notify(new ListingReviewed($listing, 'approved'));

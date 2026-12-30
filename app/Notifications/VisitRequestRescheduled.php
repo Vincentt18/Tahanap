@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\VisitRequest;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class VisitRequestRescheduled extends Notification implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 3;
+
+    /**
+     * @var list<int>
+     */
+    public array $backoff = [30, 120];
+
+    public bool $deleteWhenMissingModels = true;
+
+    public function __construct(public VisitRequest $visitRequest, public string $previousTime)
+    {
+        $this->afterCommit();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function via(object $notifiable): array
+    {
+        return ['mail'];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $title = $this->visitRequest->listing->title;
+
+        return (new MailMessage)
+            ->subject(__('New visit time for :title', ['title' => $title]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__(':name asked to move their visit to :title.', ['name' => $this->visitRequest->tenant->name, 'title' => $title]))
+            ->line(__('Old time: :time', ['time' => $this->previousTime]))
+            ->line(__('New time: :time', ['time' => $this->visitRequest->requested_at->format('M j, Y g:i A')]))
+            ->action(__('Respond to the request'), route('landlord.inquiries.index'))
+            ->line(__('Sign in to confirm or decline the visit.'));
+    }
+}

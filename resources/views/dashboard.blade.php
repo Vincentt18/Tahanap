@@ -13,6 +13,7 @@
 
     <div class="py-10 sm:py-14">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <x-flash-status class="mb-6" />
             <div class="rounded-3xl border border-[#e7e2d7] bg-white p-6 shadow-[0_16px_50px_rgba(18,63,66,0.06)] sm:p-9">
                 <p class="text-sm font-medium text-[#52676a]">{{ __('Signed in as') }}</p>
                 <h2 class="mt-1 text-2xl font-bold text-[#123f42]">{{ $user->name }}</h2>
@@ -21,9 +22,12 @@
                 @if ($user->role === 'landlord')
                     <div class="mt-6 rounded-2xl bg-[#fbf4e8] p-4 text-sm leading-6 text-[#5b482e]">
                         <span class="font-semibold text-[#123f42]">{{ __('Landlord verification:') }}</span>
-                        {{ $user->landlord_verified_at ? __('Verified') : __('Pending review') }}.
+                        {{ $user->landlord_verified_at ? __('Verified') : __('Not verified') }}.
                         {{ __('Listings from landlords are reviewed before publication.') }}
                     </div>
+                    @unless ($user->landlord_verified_at)
+                        <a href="{{ route('landlord.verification.show') }}" class="mt-3 inline-block text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ __('Get a verified badge') }}</a><br>
+                    @endunless
                     <a href="{{ route('landlord.listings.index') }}" class="mt-6 inline-flex rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">
                         {{ __('Manage your listings') }}
                     </a>
@@ -38,6 +42,7 @@
                     </a>
                     <div class="mt-3 flex flex-wrap gap-3">
                         <a href="{{ route('admin.users.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Manage users') }}</a>
+                        <a href="{{ route('admin.verifications.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Landlord verifications') }}</a>
                         <a href="{{ route('admin.reference-points.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Manage reference points') }}</a>
                         <a href="{{ route('admin.featured.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Featured listings') }}</a>
                         <a href="{{ route('admin.reports.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Reported listings') }}</a>
@@ -59,7 +64,7 @@
                             <h2 id="tenant-inquiries-heading" class="text-lg font-bold text-[#123f42]">{{ __('Your inquiries') }}</h2>
                             @forelse ($tenantInquiries as $inquiry)
                                 <article class="mt-3 rounded-2xl border border-[#e7e2d7] bg-[#fffefa] p-4">
-                                    @if ($inquiry->listing->status === 'approved')
+                                    @if ($inquiry->listing->isPublished())
                                         <a href="{{ route('listings.show', $inquiry->listing->slug) }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ $inquiry->listing->title }}</a>
                                     @else
                                         <p class="font-semibold text-[#123f42]">{{ $inquiry->listing->title }}</p>
@@ -78,7 +83,7 @@
                             <h2 id="tenant-visits-heading" class="text-lg font-bold text-[#123f42]">{{ __('Your visit requests') }}</h2>
                             @forelse ($tenantVisitRequests as $visitRequest)
                                 <article class="mt-3 rounded-2xl border border-[#e7e2d7] bg-[#fffefa] p-4">
-                                    @if ($visitRequest->listing->status === 'approved')
+                                    @if ($visitRequest->listing->isPublished())
                                         <a href="{{ route('listings.show', $visitRequest->listing->slug) }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ $visitRequest->listing->title }}</a>
                                     @else
                                         <p class="font-semibold text-[#123f42]">{{ $visitRequest->listing->title }}</p>
@@ -88,7 +93,21 @@
                                     @if ($visitRequest->message)
                                         <p class="mt-2 text-sm leading-6 text-[#40575a]">{{ $visitRequest->message }}</p>
                                     @endif
-                                    @if ($visitRequest->status === 'confirmed' && $visitRequest->requested_at->isPast() && $visitRequest->listing->status === 'approved')
+                                    @if ($visitRequest->canBeCancelled() || ($visitRequest->canBeRescheduled() && $visitRequest->listing->isPublished()))
+                                        <div class="mt-3 flex flex-wrap items-center gap-3">
+                                            @if ($visitRequest->canBeRescheduled() && $visitRequest->listing->isPublished())
+                                                <a href="{{ route('tenant.visit-requests.edit', $visitRequest) }}" class="rounded-xl border border-[#d6d2c8] px-4 py-2 text-sm font-semibold text-[#123f42] hover:border-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Reschedule') }}</a>
+                                            @endif
+                                            @if ($visitRequest->canBeCancelled())
+                                                <form method="POST" action="{{ route('tenant.visit-requests.cancel', $visitRequest) }}" data-confirm="{{ __('Cancel this visit? The landlord will be notified.') }}">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="rounded-xl px-3 py-2 text-sm font-semibold text-[#8b3c2c] hover:bg-[#fff0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Cancel visit') }}</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    @endif
+                                    @if ($visitRequest->status === 'confirmed' && $visitRequest->requested_at->isPast() && $visitRequest->listing->isPublished())
                                         <a href="{{ route('listings.show', $visitRequest->listing->slug) }}#reviews" class="mt-2 inline-block text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Review your visit') }}</a>
                                     @endif
                                 </article>

@@ -68,9 +68,11 @@
                         @if ($visitRequest->message)
                             <p class="mt-4 whitespace-pre-line text-sm leading-6 text-[#40575a]">{{ $visitRequest->message }}</p>
                         @endif
+                        @if ($visitRequest->status !== 'cancelled')
                         <form method="POST" action="{{ route('landlord.visit-requests.update', $visitRequest) }}" class="mt-4 flex flex-wrap items-end gap-3 border-t border-[#eeeae2] pt-4">
                             @csrf
                             @method('PATCH')
+                            <input type="hidden" name="visit_time" value="{{ $visitRequest->requested_at->format('Y-m-d H:i') }}">
                             <div>
                                 <label for="visit-status-{{ $visitRequest->id }}" class="block text-xs font-semibold text-[#52676a]">{{ __('Respond') }}</label>
                                 <select id="visit-status-{{ $visitRequest->id }}" name="status" class="mt-1 rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
@@ -81,6 +83,7 @@
                             </div>
                             <button type="submit" class="rounded-xl bg-[#123f42] px-4 py-2.5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Save response') }}</button>
                         </form>
+                        @endif
                     </article>
                 @empty
                     <p class="rounded-3xl border border-dashed border-[#cfc9bc] bg-white px-6 py-10 text-center text-sm text-[#52676a]">{{ __('No visit requests yet.') }}</p>

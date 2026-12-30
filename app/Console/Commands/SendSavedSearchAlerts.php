@@ -19,7 +19,7 @@ class SendSavedSearchAlerts extends Command
         $alertCount = 0;
 
         SavedSearch::query()
-            ->whereHas('user', fn ($query) => $query->where('role', 'tenant')->whereNotNull('email_verified_at'))
+            ->whereHas('user', fn ($query) => $query->where('role', 'tenant')->whereNotNull('email_verified_at')->whereNull('suspended_at'))
             ->with('user')
             ->eachById(function (SavedSearch $savedSearch) use ($listingSearch, &$alertCount): void {
                 $matchingIds = $listingSearch->matchingIds($savedSearch->filters) ?? [];

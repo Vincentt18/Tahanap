@@ -14,7 +14,7 @@ class FavoriteController extends Controller
     {
         $listings = $request->user()
             ->favoriteListings()
-            ->where('listings.status', 'approved')
+            ->published()
             ->with([
                 'photos' => fn ($query) => $query->where('is_cover', true),
                 'rooms' => fn ($query) => $query->where('is_available', true)->orderBy('monthly_rent'),
@@ -36,7 +36,7 @@ class FavoriteController extends Controller
 
     public function store(Request $request, Listing $listing): RedirectResponse
     {
-        abort_unless($listing->status === 'approved', 404);
+        abort_unless($listing->isPublished(), 404);
 
         $request->user()->favoriteListings()->syncWithoutDetaching([$listing->getKey()]);
 

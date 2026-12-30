@@ -60,7 +60,7 @@ class ListingSearch
     {
         $query = Listing::query()
             ->select('listings.*')
-            ->where('status', 'approved')
+            ->published()
             ->whereHas('rooms', fn (Builder $roomQuery) => $this->applyRoomFilters($roomQuery, $filters))
             ->with([
                 'photos' => fn ($photoQuery) => $photoQuery->where('is_cover', true),

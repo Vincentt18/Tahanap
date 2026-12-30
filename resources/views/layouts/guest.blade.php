@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? __('Tahanap') }} · Tahanap</title>
+        <x-page-meta :title="$title ?? __('Hanap-tahanan, malapit lang.')" :indexable="request()->routeIs('privacy')" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])

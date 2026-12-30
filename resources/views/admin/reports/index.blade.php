@@ -12,6 +12,7 @@
                 <span class="rounded-full bg-[#fff0ec] px-3 py-1 text-xs font-semibold text-[#8b3c2c]">{{ __(\App\Models\ListingReport::REASONS[$report->reason] ?? $report->reason) }}</span>
                 <h2 class="mt-3 text-xl font-bold text-[#123f42]"><a href="{{ route('listings.show', $report->listing->slug) }}" class="underline decoration-[#c57d2a] underline-offset-4">{{ $report->listing->title }}</a></h2>
                 <p class="mt-1 text-sm text-[#52676a]">{{ __('Landlord: :name (:email)', ['name' => $report->listing->landlord->name, 'email' => $report->listing->landlord->email]) }}</p>
+                <a href="{{ route('admin.users.index', ['q' => $report->listing->landlord->email]) }}" class="mt-1 inline-block text-sm font-semibold text-[#8b3c2c] underline decoration-[#e2b9ae] underline-offset-4">{{ __('Open landlord account') }}</a>
                 <p class="mt-1 text-sm text-[#52676a]">{{ __('Reported by :name (:email)', ['name' => $report->reporter->name, 'email' => $report->reporter->email]) }} · {{ $report->updated_at->format('M j, Y g:i A') }}</p>
                 @if ($report->details)
                     <p class="mt-4 whitespace-pre-line break-words text-sm leading-6 text-[#40575a]">{{ $report->details }}</p>

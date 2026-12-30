@@ -9,12 +9,14 @@ use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'phone', 'privacy_accepted_at', 'landlord_verified_at', 'locale'])]
+#[Fillable(['name', 'email', 'password', 'role', 'phone', 'privacy_accepted_at', 'landlord_verified_at', 'locale', 'suspended_at', 'suspension_reason', 'suspended_by'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
@@ -41,6 +43,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->role === 'landlord' && $this->landlord_verified_at !== null;
     }
 
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
     public function hasVisited(Listing $listing): bool
     {
         return $this->role === 'tenant'
@@ -49,6 +56,21 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
                 ->where('status', 'confirmed')
                 ->where('requested_at', '<=', now())
                 ->exists();
+    }
+
+    public function verifications(): HasMany
+    {
+        return $this->hasMany(LandlordVerification::class);
+    }
+
+    public function approvedVerification(): HasOne
+    {
+        return $this->hasOne(LandlordVerification::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('status', 'approved'));
+    }
+
+    public function suspendedBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'suspended_by');
     }
 
     public function savedSearches(): HasMany
@@ -91,6 +113,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return [
             'email_verified_at' => 'datetime',
             'landlord_verified_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'privacy_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];

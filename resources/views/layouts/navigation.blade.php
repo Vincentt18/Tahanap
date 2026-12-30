@@ -4,6 +4,7 @@
             ['Listings', 'landlord.listings.index', ['landlord.listings.*']],
             ['Inquiries', 'landlord.inquiries.index', ['landlord.inquiries.*', 'inquiries.*']],
             ['Statistics', 'landlord.statistics', ['landlord.statistics']],
+            ['Verification', 'landlord.verification.show', ['landlord.verification.*']],
         ],
         'tenant' => [
             ['Find a room', 'listings.search', []],
@@ -14,6 +15,7 @@
             ['Approval queue', 'admin.listings.index', ['admin.listings.*']],
             ['Reports', 'admin.reports.index', ['admin.reports.*']],
             ['Featured', 'admin.featured.index', ['admin.featured.*']],
+            ['Verifications', 'admin.verifications.index', ['admin.verifications.*']],
             ['Users', 'admin.users.index', ['admin.users.*']],
             ['Reference points', 'admin.reference-points.index', ['admin.reference-points.*']],
         ],
@@ -33,7 +35,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-5 lg:-my-px lg:ms-8 lg:flex">
+                <div class="hidden space-x-5 xl:-my-px xl:ms-8 xl:flex">
                     @foreach ($links as [$label, $routeName, $patterns])
                         <x-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)">{{ __($label) }}</x-nav-link>
                     @endforeach
@@ -41,7 +43,7 @@
             </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden lg:flex lg:items-center lg:gap-4 lg:ms-6">
+            <div class="hidden xl:flex xl:items-center xl:gap-4 xl:ms-6">
                 <x-language-switcher />
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
@@ -66,8 +68,7 @@
                             @csrf
 
                             <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
+                                    x-on:click.prevent="$el.closest('form').submit()">
                                 {{ __('Log Out') }}
                             </x-dropdown-link>
                         </form>
@@ -76,7 +77,7 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center gap-3 lg:hidden">
+            <div class="-me-2 flex items-center gap-3 xl:hidden">
                 <x-language-switcher />
                 <button type="button" aria-label="{{ __('Menu') }}" :aria-expanded="open" @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -89,7 +90,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
+    <div :class="{'block': open, 'hidden': ! open}" class="hidden xl:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @foreach ($links as [$label, $routeName, $patterns])
                 <x-responsive-nav-link :href="route($routeName)" :active="request()->routeIs(...$patterns)">{{ __($label) }}</x-responsive-nav-link>
@@ -113,8 +114,7 @@
                     @csrf
 
                     <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
+                            x-on:click.prevent="$el.closest('form').submit()">
                         {{ __('Log Out') }}
                     </x-responsive-nav-link>
                 </form>

@@ -24,6 +24,18 @@ class UpdateLandlordVisitRequestRequest extends FormRequest
     {
         return [
             'status' => ['required', Rule::in(['confirmed', 'declined'])],
+            'visit_time' => ['nullable', 'date_format:Y-m-d H:i'],
         ];
+    }
+
+    /**
+     * True when the tenant moved the visit after the landlord opened the page.
+     */
+    public function hasOldVisitTime(): bool
+    {
+        $visitTime = $this->validated('visit_time');
+
+        return $visitTime !== null
+            && $visitTime !== $this->route('visitRequest')->requested_at->format('Y-m-d H:i');
     }
 }

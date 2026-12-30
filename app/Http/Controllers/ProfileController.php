@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\LandlordVerification;
 use App\Services\ListingPhotoStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -57,6 +59,7 @@ class ProfileController extends Controller
         Auth::logout();
 
         $user->delete();
+        Storage::disk(LandlordVerification::DISK)->deleteDirectory(LandlordVerification::directoryFor($user->getKey()));
         $listingIds->each(fn (int $listingId) => $photoStorage->deleteAllFor($listingId));
 
         $request->session()->invalidate();

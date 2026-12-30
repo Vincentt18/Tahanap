@@ -1,4 +1,4 @@
-<x-public-layout :title="__('Compare boarding houses')">
+<x-public-layout :title="__('Compare boarding houses')" :indexable="false">
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <header class="mb-7">
             <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ __('Side by side') }}</p>

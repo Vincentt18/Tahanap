@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,11 +48,20 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $isSuspended = false;
+        $isActive = function (User $user) use (&$isSuspended): bool {
+            $isSuspended = $user->isSuspended();
+
+            return ! $isSuspended;
+        };
+
+        if (! Auth::attemptWhen($this->only('email', 'password'), $isActive, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => $isSuspended
+                    ? __('This account is suspended. Check your email for the reason.')
+                    : trans('auth.failed'),
             ]);
         }
 

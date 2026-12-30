@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\ListingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +27,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'is_featured',
     'approved_at',
     'view_count',
+    'availability_confirmed_at',
+    'availability_reminded_at',
+    'paused_at',
 ])]
 class Listing extends Model
 {
@@ -39,6 +44,45 @@ class Listing extends Model
     public const int MAX_PHOTOS = 20;
 
     public const int MAX_FEATURED = 3;
+
+    /**
+     * Days before a landlord is asked if a listing is still available.
+     */
+    public const int AVAILABILITY_CHECK_DAYS = 30;
+
+    /**
+     * Days a landlord has to answer before the listing is hidden.
+     */
+    public const int AVAILABILITY_ANSWER_DAYS = 14;
+
+    /**
+     * Listings everyone can see: approved, not hidden, and from an active landlord.
+     *
+     * @param  Builder<Listing>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('listings.status', 'approved')
+            ->whereNull('listings.paused_at')
+            ->whereHas('landlord', fn (Builder $landlordQuery) => $landlordQuery->whereNull('suspended_at'));
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'approved'
+            && $this->paused_at === null
+            && ! $this->landlord->isSuspended();
+    }
+
+    public function answerAvailability(bool $isAvailable): void
+    {
+        $this->update([
+            'availability_confirmed_at' => now(),
+            'availability_reminded_at' => null,
+            'paused_at' => $isAvailable ? null : now(),
+        ]);
+    }
 
     public function reject(string $reason): void
     {
@@ -66,12 +110,20 @@ class Listing extends Model
             'longitude' => 'decimal:7',
             'is_featured' => 'boolean',
             'approved_at' => 'datetime',
+            'availability_confirmed_at' => 'datetime',
+            'availability_reminded_at' => 'datetime',
+            'paused_at' => 'datetime',
         ];
     }
 
     public function landlord(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function visitingHours(): HasMany
+    {
+        return $this->hasMany(VisitingHour::class)->orderBy('weekday');
     }
 
     public function rooms(): HasMany

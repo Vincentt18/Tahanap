@@ -1,4 +1,8 @@
-<x-public-layout :title="__('Search boarding houses')">
+<x-public-layout
+    :title="__('Search boarding houses')"
+    :canonical="route('listings.search', $listings->currentPage() > 1 ? ['page' => $listings->currentPage()] : [])"
+    :indexable="collect(request()->query())->except('page')->isEmpty()"
+>
     <section class="border-b border-[#e7e2d7] bg-[#fffefa]">
         <div data-scroll-reveal class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ __('Find your place') }}</p>

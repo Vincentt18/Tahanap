@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Requests\UserSearchRequest;
+use App\Models\LandlordVerification;
 use App\Models\Listing;
 use App\Models\ListingReport;
 use App\Models\User;
+use App\Models\VisitingHour;
 use App\Notifications\ListingReviewed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -68,7 +71,13 @@ class LanguageTest extends TestCase
     public function test_every_visible_phrase_has_a_filipino_translation(): void
     {
         $translations = json_decode(File::get(lang_path('fil.json')), true, flags: JSON_THROW_ON_ERROR);
-        $phrases = collect(ListingReport::REASONS);
+        $phrases = collect([
+            ...array_values(ListingReport::REASONS),
+            ...array_values(LandlordVerification::DOCUMENT_TYPES),
+            ...array_values(UserSearchRequest::STATUSES),
+            ...array_values(VisitingHour::WEEKDAYS),
+            'Cancelled',
+        ]);
         foreach ([...File::allFiles(resource_path('views')), ...File::allFiles(app_path())] as $file) {
             preg_match_all("/(?:__|trans_choice|@lang)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/u", $file->getContents(), $matches);
             preg_match_all("/with\\('status', (?:[^']*\\? )?'((?:[^'\\\\]|\\\\.)*)'(?: : '((?:[^'\\\\]|\\\\.)*)')?/u", $file->getContents(), $statuses);

@@ -26,7 +26,13 @@ class StoreInquiryReplyRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($this->route('inquiry')->status === 'closed') {
+                $inquiry = $this->route('inquiry');
+
+                if ($inquiry->tenant->isSuspended() || $inquiry->listing->landlord->isSuspended()) {
+                    $validator->errors()->add('message', __('The other person’s account is suspended, so replies are turned off.'));
+                }
+
+                if ($inquiry->status === 'closed') {
                     $validator->errors()->add('message', __('This inquiry is closed, so new replies cannot be added.'));
                 }
             },

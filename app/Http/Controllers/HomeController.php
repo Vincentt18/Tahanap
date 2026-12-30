@@ -13,7 +13,7 @@ class HomeController extends Controller
     {
         $tenantId = auth()->user()?->role === 'tenant' ? auth()->id() : null;
         $featuredListings = Listing::query()
-            ->where('status', 'approved')
+            ->published()
             ->where('is_featured', true)
             ->whereHas('rooms', fn ($query) => $query->where('is_available', true))
             ->with([

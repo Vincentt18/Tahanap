@@ -1,26 +1,32 @@
 <?php
 
 use App\Http\Controllers\Admin\FeaturedListingController;
+use App\Http\Controllers\Admin\LandlordVerificationController as AdminLandlordVerificationController;
 use App\Http\Controllers\Admin\ListingApprovalController;
 use App\Http\Controllers\Admin\ListingReportController as AdminListingReportController;
 use App\Http\Controllers\Admin\ReferencePointController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\UserSuspensionController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryConversationController;
 use App\Http\Controllers\Landlord\EngagementController;
+use App\Http\Controllers\Landlord\ListingAvailabilityController;
 use App\Http\Controllers\Landlord\ListingController as LandlordListingController;
 use App\Http\Controllers\Landlord\PhotoController as LandlordPhotoController;
 use App\Http\Controllers\Landlord\RoomController as LandlordRoomController;
 use App\Http\Controllers\Landlord\StatisticsController;
+use App\Http\Controllers\Landlord\VerificationController as LandlordVerificationController;
+use App\Http\Controllers\Landlord\VisitingHoursController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ListingReportController;
 use App\Http\Controllers\ListingSearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicListingController;
 use App\Http\Controllers\RoleDashboardController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Tenant\FavoriteController;
 use App\Http\Controllers\Tenant\InquiryController as TenantInquiryController;
 use App\Http\Controllers\Tenant\ReviewController as TenantReviewController;
@@ -36,6 +42,8 @@ Route::post('/compare/{listing}', [ComparisonController::class, 'store'])->name(
 Route::delete('/compare/{listing}', [ComparisonController::class, 'destroy'])->name('comparison.destroy');
 
 Route::view('/privacy', 'privacy')->name('privacy');
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::post('/language', LanguageController::class)->name('language.update');
 
 Route::get('/dashboard', DashboardController::class)
@@ -52,6 +60,11 @@ Route::middleware(['auth', 'role:tenant', 'verified'])->prefix('tenant')->name('
         ->middleware('throttle:community')
         ->name('saved-searches.store');
     Route::delete('/saved-searches/{savedSearch}', [SavedSearchController::class, 'destroy'])->name('saved-searches.destroy');
+    Route::get('/visit-requests/{visitRequest}/edit', [TenantVisitRequestController::class, 'edit'])->name('visit-requests.edit');
+    Route::patch('/visit-requests/{visitRequest}', [TenantVisitRequestController::class, 'update'])
+        ->middleware('throttle:tenant-contact')
+        ->name('visit-requests.update');
+    Route::delete('/visit-requests/{visitRequest}', [TenantVisitRequestController::class, 'cancel'])->name('visit-requests.cancel');
     Route::post('/reviews/{listing:slug}', [TenantReviewController::class, 'store'])
         ->middleware('throttle:community')
         ->name('reviews.store');
@@ -81,6 +94,13 @@ Route::middleware(['auth', 'role:landlord', 'verified'])->prefix('landlord')->na
     Route::get('/inquiries', [EngagementController::class, 'index'])->name('inquiries.index');
     Route::patch('/inquiries/{inquiry}', [EngagementController::class, 'updateInquiry'])->name('inquiries.update');
     Route::patch('/visit-requests/{visitRequest}', [EngagementController::class, 'updateVisitRequest'])->name('visit-requests.update');
+    Route::get('/verification', [LandlordVerificationController::class, 'show'])->name('verification.show');
+    Route::post('/verification', [LandlordVerificationController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('verification.store');
+    Route::patch('/listings/{listing}/availability', ListingAvailabilityController::class)->name('listings.availability');
+    Route::get('/listings/{listing}/visiting-hours', [VisitingHoursController::class, 'edit'])->name('listings.visiting-hours.edit');
+    Route::put('/listings/{listing}/visiting-hours', [VisitingHoursController::class, 'update'])->name('listings.visiting-hours.update');
     Route::resource('listings', LandlordListingController::class)->except(['show']);
     Route::resource('listings.rooms', LandlordRoomController::class)
         ->except(['index', 'show'])
@@ -103,7 +123,12 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role.update');
-    Route::post('/users/{user}/verify-landlord', [AdminUserController::class, 'verifyLandlord'])->name('users.verify');
+    Route::post('/users/{user}/suspension', [UserSuspensionController::class, 'store'])->name('users.suspend');
+    Route::delete('/users/{user}/suspension', [UserSuspensionController::class, 'destroy'])->name('users.restore');
+    Route::get('/verifications', [AdminLandlordVerificationController::class, 'index'])->name('verifications.index');
+    Route::get('/verifications/{verification}/document', [AdminLandlordVerificationController::class, 'document'])->name('verifications.document');
+    Route::post('/verifications/{verification}/approve', [AdminLandlordVerificationController::class, 'approve'])->name('verifications.approve');
+    Route::post('/verifications/{verification}/reject', [AdminLandlordVerificationController::class, 'reject'])->name('verifications.reject');
     Route::delete('/users/{user}/verify-landlord', [AdminUserController::class, 'unverifyLandlord'])->name('users.unverify');
     Route::resource('reference-points', ReferencePointController::class)->except(['show']);
 });
@@ -115,3 +140,5 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+Route::fallback(fn () => abort(404));

@@ -4,19 +4,41 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateUserRoleRequest;
+use App\Http\Requests\UserSearchRequest;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(UserSearchRequest $request): View
     {
+        $filters = $request->validated();
+        $term = trim((string) ($filters['q'] ?? ''));
+
         return view('admin.users.index', [
+            'filters' => $filters,
             'users' => User::query()
+                ->with(['approvedVerification.reviewer:id,name', 'suspendedBy:id,name'])
+                ->when($term !== '', fn (Builder $query) => $query->where(fn (Builder $search) => $search
+                    ->whereLike('name', "%{$term}%")
+                    ->orWhereLike('email', "%{$term}%")
+                    ->orWhereLike('phone', "%{$term}%")))
+                ->when($filters['role'] ?? null, fn (Builder $query, string $role) => $query->where('role', $role))
+                ->when($filters['status'] ?? null, fn (Builder $query, string $status) => match ($status) {
+                    'active' => $query->whereNull('suspended_at'),
+                    'suspended' => $query->whereNotNull('suspended_at'),
+                    'verified' => $query->where('role', 'landlord')->whereNotNull('landlord_verified_at'),
+                    'unverified' => $query->where('role', 'landlord')->whereNull('landlord_verified_at'),
+                })
                 ->orderBy('role')
                 ->orderBy('name')
-                ->paginate(15),
+                ->orderBy('id')
+                ->paginate(15)
+                ->withQueryString(),
         ]);
     }
 
@@ -37,6 +59,12 @@ class UserController extends Controller
             );
         }
 
+        abort_if(
+            $role === 'admin' && $user->isSuspended(),
+            409,
+            __('Restore this account before making it an admin.'),
+        );
+
         $attributes = ['role' => $role];
         if ($role !== 'landlord' || $user->role !== 'landlord') {
             $attributes['landlord_verified_at'] = null;
@@ -44,30 +72,24 @@ class UserController extends Controller
 
         $user->update($attributes);
 
-        return redirect()
-            ->route('admin.users.index')
+        return back(fallback: route('admin.users.index'))
             ->with('status', 'User role updated.');
     }
 
-    public function verifyLandlord(User $user): RedirectResponse
+    public function unverifyLandlord(Request $request, User $user): RedirectResponse
     {
         abort_unless($user->role === 'landlord', 404);
 
-        $user->update(['landlord_verified_at' => now()]);
+        DB::transaction(function () use ($request, $user): void {
+            $user->update(['landlord_verified_at' => null]);
+            $user->verifications()->where('status', 'approved')->update([
+                'status' => 'revoked',
+                'revoked_by' => $request->user()->getKey(),
+                'revoked_at' => now(),
+            ]);
+        });
 
-        return redirect()
-            ->route('admin.users.index')
-            ->with('status', 'Landlord verified.');
-    }
-
-    public function unverifyLandlord(User $user): RedirectResponse
-    {
-        abort_unless($user->role === 'landlord', 404);
-
-        $user->update(['landlord_verified_at' => null]);
-
-        return redirect()
-            ->route('admin.users.index')
+        return back(fallback: route('admin.users.index'))
             ->with('status', 'Landlord verification removed.');
     }
 }

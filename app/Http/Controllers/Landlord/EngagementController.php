@@ -56,7 +56,19 @@ class EngagementController extends Controller
                 ->withErrors(['visit' => __('A confirmed visit cannot be changed after it has taken place.')]);
         }
 
-        $visitRequest->update($request->validated());
+        if ($visitRequest->status === 'cancelled') {
+            return redirect()
+                ->route('landlord.inquiries.index')
+                ->withErrors(['visit' => __('This visit was cancelled, so it cannot be changed.')]);
+        }
+
+        if ($request->hasOldVisitTime()) {
+            return redirect()
+                ->route('landlord.inquiries.index')
+                ->withErrors(['visit' => __('The tenant changed the visit time. Please check the new time and answer again.')]);
+        }
+
+        $visitRequest->update($request->safe()->only('status'));
 
         if ($visitRequest->wasChanged('status')) {
             $visitRequest->tenant->notify(new VisitRequestAnswered($visitRequest, $visitRequest->status));

@@ -17,7 +17,7 @@ class ComparisonController extends Controller
         $listingIds = $this->listingIds();
         $listings = Listing::query()
             ->whereIn('id', $listingIds)
-            ->where('status', 'approved')
+            ->published()
             ->with([
                 'photos' => fn ($query) => $query->where('is_cover', true),
                 'rooms' => fn ($query) => $query->orderBy('monthly_rent'),
@@ -37,11 +37,11 @@ class ComparisonController extends Controller
 
     public function store(Listing $listing): RedirectResponse
     {
-        abort_unless($listing->status === 'approved', 404);
+        abort_unless($listing->isPublished(), 404);
 
         $listingIds = Listing::query()
             ->whereIn('id', $this->listingIds())
-            ->where('status', 'approved')
+            ->published()
             ->pluck('id')
             ->map(fn ($id) => (int) $id)
             ->all();

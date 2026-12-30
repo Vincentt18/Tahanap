@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\LandlordVerification;
 use App\Models\ReferencePoint;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,8 +27,9 @@ class AdminManagementTest extends TestCase
             'landlord_verified_at' => null,
         ]);
 
-        $this->post(route('admin.users.verify', $user))
-            ->assertRedirect(route('admin.users.index'));
+        $verification = LandlordVerification::factory()->for($user, 'landlord')->create();
+        $this->post(route('admin.verifications.approve', $verification))
+            ->assertRedirect(route('admin.verifications.index'));
         $this->assertNotNull($user->fresh()->landlord_verified_at);
 
         $this->delete(route('admin.users.unverify', $user))

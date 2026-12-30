@@ -42,7 +42,7 @@ class SavedSearchMatched extends Notification implements ShouldQueue
     {
         $titles = Listing::query()
             ->whereKey($this->listingIds)
-            ->where('status', 'approved')
+            ->published()
             ->orderBy('title')
             ->pluck('title');
 
@@ -66,6 +66,6 @@ class SavedSearchMatched extends Notification implements ShouldQueue
      */
     public function shouldSend(object $notifiable, string $channel): bool
     {
-        return Listing::query()->whereKey($this->listingIds)->where('status', 'approved')->exists();
+        return Listing::query()->whereKey($this->listingIds)->published()->exists();
     }
 }
