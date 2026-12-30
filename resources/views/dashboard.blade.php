@@ -1,0 +1,90 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <p class="text-sm font-semibold uppercase tracking-[0.15em] text-[#b66b1e]">{{ $roleTitle }}</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-[#123f42]">Your Tahanap account</h1>
+            </div>
+            <a href="{{ route('profile.edit') }}" class="rounded-xl border border-[#d6d2c8] bg-white px-4 py-2 text-sm font-semibold text-[#123f42] transition hover:border-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">
+                Account settings
+            </a>
+        </div>
+    </x-slot>
+
+    <div class="py-10 sm:py-14">
+        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl border border-[#e7e2d7] bg-white p-6 shadow-[0_16px_50px_rgba(18,63,66,0.06)] sm:p-9">
+                <p class="text-sm font-medium text-[#52676a]">Signed in as</p>
+                <h2 class="mt-1 text-2xl font-bold text-[#123f42]">{{ $user->name }}</h2>
+                <p class="mt-2 text-[#52676a]">{{ $user->email }}</p>
+
+                @if ($user->role === 'landlord')
+                    <div class="mt-6 rounded-2xl bg-[#fbf4e8] p-4 text-sm leading-6 text-[#5b482e]">
+                        <span class="font-semibold text-[#123f42]">Landlord verification:</span>
+                        {{ $user->landlord_verified_at ? 'Verified' : 'Pending review' }}.
+                        Listings from landlords are reviewed before publication.
+                    </div>
+                    <a href="{{ route('landlord.listings.index') }}" class="mt-6 inline-flex rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">
+                        Manage your listings
+                    </a>
+                    <a href="{{ route('landlord.inquiries.index') }}" class="mt-3 inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] hover:border-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">
+                        Inquiries and visits
+                    </a>
+                @elseif ($user->role === 'admin')
+                    <p class="mt-6 max-w-2xl text-sm leading-6 text-[#52676a]">Review landlord-submitted listings before they become visible to room seekers.</p>
+                    <a href="{{ route('admin.listings.index') }}" class="mt-6 inline-flex rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">
+                        Review pending listings
+                    </a>
+                    <div class="mt-3 flex flex-wrap gap-3">
+                        <a href="{{ route('admin.users.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">Manage users</a>
+                        <a href="{{ route('admin.reference-points.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">Manage reference points</a>
+                    </div>
+                @else
+                    <p class="mt-6 max-w-2xl text-sm leading-6 text-[#52676a]">
+                        Your account is ready. Use account settings to keep your profile up to date; Tahanap keeps your personal details private from public listing pages.
+                    </p>
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <a href="{{ route('listings.search') }}" class="inline-flex rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">Find a room</a>
+                        <a href="{{ route('tenant.favorites.index') }}" class="inline-flex rounded-xl border border-[#d6d2c8] bg-white px-5 py-3 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">Your favorites</a>
+                    </div>
+                @endif
+
+                @if ($user->role === 'tenant')
+                    <div class="mt-8 grid gap-6 border-t border-[#eeeae2] pt-6 lg:grid-cols-2">
+                        <section aria-labelledby="tenant-inquiries-heading">
+                            <h2 id="tenant-inquiries-heading" class="text-lg font-bold text-[#123f42]">Your inquiries</h2>
+                            @forelse ($tenantInquiries as $inquiry)
+                                <article class="mt-3 rounded-2xl border border-[#e7e2d7] bg-[#fffefa] p-4">
+                                    <a href="{{ route('listings.show', $inquiry->listing->slug) }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ $inquiry->listing->title }}</a>
+                                    <p class="mt-1 text-sm text-[#52676a]">Status: {{ ucfirst($inquiry->status) }} · {{ $inquiry->created_at->format('M j, Y') }}</p>
+                                    <p class="mt-2 text-sm leading-6 text-[#40575a]">{{ $inquiry->message }}</p>
+                                </article>
+                            @empty
+                                <p class="mt-3 rounded-2xl bg-[#f7f5ef] p-4 text-sm leading-6 text-[#52676a]">You have not sent an inquiry yet. Open a listing to ask the landlord a question.</p>
+                            @endforelse
+                        </section>
+
+                        <section aria-labelledby="tenant-visits-heading">
+                            <h2 id="tenant-visits-heading" class="text-lg font-bold text-[#123f42]">Your visit requests</h2>
+                            @forelse ($tenantVisitRequests as $visitRequest)
+                                <article class="mt-3 rounded-2xl border border-[#e7e2d7] bg-[#fffefa] p-4">
+                                    <a href="{{ route('listings.show', $visitRequest->listing->slug) }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ $visitRequest->listing->title }}</a>
+                                    <p class="mt-1 text-sm text-[#52676a]">Requested {{ $visitRequest->requested_at->format('M j, Y g:i A') }} · {{ ucfirst($visitRequest->status) }}</p>
+                                    @if ($visitRequest->message)
+                                        <p class="mt-2 text-sm leading-6 text-[#40575a]">{{ $visitRequest->message }}</p>
+                                    @endif
+                                </article>
+                            @empty
+                                <p class="mt-3 rounded-2xl bg-[#f7f5ef] p-4 text-sm leading-6 text-[#52676a]">No visits requested yet. You can request a time from any listing page.</p>
+                            @endforelse
+                        </section>
+                    </div>
+                @endif
+
+                <div class="mt-8 border-t border-[#eeeae2] pt-5">
+                    <a href="{{ route('privacy') }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">Review the Privacy Notice</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>

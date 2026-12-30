@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers\Landlord;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateLandlordInquiryRequest;
+use App\Http\Requests\UpdateLandlordVisitRequestRequest;
+use App\Models\Inquiry;
+use App\Models\VisitRequest;
+use App\Notifications\VisitRequestAnswered;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class EngagementController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $landlordId = $request->user()->getKey();
+
+        return view('landlord.engagement.index', [
+            'inquiries' => Inquiry::query()
+                ->whereHas('listing', fn (Builder $query) => $query->where('user_id', $landlordId))
+                ->with(['tenant:id,name,email', 'listing:id,title,slug,user_id', 'room:id,name'])
+                ->latest()
+                ->paginate(10, ['*'], 'inquiries_page'),
+            'visitRequests' => VisitRequest::query()
+                ->whereHas('listing', fn (Builder $query) => $query->where('user_id', $landlordId))
+                ->with(['tenant:id,name,email', 'listing:id,title,slug,user_id', 'room:id,name'])
+                ->orderByDesc('requested_at')
+                ->orderByDesc('id')
+                ->paginate(10, ['*'], 'visits_page'),
+        ]);
+    }
+
+    public function updateInquiry(
+        UpdateLandlordInquiryRequest $request,
+        Inquiry $inquiry,
+    ): RedirectResponse {
+        $inquiry->update($request->validated());
+
+        return redirect()
+            ->route('landlord.inquiries.index')
+            ->with('status', 'Inquiry status updated.');
+    }
+
+    public function updateVisitRequest(
+        UpdateLandlordVisitRequestRequest $request,
+        VisitRequest $visitRequest,
+    ): RedirectResponse {
+        $visitRequest->update($request->validated());
+
+        if ($visitRequest->wasChanged('status')) {
+            $visitRequest->tenant->notify(new VisitRequestAnswered($visitRequest, $visitRequest->status));
+        }
+
+        return redirect()
+            ->route('landlord.inquiries.index')
+            ->with('status', 'Visit request status updated.');
+    }
+}

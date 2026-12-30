@@ -1,0 +1,68 @@
+<div>
+    <x-input-label for="name" value="Room name" />
+    <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $room?->name)" maxlength="100" required />
+    <x-input-error :messages="$errors->get('name')" class="mt-2" />
+</div>
+
+<div class="grid gap-5 sm:grid-cols-2">
+    <div>
+        <x-input-label for="room_type" value="Room type" />
+        <select id="room_type" name="room_type" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+            @foreach (['private' => 'Private room', 'shared' => 'Shared room', 'studio' => 'Studio'] as $value => $label)
+                <option value="{{ $value }}" @selected(old('room_type', $room?->room_type ?? 'private') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <x-input-error :messages="$errors->get('room_type')" class="mt-2" />
+    </div>
+    <div>
+        <x-input-label for="gender_policy" value="Gender policy" />
+        <select id="gender_policy" name="gender_policy" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+            @foreach (['any' => 'Any gender', 'women_only' => 'Women only', 'men_only' => 'Men only'] as $value => $label)
+                <option value="{{ $value }}" @selected(old('gender_policy', $room?->gender_policy ?? 'any') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <x-input-error :messages="$errors->get('gender_policy')" class="mt-2" />
+    </div>
+</div>
+
+<div class="grid gap-5 sm:grid-cols-2">
+    <div>
+        <x-input-label for="monthly_rent" value="Monthly rent (₱)" />
+        <x-text-input id="monthly_rent" name="monthly_rent" type="number" min="500" max="200000" step="1" class="mt-1 block w-full" :value="old('monthly_rent', $room?->monthly_rent)" required />
+        <x-input-error :messages="$errors->get('monthly_rent')" class="mt-2" />
+    </div>
+    <div>
+        <x-input-label for="deposit" value="Deposit (₱)" />
+        <x-text-input id="deposit" name="deposit" type="number" min="0" max="200000" step="1" class="mt-1 block w-full" :value="old('deposit', $room?->deposit ?? 0)" required />
+        <x-input-error :messages="$errors->get('deposit')" class="mt-2" />
+    </div>
+</div>
+
+<div class="grid gap-5 sm:grid-cols-2">
+    <div>
+        <x-input-label for="capacity" value="Occupants per room" />
+        <x-text-input id="capacity" name="capacity" type="number" min="1" max="12" step="1" class="mt-1 block w-full" :value="old('capacity', $room?->capacity ?? 1)" required />
+        <x-input-error :messages="$errors->get('capacity')" class="mt-2" />
+    </div>
+    <div>
+        <x-input-label for="curfew" value="Curfew (optional)" />
+        <x-text-input id="curfew" name="curfew" type="time" class="mt-1 block w-full" :value="old('curfew', $room?->curfew ? substr($room->curfew, 0, 5) : '')" />
+        <x-input-error :messages="$errors->get('curfew')" class="mt-2" />
+    </div>
+</div>
+
+<div class="grid gap-5 sm:grid-cols-2">
+    <div>
+        <x-input-label for="is_available" value="Availability" />
+        <select id="is_available" name="is_available" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+            <option value="1" @selected(old('is_available', $room?->is_available ?? true))>Available now</option>
+            <option value="0" @selected(! old('is_available', $room?->is_available ?? true))>Not available</option>
+        </select>
+        <x-input-error :messages="$errors->get('is_available')" class="mt-2" />
+    </div>
+    <div>
+        <x-input-label for="available_from" value="Available from (optional)" />
+        <x-text-input id="available_from" name="available_from" type="date" class="mt-1 block w-full" :value="old('available_from', $room?->available_from?->format('Y-m-d'))" />
+        <x-input-error :messages="$errors->get('available_from')" class="mt-2" />
+    </div>
+</div>
