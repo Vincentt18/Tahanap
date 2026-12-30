@@ -32,7 +32,8 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - English and Filipino, chosen per visitor and saved to the account.
 - Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
-- GSAP section/card animations that respect `prefers-reduced-motion`.
+- GSAP hero and card animations that respect `prefers-reduced-motion`.
+- Dashboards that show what needs attention, a step-by-step listing form, and a phone menu bar.
 
 ## Requirements
 

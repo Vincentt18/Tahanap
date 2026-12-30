@@ -55,6 +55,7 @@ Route::middleware(['auth', 'role:tenant', 'verified'])->prefix('tenant')->name('
     Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/favorites/{listing}', [FavoriteController::class, 'store'])->name('favorites.store');
     Route::delete('/favorites/{listing}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
+    Route::get('/inquiries', [TenantInquiryController::class, 'index'])->name('inquiries.index');
     Route::get('/saved-searches', [SavedSearchController::class, 'index'])->name('saved-searches.index');
     Route::post('/saved-searches', [SavedSearchController::class, 'store'])
         ->middleware('throttle:community')

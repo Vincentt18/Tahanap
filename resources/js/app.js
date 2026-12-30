@@ -9,7 +9,6 @@ import 'leaflet/dist/leaflet.css';
 import 'pannellum';
 import 'pannellum/build/pannellum.css';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -17,8 +16,6 @@ L.Icon.Default.mergeOptions({
     iconRetinaUrl: markerIconRetina,
     shadowUrl: markerShadow,
 });
-
-gsap.registerPlugin(ScrollTrigger);
 
 window.Alpine = Alpine;
 
@@ -142,6 +139,105 @@ Alpine.data('photoCarousel', (slides) => {
     };
 });
 
+/**
+ * Listing form: shows one step at a time and checks each step before moving on.
+ * Without JavaScript every step stays visible as one long form.
+ */
+Alpine.data('listingForm', ({ canSaveEarly, labels }) => ({
+    step: 0,
+    isReady: false,
+    stepLabels: labels.steps,
+    review: { title: '', description: '', address: '', pin: '', amenities: '', photos: '' },
+    init() {
+        const form = this.$root;
+        const sections = this.sections();
+        const target = document.getElementById(window.location.hash.slice(1));
+        const failedStep = sections.findIndex((section) => section.querySelector('[data-input-error]'));
+        const linkedStep = target ? sections.findIndex((section) => section.contains(target)) : -1;
+
+        form.noValidate = true;
+        ['latitude', 'longitude'].forEach((name) => form.elements[name].addEventListener('input', () => this.showPinError('')));
+        this.step = failedStep >= 0 ? failedStep : Math.max(linkedStep, 0);
+        this.isReady = true;
+        if (failedStep < 0 && linkedStep >= 0) {
+            this.$nextTick(() => target.scrollIntoView({ block: 'center' }));
+        }
+    },
+    sections() {
+        return [...this.$root.querySelectorAll('[data-form-step]')];
+    },
+    invalidControl(step) {
+        return [...this.sections()[step].querySelectorAll('input, select, textarea')].find((control) => !control.checkValidity());
+    },
+    goTo(step) {
+        const reviewStep = this.stepLabels.length - 1;
+        for (let index = this.step; index < step; index++) {
+            if (index < reviewStep && this.invalidControl(index)) {
+                this.showProblem(index);
+
+                return;
+            }
+        }
+        if (step === reviewStep) {
+            this.fillReview();
+        }
+        this.showStep(step);
+    },
+    showStep(step) {
+        this.step = step;
+        this.$nextTick(() => {
+            this.$root.querySelector('[data-map-picker]')._tahanapShow?.();
+            if (this.$root.getBoundingClientRect().top < 0) {
+                this.$root.scrollIntoView();
+            }
+        });
+    },
+    showProblem(step) {
+        this.showStep(step);
+        this.$nextTick(() => {
+            const control = this.invalidControl(step);
+            const coordinates = control?.closest('[data-coordinates]');
+            if (coordinates && !coordinates.open) {
+                this.showPinError(labels.pinMissing);
+                this.$root.querySelector('[data-map-picker]').scrollIntoView({ block: 'center' });
+            } else {
+                control?.reportValidity();
+            }
+        });
+    },
+    showPinError(message) {
+        this.$root.querySelector('[data-pin-error]').textContent = message;
+    },
+    fillReview() {
+        const fields = this.$root.elements;
+        const amenities = [...this.$root.querySelectorAll('[name="amenities[]"]:checked')].map((input) => input.closest('label').textContent.trim());
+        const photos = [...fields.photos.files, ...fields.tour_image.files].map((file) => file.name);
+
+        this.review = {
+            title: fields.title.value,
+            description: fields.description.value,
+            address: `${fields.address.value}, ${fields.neighborhood.value}`,
+            pin: labels.pinSet,
+            amenities: amenities.join(', ') || labels.none,
+            photos: photos.join('\n') || labels.none,
+        };
+    },
+    submit(event) {
+        const reviewStep = this.stepLabels.length - 1;
+        if (!canSaveEarly && this.step < reviewStep) {
+            event.preventDefault();
+            this.goTo(this.step + 1);
+
+            return;
+        }
+        const problemStep = this.sections().findIndex((section, index) => this.invalidControl(index));
+        if (problemStep >= 0) {
+            event.preventDefault();
+            this.showProblem(problemStep);
+        }
+    },
+}));
+
 Alpine.start();
 
 document.addEventListener('submit', (event) => {
@@ -201,26 +297,78 @@ function addListingPopup(marker, listing) {
     marker.bindPopup(content);
 }
 
+function createPriceMarker(listing) {
+    const price = document.createElement('span');
+    const label = `${listing.title}, ₱${Number(listing.minimum_rent).toLocaleString()} / ${translate('month')}`;
+
+    price.className = 'map-price';
+    price.textContent = `₱${Number(listing.minimum_rent).toLocaleString()}`;
+    const marker = L.marker([listing.latitude, listing.longitude], {
+        icon: L.divIcon({ className: 'map-price-anchor', html: price, iconSize: [0, 0], popupAnchor: [0, -34] }),
+        riseOnHover: true,
+        title: listing.title,
+    });
+    marker.on('add', () => marker.getElement().setAttribute('aria-label', label));
+
+    return marker;
+}
+
+/**
+ * Highlight the matching card with its price pin, whichever of the two is pointed at.
+ */
+function linkMarkerToCard(marker, listing) {
+    const card = document.querySelector(`[data-listing-id="${listing.id}"]`);
+    const highlight = (isOn) => {
+        const isHighlighted = isOn || marker.isPopupOpen();
+        card?.classList.toggle('is-highlighted', isHighlighted);
+        marker.getElement()?.classList.toggle('is-highlighted', isHighlighted);
+        marker.setZIndexOffset(isHighlighted ? 1000 : 0);
+    };
+
+    marker.on('mouseover', () => highlight(true));
+    marker.on('mouseout', () => highlight(false));
+    marker.on('popupopen', () => {
+        highlight(true);
+        card?.scrollIntoView({
+            block: 'nearest',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+    });
+    marker.on('popupclose', () => highlight(false));
+    card?.addEventListener('pointerenter', () => highlight(true));
+    card?.addEventListener('pointerleave', () => highlight(false));
+    card?.addEventListener('focusin', () => highlight(true));
+    card?.addEventListener('focusout', () => highlight(false));
+}
+
 document.querySelectorAll('[data-listing-map]').forEach((element) => {
     const listings = JSON.parse(element.dataset.listings);
     const map = createMap(element, listings.length
         ? [listings[0].latitude, listings[0].longitude]
         : defaultMapCenter);
     const markers = listings.map((listing) => {
-        const marker = L.marker([listing.latitude, listing.longitude], {
-            alt: listing.title,
-            title: listing.title,
-        }).addTo(map);
+        const marker = createPriceMarker(listing).addTo(map);
         addListingPopup(marker, listing);
+        linkMarkerToCard(marker, listing);
 
         return marker;
     });
+    const showAllMarkers = () => {
+        if (markers.length > 1) {
+            map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15));
+        }
+    };
 
-    if (markers.length > 1) {
-        map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15));
-    }
-
+    showAllMarkers();
+    let wasHidden = element.clientWidth === 0;
     element._tahanapMap = map;
+    element._tahanapShow = () => {
+        map.invalidateSize();
+        if (wasHidden) {
+            wasHidden = false;
+            showAllMarkers();
+        }
+    };
 });
 
 document.querySelectorAll('[data-detail-map]').forEach((element) => {
@@ -290,6 +438,10 @@ document.querySelectorAll('[data-map-picker]').forEach((element) => {
     latitudeInput.addEventListener('change', movePinFromInputs);
     longitudeInput.addEventListener('change', movePinFromInputs);
     element._tahanapMap = map;
+    element._tahanapShow = () => {
+        map.invalidateSize();
+        map.setView(marker.getLatLng(), map.getZoom(), { animate: false });
+    };
 });
 
 const photosInput = document.querySelector('[data-max-total-megabytes]');
@@ -312,6 +464,42 @@ if (photosInput) {
     };
 
     uploadInputs.forEach((input) => input.addEventListener('change', checkUploadSize));
+
+    const previews = photosInput.form.querySelector('[data-photo-previews]');
+    const previewTemplate = photosInput.form.querySelector('[data-photo-preview-template]');
+    const showPreviews = () => {
+        previews.querySelectorAll('img').forEach((image) => URL.revokeObjectURL(image.src));
+        previews.replaceChildren(...[...photosInput.files].map((file) => {
+            const preview = previewTemplate.content.cloneNode(true);
+            const removeButton = preview.querySelector('button');
+
+            preview.querySelector('img').src = URL.createObjectURL(file);
+            preview.querySelector('p').textContent = file.name;
+            removeButton.setAttribute('aria-label', removeButton.dataset.label.replace(':name', () => file.name));
+            removeButton.addEventListener('click', () => {
+                const remaining = new DataTransfer();
+                [...photosInput.files].filter((other) => other !== file).forEach((other) => remaining.items.add(other));
+                photosInput.files = remaining.files;
+                photosInput.dispatchEvent(new Event('change', { bubbles: true }));
+                photosInput.focus();
+            });
+
+            return preview;
+        }));
+    };
+
+    photosInput.addEventListener('change', showPreviews);
+}
+
+const contactBar = document.querySelector('[data-contact-bar]');
+const contactSection = document.getElementById('contact');
+if (contactBar && contactSection) {
+    const bottomNav = document.querySelector('[data-bottom-nav]');
+    bottomNav.inert = true;
+    new IntersectionObserver(([entry]) => {
+        contactBar.classList.toggle('hidden', entry.isIntersecting);
+        bottomNav.inert = !entry.isIntersecting;
+    }, { rootMargin: '0px 0px -80px 0px' }).observe(contactSection);
 }
 
 document.querySelectorAll('[data-panorama]').forEach((element) => {
@@ -342,7 +530,7 @@ document.querySelectorAll('[data-map-view-button]').forEach((button) => {
 
         if (activeView === 'map') {
             const mapElement = document.querySelector('[data-listing-map]');
-            window.setTimeout(() => mapElement?._tahanapMap?.invalidateSize(), 0);
+            window.setTimeout(() => mapElement?._tahanapShow?.(), 0);
         }
     });
 });
@@ -358,38 +546,6 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             ease: 'power2.out',
         });
     }
-
-    document.querySelectorAll('[data-scroll-reveal]').forEach((element) => {
-        gsap.from(element, {
-            autoAlpha: 0,
-            y: 16,
-            duration: 0.45,
-            ease: 'power2.out',
-            scrollTrigger: {
-                trigger: element,
-                start: 'top 88%',
-                once: true,
-            },
-        });
-    });
-
-    document.querySelectorAll('[data-card-stagger]').forEach((container) => {
-        const cards = container.querySelectorAll('[data-animate-card]');
-        if (cards.length > 0) {
-            gsap.from(cards, {
-                autoAlpha: 0,
-                y: 12,
-                duration: 0.38,
-                stagger: 0.055,
-                ease: 'power2.out',
-                scrollTrigger: {
-                    trigger: container,
-                    start: 'top 90%',
-                    once: true,
-                },
-            });
-        }
-    });
 
     document.querySelectorAll('[data-animate-card]').forEach((card) => {
         const lift = (y) => gsap.to(card, {

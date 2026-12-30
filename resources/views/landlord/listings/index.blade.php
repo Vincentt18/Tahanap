@@ -57,11 +57,18 @@
                     <a href="{{ route('listings.show', $listing->slug) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ $listing->isPublished() ? __('View') : __('Preview') }}</a>
                     <a href="{{ route('landlord.listings.visiting-hours.edit', $listing) }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ __('Visiting hours') }}</a>
                     <a href="{{ route('landlord.listings.edit', $listing) }}" class="rounded-xl border border-[#d6d2c8] px-4 py-2 text-sm font-semibold text-[#123f42] transition hover:border-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Manage') }}</a>
-                    <form method="POST" action="{{ route('landlord.listings.destroy', $listing) }}" data-confirm="{{ __('Delete this listing, its rooms, and its photos?') }}">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="rounded-xl px-3 py-2 text-sm font-semibold text-[#8b3c2c] transition hover:bg-[#fff0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Delete') }}</button>
-                    </form>
+                    <div class="ms-auto sm:ms-0"><x-dropdown>
+                        <x-slot name="trigger">
+                            <button type="button" x-bind:aria-expanded="open" aria-label="{{ __('More actions for :title', ['title' => $listing->title]) }}" class="grid h-11 w-11 place-items-center rounded-xl text-[#123f42] hover:bg-[#f7f5ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]"><x-icon name="more" /></button>
+                        </x-slot>
+                        <x-slot name="content">
+                            <form method="POST" action="{{ route('landlord.listings.destroy', $listing) }}" data-confirm="{{ __('Delete this listing, its rooms, and its photos?') }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="block w-full px-4 py-3 text-start text-sm font-semibold text-[#8b3c2c] transition hover:bg-[#fff0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Delete listing') }}</button>
+                            </form>
+                        </x-slot>
+                    </x-dropdown></div>
                 </div>
             </article>
         @empty

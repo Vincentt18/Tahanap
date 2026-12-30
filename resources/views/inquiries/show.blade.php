@@ -8,7 +8,7 @@
         <x-flash-status class="mb-6" />
 
         @php($isLandlord = $inquiry->listing->user_id === auth()->id())
-        <a href="{{ $isLandlord ? route('landlord.inquiries.index') : route('tenant.dashboard') }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">← {{ __('Back to inquiries') }}</a>
+        <a href="{{ $isLandlord ? route('landlord.inquiries.index') : route('tenant.inquiries.index') }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">← {{ __('Back to inquiries') }}</a>
 
         <div class="mt-5 rounded-3xl border border-[#e7e2d7] bg-white p-5 shadow-sm sm:p-7">
             <div class="flex flex-wrap items-start justify-between gap-3">

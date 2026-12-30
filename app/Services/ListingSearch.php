@@ -6,6 +6,8 @@ use App\Models\Listing;
 use App\Models\ReferencePoint;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 
 class ListingSearch
 {
@@ -24,6 +26,53 @@ class ListingSearch
     public function withDefaults(array $filters): array
     {
         return array_merge(self::DEFAULT_FILTERS, array_filter($filters, fn (mixed $value): bool => $value !== null));
+    }
+
+    /**
+     * Describe the filters in use, each with the search that remains when it is removed.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array{label: string, query: array<string, mixed>}>
+     */
+    public function activeFilterTags(array $filters, ?ReferencePoint $referencePoint): array
+    {
+        $active = array_filter($filters, fn (mixed $value, string $key): bool => $value !== (self::DEFAULT_FILTERS[$key] ?? null) && $value !== '', ARRAY_FILTER_USE_BOTH);
+        $without = fn (string ...$keys): array => Arr::except($active, $keys);
+        $walkingMinutes = (int) ($filters['walking_minutes'] ?? 0);
+        $curfew = $filters['curfew'] ?? null;
+        $tags = [
+            'q' => fn (): string => '“'.$filters['q'].'”',
+            'reference_point_id' => fn (): string => __('Near :place', ['place' => $referencePoint?->name]),
+            'walking_minutes' => fn (): string => $walkingMinutes === 20 ? __('20 minutes or more') : __('Up to :count minutes’ walk', ['count' => $walkingMinutes]),
+            'min_rent' => fn (): string => __('From ₱:amount', ['amount' => number_format((int) $filters['min_rent'])]),
+            'max_rent' => fn (): string => __('Up to ₱:amount', ['amount' => number_format((int) $filters['max_rent'])]),
+            'room_type' => fn (): string => __(ucfirst($filters['room_type'])),
+            'gender_policy' => fn (): string => match ($filters['gender_policy']) {
+                'women_only' => __('Women only'),
+                'men_only' => __('Men only'),
+                default => __('Any gender'),
+            },
+            'curfew' => fn (): string => $curfew === 'none' ? __('No curfew') : __('Curfew :time or later', ['time' => Carbon::parse($curfew)->format('g:i A')]),
+            'availability' => fn (): string => __('Any availability'),
+        ];
+
+        $result = [];
+        foreach (array_intersect_key($tags, $active) as $key => $label) {
+            $query = $key === 'reference_point_id' ? $without($key, 'walking_minutes') : $without($key);
+            if ($key === 'reference_point_id' && ($query['sort'] ?? null) === 'distance') {
+                unset($query['sort']);
+            }
+            $result[] = ['label' => $label(), 'query' => $query];
+        }
+        foreach ($active['utilities'] ?? [] as $utility) {
+            $remaining = array_values(array_diff($active['utilities'], [$utility]));
+            $result[] = [
+                'label' => __(['water' => 'Water', 'electricity' => 'Electricity', 'wi-fi' => 'Wi-Fi'][$utility]),
+                'query' => $remaining === [] ? $without('utilities') : [...$active, 'utilities' => $remaining],
+            ];
+        }
+
+        return $result;
     }
 
     /**

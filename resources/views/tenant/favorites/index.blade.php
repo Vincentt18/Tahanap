@@ -8,7 +8,7 @@
         <x-flash-status class="mb-6" />
 
         @if ($listings->isNotEmpty())
-            <div data-card-stagger class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($listings as $listing)
                     @include('listings.card', ['listing' => $listing])
                 @endforeach

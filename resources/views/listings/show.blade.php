@@ -16,7 +16,7 @@
         @endif
         <a href="{{ route('listings.search') }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">← {{ __('Back to search') }}</a>
 
-        <header data-scroll-reveal class="mt-6 flex flex-wrap items-end justify-between gap-5">
+        <header class="mt-6 flex flex-wrap items-end justify-between gap-5">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ $listing->neighborhood }}</p>
                 <h1 class="mt-2 text-3xl font-bold tracking-tight text-[#123f42] sm:text-4xl">{{ $listing->title }}</h1>
@@ -34,8 +34,10 @@
             @endif
         </header>
 
+        @include('listings.quick-facts')
+
         @if ($listing->tourPhoto)
-            <section data-scroll-reveal class="mt-7" aria-labelledby="tour-heading">
+            <section class="mt-7" aria-labelledby="tour-heading">
                 <h2 id="tour-heading" class="mb-3 text-xl font-bold text-[#123f42]">{{ __('360° room tour') }}</h2>
                 <div
                     data-panorama="{{ $listing->tourPhoto->url() }}"
@@ -47,25 +49,28 @@
             </section>
         @endif
 
-        <section data-scroll-reveal class="mt-7" aria-labelledby="gallery-heading">
+        <section class="mt-7" aria-labelledby="gallery-heading">
             <h2 id="gallery-heading" class="mb-3 text-xl font-bold text-[#123f42]">{{ __('Photo gallery') }}</h2>
             @if ($listing->photos->isNotEmpty())
                 @include('listings.photo-carousel')
             @elseif ($listing->tourPhoto)
                 <img src="{{ $listing->tourPhoto->thumbnailUrl() }}" alt="{{ __('Panoramic room image for :title', ['title' => $listing->title]) }}" class="aspect-[16/8] w-full rounded-3xl bg-[#eaf2ef] object-cover">
             @else
-                <div class="flex aspect-[16/8] items-center justify-center rounded-3xl bg-[#eaf2ef] text-6xl font-semibold text-[#123f42]/30" aria-hidden="true">T.</div>
+                <div class="flex aspect-[16/8] flex-col items-center justify-center gap-2 rounded-3xl bg-[#eaf2ef] font-semibold text-[#40575a]">
+                    <x-icon name="camera" class="h-10 w-10" />
+                    {{ __('No photos yet') }}
+                </div>
             @endif
         </section>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_21rem]">
             <div class="space-y-8">
-                <section data-scroll-reveal>
+                <section>
                     <h2 class="text-xl font-bold text-[#123f42]">{{ __('About this place') }}</h2>
                     <p class="mt-3 whitespace-pre-line leading-7 text-[#40575a]">{{ $listing->description }}</p>
                 </section>
 
-                <section data-scroll-reveal>
+                <section>
                     <h2 class="text-xl font-bold text-[#123f42]">{{ __('Rooms and rent') }}</h2>
                     <div class="mt-4 space-y-3">
                         @forelse ($listing->rooms as $room)
@@ -102,7 +107,7 @@
                 </section>
 
                 @if ($listing->amenities->isNotEmpty())
-                    <section data-scroll-reveal>
+                    <section>
                         <h2 class="text-xl font-bold text-[#123f42]">{{ __('Utilities and amenities') }}</h2>
                         <ul class="mt-3 flex flex-wrap gap-2">
                             @foreach ($listing->amenities as $amenity)
@@ -112,7 +117,7 @@
                     </section>
                 @endif
 
-                <section data-scroll-reveal aria-labelledby="map-heading">
+                <section aria-labelledby="map-heading">
                     <h2 id="map-heading" class="text-xl font-bold text-[#123f42]">{{ __('Location map') }}</h2>
                     <p class="mt-1 text-sm text-[#52676a]">
                         @if ($mapLocation['approximate'])
@@ -137,13 +142,13 @@
 
                 @auth
                     @if (Auth::user()->role === 'tenant' && ! $canSeeContactDetails)
-                        <section class="rounded-3xl border border-[#e7e2d7] bg-white p-5">
+                        <section id="contact" class="scroll-mt-4 rounded-3xl border border-[#e7e2d7] bg-white p-5">
                             <h2 class="text-lg font-bold text-[#123f42]">{{ __('Interested in this place?') }}</h2>
                             <p class="mt-2 text-sm leading-6 text-[#52676a]">{{ __('Verify your email to ask the landlord a question or request a visit.') }}</p>
                             <a href="{{ route('verification.notice') }}" class="mt-4 inline-flex rounded-xl bg-[#123f42] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Verify your email') }}</a>
                         </section>
                     @elseif (Auth::user()->role === 'tenant')
-                        <section data-scroll-reveal class="grid gap-6 border-t border-[#e7e2d7] pt-7 sm:grid-cols-2" aria-label="{{ __('Contact the landlord') }}">
+                        <section id="contact" class="scroll-mt-4 grid gap-6 border-t border-[#e7e2d7] pt-7 sm:grid-cols-2" aria-label="{{ __('Contact the landlord') }}">
                             <form id="inquiry-form" method="POST" action="{{ route('tenant.inquiries.store', $listing) }}" class="rounded-3xl border border-[#e7e2d7] bg-white p-5">
                                 @csrf
                                 <h2 class="text-lg font-bold text-[#123f42]">{{ __('Ask the landlord') }}</h2>
@@ -198,7 +203,7 @@
                         </section>
                     @endif
                 @else
-                    <section class="rounded-3xl border border-[#e7e2d7] bg-white p-5">
+                    <section id="contact" class="scroll-mt-4 rounded-3xl border border-[#e7e2d7] bg-white p-5">
                         <h2 class="text-lg font-bold text-[#123f42]">{{ __('Interested in this place?') }}</h2>
                         <p class="mt-2 text-sm leading-6 text-[#52676a]">{{ __('Sign in as a tenant to ask the landlord a question or request a visit.') }}</p>
                         <a href="{{ route('login') }}" class="mt-4 inline-flex rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Log in to contact the landlord') }}</a>
@@ -266,4 +271,17 @@
             </aside>
         </div>
     </div>
+
+    @if (! $isPreview && in_array(auth()->user()?->role, [null, 'tenant'], true))
+        <div data-contact-bar class="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-between gap-4 border-t border-[#e7e2d7] bg-white px-4 shadow-[0_-8px_24px_rgba(18,63,66,0.08)] sm:hidden">
+            <p class="min-w-0 truncate font-bold text-[#123f42]">
+                @if ($listing->rooms->isNotEmpty())
+                    ₱{{ number_format($listing->rooms->min('monthly_rent')) }}<span class="text-sm font-medium text-[#52676a]"> / {{ __('month') }}</span>
+                @else
+                    {{ $listing->title }}
+                @endif
+            </p>
+            <a href="#contact" class="shrink-0 rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">{{ __('Ask or visit') }}</a>
+        </div>
+    @endif
 </x-public-layout>

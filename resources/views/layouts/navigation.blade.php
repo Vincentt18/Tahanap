@@ -9,6 +9,7 @@
         'tenant' => [
             ['Find a room', 'listings.search', []],
             ['Favorites', 'tenant.favorites.index', ['tenant.favorites.*']],
+            ['Messages', 'tenant.inquiries.index', ['tenant.inquiries.*', 'inquiries.*']],
             ['Saved searches', 'tenant.saved-searches.index', ['tenant.saved-searches.*']],
         ],
         'admin' => [

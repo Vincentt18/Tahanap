@@ -22,7 +22,15 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('landlord.listings.update', $listing) }}" enctype="multipart/form-data" class="space-y-6 rounded-3xl border border-[#e7e2d7] bg-white p-6 shadow-sm sm:p-8">
+        <form x-data="listingForm({{ Js::from([
+            'canSaveEarly' => true,
+            'labels' => [
+                'steps' => collect([__('Details'), __('Location'), __('Amenities'), __('Photos'), __('Review')])->map(fn (string $name, int $index): string => __('Step :number of :total: :name', ['number' => $index + 1, 'total' => 5, 'name' => $name])),
+                'none' => __('None'),
+                'pinSet' => __('Pin placed on the map'),
+                'pinMissing' => __('Place the pin on the map to show where your place is.'),
+            ],
+        ]) }})" x-on:submit="submit($event)" method="POST" action="{{ route('landlord.listings.update', $listing) }}" enctype="multipart/form-data" class="space-y-6 rounded-3xl border border-[#e7e2d7] bg-white p-6 shadow-sm sm:p-8">
             @csrf
             @method('PUT')
             @include('landlord.listings.form', ['listing' => $listing])

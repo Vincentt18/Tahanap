@@ -7,9 +7,22 @@ use App\Http\Requests\StoreInquiryRequest;
 use App\Models\Listing;
 use App\Notifications\NewInquiryReceived;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class InquiryController extends Controller
 {
+    public function index(Request $request): View
+    {
+        return view('tenant.inquiries.index', [
+            'inquiries' => $request->user()->inquiries()
+                ->with(['listing:id,user_id,title,slug,status,paused_at', 'listing.landlord:id,suspended_at'])
+                ->withCount('replies')
+                ->newRepliesFirstForTenant()
+                ->paginate(10),
+        ]);
+    }
+
     public function store(StoreInquiryRequest $request, Listing $listing): RedirectResponse
     {
         abort_unless($listing->isPublished(), 404);

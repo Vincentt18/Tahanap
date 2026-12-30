@@ -24,11 +24,13 @@ class EngagementController extends Controller
                 ->whereHas('listing', fn (Builder $query) => $query->where('user_id', $landlordId))
                 ->with(['tenant:id,name,email', 'listing:id,title,slug,user_id', 'room:id,name'])
                 ->withCount('replies')
+                ->markNewRepliesForLandlord()
                 ->latest()
                 ->paginate(10, ['*'], 'inquiries_page'),
             'visitRequests' => VisitRequest::query()
                 ->whereHas('listing', fn (Builder $query) => $query->where('user_id', $landlordId))
                 ->with(['tenant:id,name,email', 'listing:id,title,slug,user_id', 'room:id,name'])
+                ->orderByRaw("case when status = 'pending' then 0 else 1 end")
                 ->orderByDesc('requested_at')
                 ->orderByDesc('id')
                 ->paginate(10, ['*'], 'visits_page'),

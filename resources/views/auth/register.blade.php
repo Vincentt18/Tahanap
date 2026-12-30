@@ -8,9 +8,25 @@
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
+        @php($selectedRole = old('role', request()->query('role') === 'landlord' ? 'landlord' : 'tenant'))
+        <fieldset class="mb-5">
+            <legend class="text-sm font-medium text-gray-700">{{ __('What brings you here?') }}</legend>
+            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                @foreach (['tenant' => ['search', __('I need a room')], 'landlord' => ['home', __('I have a room to rent')]] as $value => [$icon, $label])
+                    <label class="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-[#d6d2c8] bg-white p-4 text-sm font-semibold text-[#123f42] transition hover:border-[#123f42] has-[:checked]:border-[#123f42] has-[:checked]:bg-[#eaf2ef] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#c57d2a]">
+                        <input type="radio" name="role" value="{{ $value }}" required @checked($selectedRole === $value) class="border-[#b8c5c3] text-[#123f42] focus:ring-0 focus:ring-offset-0">
+                        <x-icon :name="$icon" class="h-6 w-6" />
+                        <span>{{ $label }}</span>
+                    </label>
+                @endforeach
+            </div>
+            <x-input-error :messages="$errors->get('role')" class="mt-2" />
+            <p class="mt-2 text-xs leading-5 text-[#52676a]">{{ __('Landlord listings are reviewed before they appear publicly.') }}</p>
+        </fieldset>
+
         <div>
             <x-input-label for="name" :value="__('Full name')" />
-            <x-text-input id="name" class="mt-1 block w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
+            <x-text-input id="name" class="mt-1 block w-full" type="text" name="name" :value="old('name')" required autocomplete="name" />
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
 
@@ -37,16 +53,6 @@
             <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
             <x-text-input id="password_confirmation" class="mt-1 block w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="mt-4">
-            <x-input-label for="role" :value="__('I’m here as a')" />
-            <select id="role" name="role" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] bg-white text-[#17383a] shadow-sm focus:border-[#123f42] focus:ring-[#123f42]">
-                <option value="tenant" @selected(old('role', 'tenant') === 'tenant')>{{ __('Looking for a room') }}</option>
-                <option value="landlord" @selected(old('role') === 'landlord')>{{ __('Offering a room') }}</option>
-            </select>
-            <x-input-error :messages="$errors->get('role')" class="mt-2" />
-            <p class="mt-2 text-xs leading-5 text-[#52676a]">{{ __('Landlord listings are reviewed before they appear publicly.') }}</p>
         </div>
 
         <div class="mt-5">

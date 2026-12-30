@@ -8,7 +8,7 @@
         <x-page-meta :title="$title ?? __('Find a room')" :description="$description" :image="$image" :canonical="$canonical" :indexable="$indexable" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-[#f7f5ef] font-sans text-[#17383a] antialiased">
+    <body class="min-h-screen pb-16 sm:pb-0 bg-[#f7f5ef] font-sans text-[#17383a] antialiased">
         <a href="#main-content" class="sr-only z-50 rounded-lg bg-white p-3 text-[#123f42] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-[#c57d2a]">{{ __('Skip to content') }}</a>
         <header class="border-b border-[#e7e2d7] bg-[#fffefa]">
             <nav aria-label="{{ __('Main navigation') }}" class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
@@ -16,13 +16,13 @@
                     Tahanap<span class="text-[#c57d2a]">.</span>
                 </a>
                 <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:gap-6">
-                    <a href="{{ route('listings.search') }}" class="text-sm font-semibold text-[#40575a] hover:text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Find a room') }}</a>
+                    <a href="{{ route('listings.search') }}" class="max-sm:hidden text-sm font-semibold text-[#40575a] hover:text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Find a room') }}</a>
                     <a href="{{ route('comparison.index') }}" class="text-sm font-semibold text-[#40575a] hover:text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Compare') }}</a>
                     <x-language-switcher />
                     @auth
-                        <a href="{{ route('dashboard') }}" class="rounded-xl bg-[#123f42] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('My account') }}</a>
+                        <a href="{{ route('dashboard') }}" class="max-sm:hidden rounded-xl bg-[#123f42] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('My account') }}</a>
                     @else
-                        <a href="{{ route('login') }}" class="text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Log in') }}</a>
+                        <a href="{{ route('login') }}" class="max-sm:hidden text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Log in') }}</a>
                     @endauth
                 </div>
             </nav>
@@ -41,6 +41,7 @@
                 <a href="{{ route('privacy') }}" class="w-fit font-medium underline decoration-[#c57d2a] underline-offset-4">{{ __('Privacy Notice') }}</a>
             </div>
         </footer>
+        <x-bottom-nav />
         @include('layouts.js-translations')
     </body>
 </html>

@@ -6,24 +6,26 @@ use App\Http\Requests\StoreInquiryReplyRequest;
 use App\Models\Inquiry;
 use App\Notifications\InquiryReplied;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class InquiryConversationController extends Controller
 {
-    public function show(Inquiry $inquiry): View
+    public function show(Request $request, Inquiry $inquiry): View
     {
         Gate::authorize('participate', $inquiry);
 
-        return view('inquiries.show', [
-            'inquiry' => $inquiry->load([
-                'tenant:id,name,email',
-                'listing.landlord:id,name',
-                'room:id,name',
-                'replies' => fn ($query) => $query->oldest('id'),
-                'replies.author:id,name',
-            ]),
+        $inquiry->load([
+            'tenant:id,name,email',
+            'listing.landlord:id,name',
+            'room:id,name',
+            'replies' => fn ($query) => $query->oldest('id'),
+            'replies.author:id,name',
         ]);
+        $inquiry->markRepliesSeenBy($request->user(), (int) $inquiry->replies->last()?->getKey());
+
+        return view('inquiries.show', ['inquiry' => $inquiry]);
     }
 
     public function store(StoreInquiryReplyRequest $request, Inquiry $inquiry): RedirectResponse

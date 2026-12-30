@@ -1,4 +1,4 @@
-<section id="reviews" data-scroll-reveal class="border-t border-[#e7e2d7] pt-7" aria-labelledby="reviews-heading">
+<section id="reviews" class="border-t border-[#e7e2d7] pt-7" aria-labelledby="reviews-heading">
     <h2 id="reviews-heading" class="text-xl font-bold text-[#123f42]">{{ __('Reviews') }}</h2>
     @if ($listing->reviews_count > 0)
         <x-rating :average="$listing->reviews_avg_rating" :count="$listing->reviews_count" class="mt-1 block" />

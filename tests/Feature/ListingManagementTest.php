@@ -78,7 +78,7 @@ class ListingManagementTest extends TestCase
             ->get(route('landlord.listings.create'))
             ->assertOk()
             ->assertSee('data-map-picker', false)
-            ->assertSeeText('Click the map or drag the pin to set the coordinates.');
+            ->assertSeeText('Tap the map or drag the pin to mark where your place is.');
     }
 
     public function test_landlord_uploads_a_safe_equirectangular_tour_image(): void

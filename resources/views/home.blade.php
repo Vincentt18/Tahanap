@@ -35,7 +35,7 @@
     </section>
 
     <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div data-scroll-reveal class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ __('Places to start') }}</p>
                 <h2 class="mt-2 text-3xl font-bold tracking-tight text-[#123f42]">{{ __('Featured stays') }}</h2>
@@ -44,7 +44,7 @@
         </div>
 
         @if ($featuredListings->isNotEmpty())
-            <div data-card-stagger class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($featuredListings as $listing)
                     @include('listings.card', ['listing' => $listing])
                 @endforeach
@@ -60,12 +60,12 @@
 
     <section class="border-y border-[#e7e2d7] bg-[#fffefa]">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8 lg:py-20">
-            <div data-scroll-reveal>
+            <div>
                 <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#b66b1e]">{{ __('Simple from the start') }}</p>
                 <h2 class="mt-2 text-3xl font-bold tracking-tight text-[#123f42]">{{ __('A closer search for a place to call home.') }}</h2>
                 <p class="mt-4 leading-7 text-[#52676a]">{{ __('Find practical details up front so you can spend less time guessing and more time finding the right fit.') }}</p>
             </div>
-            <ol data-scroll-reveal class="grid gap-4 sm:grid-cols-3">
+            <ol class="grid gap-4 sm:grid-cols-3">
                 @foreach ([
                     ['01', 'Choose your place', 'Pick a school or work area as your reference point.'],
                     ['02', 'Compare what matters', 'Filter by rent, room type, utilities, curfew, and availability.'],
@@ -82,13 +82,13 @@
     </section>
 
     <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div data-scroll-reveal class="flex flex-col gap-6 rounded-3xl bg-[#f2e8d7] p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-col gap-6 rounded-3xl bg-[#f2e8d7] p-7 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div class="max-w-2xl">
                 <p class="text-sm font-semibold uppercase tracking-[0.16em] text-[#8b5319]">{{ __('For landlords') }}</p>
                 <h2 class="mt-2 text-2xl font-bold tracking-tight text-[#123f42] sm:text-3xl">{{ __('Have a room to share?') }}</h2>
                 <p class="mt-3 leading-7 text-[#52676a]">{{ __('Create a listing, add room details and photos, then submit it for review before it goes live.') }}</p>
             </div>
-            <a href="{{ route('register') }}" class="inline-flex w-fit shrink-0 rounded-xl bg-[#123f42] px-5 py-3 font-semibold text-white transition hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">{{ __('List your place') }}</a>
+            <a href="{{ route('register', ['role' => 'landlord']) }}" class="inline-flex w-fit shrink-0 rounded-xl bg-[#123f42] px-5 py-3 font-semibold text-white transition hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">{{ __('List your place') }}</a>
         </div>
     </section>
 </x-public-layout>

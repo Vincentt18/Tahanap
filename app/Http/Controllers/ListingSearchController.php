@@ -52,6 +52,7 @@ class ListingSearchController extends Controller
         $mapListings = $listings->getCollection()
             ->map(function (Listing $listing) use ($listingMapLocation, $canSeeExactLocation): array {
                 return [
+                    'id' => $listing->getKey(),
                     ...$listingMapLocation->coordinates($listing, $canSeeExactLocation),
                     'title' => $listing->title,
                     'neighborhood' => $listing->neighborhood,
@@ -64,6 +65,7 @@ class ListingSearchController extends Controller
         return view('listings.search', [
             'listings' => $listings,
             'filters' => $filters,
+            'filterTags' => $listingSearch->activeFilterTags($filters, $referencePoint),
             'mapListings' => $mapListings,
             'canSeeExactLocation' => $canSeeExactLocation,
             'referencePoint' => $referencePoint,

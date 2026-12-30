@@ -64,3 +64,70 @@ html:has(.photo-carousel-full[open]) {
         transition: none;
     }
 }
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Keep each map's own layers below the fixed phone bars and menus. */
+[data-listing-map],
+[data-detail-map],
+[data-map-picker],
+[data-panorama] {
+    isolation: isolate;
+}
+
+.map-price {
+    position: absolute;
+    bottom: 6px;
+    left: 0;
+    transform: translateX(-50%);
+    border: 2px solid #fff;
+    border-radius: 9999px;
+    background: #123f42;
+    padding: 4px 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(18, 63, 66, 0.35);
+}
+
+.map-price::after {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    border: 6px solid transparent;
+    border-top-color: #123f42;
+    content: '';
+    transform: translateX(-50%);
+}
+
+.map-price-anchor.is-highlighted .map-price,
+.map-price-anchor:focus-visible .map-price {
+    background: #a9631c;
+}
+
+.map-price-anchor.is-highlighted .map-price::after,
+.map-price-anchor:focus-visible .map-price::after {
+    border-top-color: #a9631c;
+}
+
+[data-listing-id].is-highlighted {
+    border-color: #c57d2a;
+    box-shadow: 0 0 0 3px #c57d2a;
+}
+
+@media (max-width: 639px) {
+    html {
+        scroll-padding-bottom: 5rem;
+    }
+
+    /* Phones zoom into fields with text smaller than 16px. */
+    input:not([type='checkbox'], [type='radio']),
+    select,
+    textarea {
+        font-size: 1rem !important;
+    }
+}

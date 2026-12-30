@@ -24,7 +24,12 @@
                                     <p class="mt-1 text-sm text-[#52676a]">{{ __('Room: :name', ['name' => $inquiry->room->name]) }}</p>
                                 @endif
                             </div>
-                            <span class="rounded-full bg-[#edf4ef] px-3 py-1 text-xs font-semibold text-[#24543e]">{{ __(ucfirst($inquiry->status)) }}</span>
+                            <div class="flex flex-wrap gap-2">
+                                @if ($inquiry->has_new_reply)
+                                    <span class="rounded-full bg-[#c57d2a] px-3 py-1 text-xs font-semibold text-white">{{ __('New reply') }}</span>
+                                @endif
+                                <span class="rounded-full bg-[#edf4ef] px-3 py-1 text-xs font-semibold text-[#24543e]">{{ __(ucfirst($inquiry->status)) }}</span>
+                            </div>
                         </div>
                         <p class="mt-4 whitespace-pre-line text-sm leading-6 text-[#40575a]">{{ $inquiry->message }}</p>
                         <a href="{{ route('inquiries.show', $inquiry) }}" class="mt-3 inline-block text-sm font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-4">{{ $inquiry->replies_count > 0 ? trans_choice('View conversation (:count reply)|View conversation (:count replies)', $inquiry->replies_count) : __('Reply to tenant') }}</a>

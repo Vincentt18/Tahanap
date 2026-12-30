@@ -12,7 +12,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-[#f7f5ef] text-[#17383a]">
+        <div class="min-h-screen bg-[#f7f5ef] pb-16 text-[#17383a] sm:pb-0">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
@@ -29,6 +29,7 @@
                 {{ $slot }}
             </main>
         </div>
+        <x-bottom-nav />
         @include('layouts.js-translations')
     </body>
 </html>
