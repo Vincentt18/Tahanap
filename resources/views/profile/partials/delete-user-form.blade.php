@@ -9,6 +9,8 @@
         </p>
     </header>
 
+    <p><button type="button" x-on:click="tab = 'details'; $nextTick(() => document.getElementById('download_password').focus())" class="link">{{ __('Download my data') }}</button></p>
+
     <x-danger-button
         x-data=""
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"

@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Models\AdminAction;
+use App\Models\ConversationReport;
 use App\Models\Inquiry;
 use App\Models\LandlordVerification;
 use App\Models\Listing;
 use App\Models\ListingReport;
+use App\Models\MoveIn;
+use App\Models\PlaceSuggestion;
 use App\Models\User;
 use App\Models\VisitRequest;
 use Carbon\CarbonInterface;
@@ -48,9 +51,10 @@ class DashboardSummary
             ],
             'admin' => [
                 'pendingListingCount' => Listing::query()->awaitingReview()->count(),
-                'openReportCount' => ListingReport::query()->where('status', 'open')->count(),
+                'openReportCount' => ListingReport::query()->where('status', 'open')->count() + ConversationReport::query()->where('status', 'open')->count(),
                 'pendingVerificationCount' => $this->pendingVerifications()->count(),
                 'visitDisagreementCount' => VisitRequest::query()->disputed()->count(),
+                'openSuggestionCount' => PlaceSuggestion::query()->where('status', 'open')->count(),
             ],
             default => [],
         };
@@ -141,6 +145,7 @@ class DashboardSummary
     {
         return [
             'waitingItems' => $this->oldestWaitingItems(),
+            'moveInCount' => MoveIn::query()->count(),
             'recentActions' => AdminAction::query()->latest('id')->limit(self::ADMIN_LIST_LIMIT)->get(),
         ];
     }
@@ -168,6 +173,20 @@ class DashboardSummary
                 'label' => __('Open report'),
                 'since' => $report->created_at,
                 'url' => route('admin.reports.index'),
+            ]))
+            ->concat($oldest(ConversationReport::query()->where('status', 'open')->with('reportedUser:id,name'))->map(fn (ConversationReport $report): array => [
+                'icon' => 'message',
+                'title' => $report->reportedUser->name,
+                'label' => __('Reported conversation'),
+                'since' => $report->created_at,
+                'url' => route('admin.reports.index').'#conversation-reports',
+            ]))
+            ->concat($oldest(PlaceSuggestion::query()->where('status', 'open'))->map(fn (PlaceSuggestion $suggestion): array => [
+                'icon' => 'pin',
+                'title' => $suggestion->name,
+                'label' => __('Suggested place'),
+                'since' => $suggestion->created_at,
+                'url' => route('admin.reference-points.index'),
             ]))
             ->concat($oldest($this->pendingVerifications()->with('landlord:id,name'))->map(fn (LandlordVerification $verification): array => [
                 'icon' => 'shield',

@@ -21,8 +21,13 @@
             @endforeach
         </div>
 
-        <div id="panel-details" role="tabpanel" aria-labelledby="tab-details" x-show="tab === 'details'" class="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-8">
-            @include('profile.partials.update-profile-information-form')
+        <div id="panel-details" role="tabpanel" aria-labelledby="tab-details" x-show="tab === 'details'" class="space-y-6">
+            <div class="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-8">
+                @include('profile.partials.update-profile-information-form')
+            </div>
+            <div class="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-8">
+                @include('profile.partials.download-data-form')
+            </div>
         </div>
         <div id="panel-security" role="tabpanel" aria-labelledby="tab-security" x-show="tab === 'security'" class="space-y-6">
             <div class="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-8">

@@ -46,6 +46,7 @@
                             </div>
                             <button type="submit" class="btn btn-main">{{ __('Save status') }}</button>
                         </form>
+                        <x-move-in :listing="$inquiry->listing" :tenant="$inquiry->tenant" :move-in="$moveIns->get($inquiry->listing_id.'-'.$inquiry->user_id)" form-key="inquiry-{{ $inquiry->id }}" class="mt-4 border-t border-line-soft pt-4" />
                     </article>
                 @empty
                     <x-empty-state icon="message" heading="p" :title="__('No tenant inquiries yet.')" :href="route('landlord.listings.index')" :action="__('Manage your listings')" />
@@ -89,6 +90,9 @@
                             </div>
                             <button type="submit" class="btn btn-main">{{ __('Save response') }}</button>
                         </form>
+                        @endif
+                        @if ($visitRequest->hasPassed())
+                            <x-move-in :listing="$visitRequest->listing" :tenant="$visitRequest->tenant" :move-in="$moveIns->get($visitRequest->listing_id.'-'.$visitRequest->user_id)" form-key="visit-{{ $visitRequest->id }}" class="mt-4 border-t border-line-soft pt-4" />
                         @endif
                     </article>
                 @empty

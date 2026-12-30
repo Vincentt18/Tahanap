@@ -121,7 +121,7 @@ class ListingVisibilityTest extends TestCase
             ->assertOk()
             ->assertSee('My House')
             ->assertDontSee('Other House')
-            ->assertViewHas('totals', ['Views' => 7, 'Saves' => 1, 'Inquiries' => 2, 'Visit requests' => 0]);
+            ->assertViewHas('totals', ['Views' => 7, 'Saves' => 1, 'Inquiries' => 2, 'Visit requests' => 0, 'Move-ins' => 0]);
         $this->actingAs(User::factory()->create())->get(route('landlord.statistics'))->assertForbidden();
     }
 

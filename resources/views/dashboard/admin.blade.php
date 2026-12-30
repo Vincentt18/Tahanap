@@ -5,6 +5,8 @@
     <x-stat-tile :href="route('admin.visits.index')" icon="calendar" :value="$visitDisagreementCount" :label="trans_choice('visit disagreement|visit disagreements', $visitDisagreementCount)" :is-urgent="$visitDisagreementCount > 0" />
 </div>
 
+<p class="mt-4 text-sm text-muted">{{ trans_choice(':count tenant has moved in through Tahanap, as marked by landlords.|:count tenants have moved in through Tahanap, as marked by landlords.', $moveInCount) }}</p>
+
 <div class="mt-8 grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
     <section class="rounded-2xl border border-line bg-white p-5 sm:p-6" aria-labelledby="waiting-heading">
         <h2 id="waiting-heading" class="text-lg font-bold text-brand">{{ __('Waiting the longest') }}</h2>

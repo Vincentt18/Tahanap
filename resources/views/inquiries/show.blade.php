@@ -78,8 +78,8 @@
                     </ol>
 
                     <div class="border-t border-line-soft p-4 sm:p-6">
-                        @if ($inquiry->status === 'closed')
-                            <p class="rounded-2xl bg-warn-soft p-4 text-sm text-warn">{{ __('This inquiry is closed, so new replies cannot be added.') }}</p>
+                        @if ($replyProblem)
+                            <p class="rounded-2xl bg-warn-soft p-4 text-sm text-warn">{{ $replyProblem }}</p>
                         @else
                             <form method="POST" action="{{ route('inquiries.replies.store', $inquiry) }}">
                                 @csrf
@@ -91,6 +91,10 @@
                         @endif
                     </div>
                 </section>
+                @if ($isLandlord)
+                    <x-move-in :listing="$listing" :tenant="$inquiry->tenant" :move-in="$moveIn" form-key="conversation" class="mt-4 rounded-2xl border border-line bg-white p-4" />
+                @endif
+                @include('inquiries.report-form')
             </div>
         </div>
     </div>

@@ -210,6 +210,37 @@ if (photosInput) {
     photosInput.addEventListener('change', showPreviews);
 }
 
+/**
+ * “Add to home screen”: the browser says when it is possible. iPhones have no such event, so they get a hint.
+ */
+const installButtons = [...document.querySelectorAll('[data-install-app]')];
+const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIphoneSafari = /iPhone|iPad|iPod/.test(window.navigator.userAgent);
+const showInstallButtons = (isShown) => installButtons.forEach((button) => button.classList.toggle('hidden', !isShown));
+let installPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (event) => {
+    installPrompt = event;
+    showInstallButtons(true);
+});
+window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    showInstallButtons(false);
+});
+if (isIphoneSafari && !isInstalled) {
+    showInstallButtons(true);
+}
+installButtons.forEach((button) => button.addEventListener('click', async () => {
+    if (installPrompt === null) {
+        window.alert(translate('Tap the Share button, then “Add to Home Screen”.'));
+
+        return;
+    }
+    await installPrompt.prompt();
+    installPrompt = null;
+    showInstallButtons(false);
+}));
+
 const contactBar = document.querySelector('[data-contact-bar]');
 const contactSection = document.getElementById('contact');
 if (contactBar && contactSection) {

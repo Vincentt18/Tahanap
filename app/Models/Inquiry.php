@@ -76,6 +76,35 @@ class Inquiry extends Model
     }
 
     /**
+     * Why nobody can reply here, or null when replies are open.
+     */
+    public function replyProblem(): ?string
+    {
+        return match (true) {
+            $this->status === 'closed' => __('This inquiry is closed, so new replies cannot be added.'),
+            $this->tenant->isSuspended() || $this->listing->landlord->isSuspended() => __('The other person’s account is suspended, so replies are turned off.'),
+            $this->listing->landlord->role !== 'landlord' => __('This person no longer rents out rooms here, so replies are turned off.'),
+            default => null,
+        };
+    }
+
+    /**
+     * The first message and the latest replies, copied as plain data.
+     *
+     * @return list<array{name: string, sent_at: string, message: string}>
+     */
+    public function transcript(int $limit): array
+    {
+        return $this->replies()->with('author:id,name')->latest('id')->limit($limit - 1)->get()
+            ->reverse()
+            ->toBase()
+            ->map(fn (InquiryReply $reply): array => ['name' => $reply->author->name, 'sent_at' => $reply->created_at->toIso8601String(), 'message' => $reply->message])
+            ->prepend(['name' => $this->tenant->name, 'sent_at' => $this->created_at->toIso8601String(), 'message' => $this->message])
+            ->values()
+            ->all();
+    }
+
+    /**
      * @param  Builder<InquiryReply>  $query
      */
     private function newForTenant(Builder $query): void

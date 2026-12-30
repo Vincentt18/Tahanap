@@ -14,12 +14,12 @@
 
         <section>
             <h2 class="font-semibold text-brand">{{ __('How it is used') }}</h2>
-            <p class="mt-1">{{ __('Account information supports sign-in, account management, room inquiries, visit coordination, and listing administration. Details you submit with an inquiry or visit request are shared with the landlord responsible for that listing so they can respond. Reviews are public and show your first name. Reports are visible only to admins. If you save a search, we use its filters to email you about new matches.') }} {{ __('To work out walking times, we send a listing’s map position to a walking route service, without names or contact details.') }}</p>
+            <p class="mt-1">{{ __('Account information supports sign-in, account management, room inquiries, visit coordination, and listing administration. Details you submit with an inquiry or visit request are shared with the landlord responsible for that listing so they can respond. Reviews are public and show your first name. Reports are visible only to admins. If you save a search, we use its filters to email you about new matches.') }} {{ __('If someone reports a conversation, admins get a copy of its messages to decide what to do. Landlords can record that a tenant moved in.') }} {{ __('To work out walking times, we send a listing’s map position to a walking route service, without names or contact details.') }}</p>
         </section>
 
         <section>
             <h2 class="font-semibold text-brand">{{ __('Visibility and retention') }}</h2>
-            <p class="mt-1">{{ __('Your account email and other private contact details are not intended for public listing pages. If you publish a listing, users with a verified email can see your name and any phone number you provide. We retain information while needed to provide the service and meet applicable obligations. You can update your profile or delete your account from Account settings.') }}</p>
+            <p class="mt-1">{{ __('Your account email and other private contact details are not intended for public listing pages. If you publish a listing, users with a verified email can see your name and any phone number you provide. We retain information while needed to provide the service and meet applicable obligations. You can update your profile or delete your account from Account settings.') }} {{ __('You can also download a copy of your data there.') }}</p>
         </section>
 
         <section>

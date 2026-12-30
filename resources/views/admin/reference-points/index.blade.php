@@ -12,6 +12,31 @@
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <x-flash-status class="mb-6" />
 
+        @if ($suggestions->isNotEmpty())
+            <section aria-labelledby="suggestions-heading" class="mb-8">
+                <h2 id="suggestions-heading" class="text-lg font-bold text-brand">{{ __('Suggested places') }}</h2>
+                <ul class="mt-3 space-y-3">
+                    @foreach ($suggestions as $suggestion)
+                        <li class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-white p-4 shadow-sm">
+                            <div class="min-w-0">
+                                <p class="break-words font-semibold text-brand">{{ $suggestion->name }}</p>
+                                <p class="mt-1 break-words text-sm text-body">{{ __(ucfirst($suggestion->type)) }} · {{ $suggestion->address }}</p>
+                                <p class="mt-1 break-words text-xs text-muted">{{ __('Suggested by :name (:email)', ['name' => $suggestion->suggestedBy->name, 'email' => $suggestion->suggestedBy->email]) }} · {{ $suggestion->created_at->diffForHumans() }}</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <form method="POST" action="{{ route('admin.place-suggestions.dismiss', $suggestion) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-danger btn-small">{{ __('Dismiss') }}</button>
+                                </form>
+                                <a href="{{ route('admin.reference-points.create', ['suggestion' => $suggestion->id]) }}" class="btn btn-main btn-small">{{ __('Check and add') }}</a>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <div class="overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
             <table class="w-full min-w-[48rem] text-left text-sm">
                 <caption class="sr-only">{{ __('Schools and workplaces used for walking-time search') }}</caption>

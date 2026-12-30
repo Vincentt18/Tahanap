@@ -141,12 +141,14 @@ class ListingController extends Controller
     private function storePhotos(Listing $listing, array $photos): void
     {
         $hasCover = $listing->photos()->where('is_cover', true)->exists();
+        $lastPosition = (int) $listing->photos()->max('sort_order');
 
         foreach ($photos as $photo) {
             $listing->photos()->create([
                 ...$this->photoStorage->store($photo, $listing),
                 'alt_text' => $listing->title,
                 'kind' => 'image',
+                'sort_order' => ++$lastPosition,
                 'is_cover' => ! $hasCover,
             ]);
             $hasCover = true;

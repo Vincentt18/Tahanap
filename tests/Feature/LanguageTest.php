@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Http\Requests\UserSearchRequest;
 use App\Models\AdminAction;
+use App\Models\ConversationReport;
 use App\Models\LandlordVerification;
 use App\Models\Listing;
 use App\Models\ListingReport;
 use App\Models\User;
 use App\Models\VisitingHour;
 use App\Notifications\ListingReviewed;
+use App\Services\ListingSearch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
@@ -74,6 +76,10 @@ class LanguageTest extends TestCase
         $translations = json_decode(File::get(lang_path('fil.json')), true, flags: JSON_THROW_ON_ERROR);
         $phrases = collect([
             ...array_values(ListingReport::REASONS),
+            ...array_values(ConversationReport::REASONS),
+            ...array_values(ListingSearch::UTILITIES),
+            ...array_values(ListingSearch::AMENITIES),
+            ...array_values(ListingSearch::WALKING_TIMES),
             ...array_values(AdminAction::LABELS),
             ...array_values(LandlordVerification::DOCUMENT_TYPES),
             ...array_values(UserSearchRequest::STATUSES),

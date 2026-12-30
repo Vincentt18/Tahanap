@@ -7,6 +7,8 @@ use App\Models\Listing;
 use App\Models\ReferencePoint;
 use App\Models\Room;
 use App\Models\User;
+use App\Services\ListingSearch;
+use Database\Seeders\AmenitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -103,6 +105,37 @@ class ListingSearchTest extends TestCase
         $response->assertOk()
             ->assertSeeText('Far but affordable')
             ->assertSeeText('37 min · approximate');
+    }
+
+    public function test_up_to_twenty_minutes_leaves_out_farther_rooms(): void
+    {
+        $referencePoint = ReferencePoint::factory()->create(['latitude' => 14.6, 'longitude' => 121.0]);
+        $this->createAvailableRoom($this->createApprovedListing('Within twenty', 14.609, 121.0));
+        $this->createAvailableRoom($this->createApprovedListing('Beyond twenty', 14.62, 121.0));
+
+        $this->get(route('listings.search', ['reference_point_id' => $referencePoint->id, 'walking_minutes' => 'max20']))
+            ->assertOk()
+            ->assertSeeText('Within twenty')
+            ->assertDontSeeText('Beyond twenty')
+            ->assertSeeText('Up to 20 minutes’ walk')
+            ->assertSee('<option value="max20" selected>', false);
+        $this->get(route('listings.search', ['walking_minutes' => 'max30']))->assertSessionHasErrors('walking_minutes');
+    }
+
+    public function test_every_amenity_filter_shows_only_rooms_with_all_chosen_amenities(): void
+    {
+        $this->seed(AmenitySeeder::class);
+        $complete = $this->createApprovedListing('Complete home', 14.6, 121.0);
+        $partial = $this->createApprovedListing('Partial home', 14.6, 121.0);
+        $this->createAvailableRoom($complete);
+        $this->createAvailableRoom($partial);
+        $slugs = array_keys([...ListingSearch::UTILITIES, ...ListingSearch::AMENITIES]);
+        $complete->amenities()->attach(Amenity::query()->whereIn('slug', $slugs)->pluck('id'));
+        $partial->amenities()->attach(Amenity::query()->where('slug', 'parking')->value('id'));
+
+        $this->get(route('listings.search', ['utilities' => ['parking']]))->assertSeeText('Complete home')->assertSeeText('Partial home');
+        $this->get(route('listings.search', ['utilities' => $slugs]))->assertSeeText('Complete home')->assertDontSeeText('Partial home');
+        $this->get(route('listings.search', ['utilities' => ['swimming-pool']]))->assertSessionHasErrors('utilities.0');
     }
 
     public function test_search_map_hides_precise_coordinates_from_guests(): void

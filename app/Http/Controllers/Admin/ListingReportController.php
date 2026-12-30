@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectListingRequest;
 use App\Models\AdminAction;
+use App\Models\ConversationReport;
 use App\Models\ListingReport;
 use App\Notifications\ListingReviewed;
 use App\Services\VisitCancellation;
@@ -23,6 +24,11 @@ class ListingReportController extends Controller
                 ->with(['listing.landlord:id,name,email', 'reporter:id,name,email'])
                 ->oldest('updated_at')
                 ->paginate(10),
+            'conversationReports' => ConversationReport::query()
+                ->where('status', 'open')
+                ->with(['reportedUser:id,name,email,role,suspended_at', 'reporter:id,name,email'])
+                ->oldest('updated_at')
+                ->paginate(10, ['*'], 'conversations_page'),
         ]);
     }
 

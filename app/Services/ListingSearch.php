@@ -18,6 +18,32 @@ class ListingSearch
         'utilities' => [],
     ];
 
+    /**
+     * Water, electricity, and Wi-Fi first, then the other amenities.
+     */
+    public const array UTILITIES = ['water' => 'Water', 'electricity' => 'Electricity', 'wi-fi' => 'Wi-Fi'];
+
+    public const array AMENITIES = [
+        'air-conditioning' => 'Air conditioning',
+        'own-bathroom' => 'Own bathroom',
+        'kitchen-access' => 'Kitchen access',
+        'laundry-area' => 'Laundry area',
+        'parking' => 'Parking',
+    ];
+
+    /**
+     * Choices for the walking time. “20” keeps its first meaning because saved searches use it.
+     */
+    public const array WALKING_TIMES = [
+        '5' => 'Up to 5 minutes',
+        '10' => 'Up to 10 minutes',
+        '15' => 'Up to 15 minutes',
+        self::UP_TO_20_MINUTES => 'Up to 20 minutes',
+        '20' => '20 minutes or more',
+    ];
+
+    private const string UP_TO_20_MINUTES = 'max20';
+
     public function __construct(private WalkingTimeEstimator $walkingTimeEstimator) {}
 
     /**
@@ -39,12 +65,12 @@ class ListingSearch
     {
         $active = array_filter($filters, fn (mixed $value, string $key): bool => $value !== (self::DEFAULT_FILTERS[$key] ?? null) && $value !== '', ARRAY_FILTER_USE_BOTH);
         $without = fn (string ...$keys): array => Arr::except($active, $keys);
-        $walkingMinutes = (int) ($filters['walking_minutes'] ?? 0);
+        $walkingTime = (string) ($filters['walking_minutes'] ?? '');
         $curfew = $filters['curfew'] ?? null;
         $tags = [
             'q' => fn (): string => '“'.$filters['q'].'”',
             'reference_point_id' => fn (): string => __('Near :place', ['place' => $referencePoint?->name]),
-            'walking_minutes' => fn (): string => $walkingMinutes === 20 ? __('20 minutes or more') : __('Up to :count minutes’ walk', ['count' => $walkingMinutes]),
+            'walking_minutes' => fn (): string => $walkingTime === '20' ? __('20 minutes or more') : __('Up to :count minutes’ walk', ['count' => $walkingTime === self::UP_TO_20_MINUTES ? 20 : (int) $walkingTime]),
             'min_rent' => fn (): string => __('From ₱:amount', ['amount' => number_format((int) $filters['min_rent'])]),
             'max_rent' => fn (): string => __('Up to ₱:amount', ['amount' => number_format((int) $filters['max_rent'])]),
             'room_type' => fn (): string => __(ucfirst($filters['room_type'])),
@@ -68,7 +94,7 @@ class ListingSearch
         foreach ($active['utilities'] ?? [] as $utility) {
             $remaining = array_values(array_diff($active['utilities'], [$utility]));
             $result[] = [
-                'label' => __(['water' => 'Water', 'electricity' => 'Electricity', 'wi-fi' => 'Wi-Fi'][$utility]),
+                'label' => __([...self::UTILITIES, ...self::AMENITIES][$utility]),
                 'query' => $remaining === [] ? $without('utilities') : [...$active, 'utilities' => $remaining],
             ];
         }
@@ -175,8 +201,13 @@ class ListingSearch
             ->selectRaw($walkingExpression['sql'].' as walking_distance_squared', $walkingExpression['bindings']);
 
         if (isset($filters['walking_minutes'])) {
-            $minimumMinutes = (int) $filters['walking_minutes'] === 20;
-            $thresholdMinutes = $minimumMinutes ? 19 : (int) $filters['walking_minutes'];
+            $walkingTime = (string) $filters['walking_minutes'];
+            $minimumMinutes = $walkingTime === '20';
+            $thresholdMinutes = match (true) {
+                $minimumMinutes => 19,
+                $walkingTime === self::UP_TO_20_MINUTES => 20,
+                default => (int) $walkingTime,
+            };
             $thresholdMeters = $this->walkingTimeEstimator->metersForMinutes($thresholdMinutes);
             $operator = $minimumMinutes ? '>' : '<=';
             $query->whereRaw(

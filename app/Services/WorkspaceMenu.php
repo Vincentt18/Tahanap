@@ -38,7 +38,7 @@ class WorkspaceMenu
                     [__('Visits'), 'calendar', 'admin.visits.index', ['admin.visits.*'], $counts['visitDisagreementCount']],
                     [__('Users'), 'users', 'admin.users.index', ['admin.users.*'], 0],
                     [__('Featured'), 'star', 'admin.featured.index', ['admin.featured.*'], 0],
-                    [__('Reference points'), 'pin', 'admin.reference-points.index', ['admin.reference-points.*'], 0],
+                    [__('Reference points'), 'pin', 'admin.reference-points.index', ['admin.reference-points.*'], $counts['openSuggestionCount']],
                     [__('History'), 'clock', 'admin.history', ['admin.history'], 0],
                 ],
                 default => [],

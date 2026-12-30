@@ -12,7 +12,7 @@ class StatisticsController extends Controller
     public function __invoke(Request $request, ListingStatistics $listingStatistics): View
     {
         $listings = $request->user()->listings()
-            ->withCount(['favorites', 'inquiries', 'visitRequests', 'reviews'])
+            ->withCount(['favorites', 'inquiries', 'visitRequests', 'moveIns', 'reviews'])
             ->withAvg('reviews', 'rating')
             ->orderByDesc('view_count')
             ->orderBy('id')
@@ -32,6 +32,7 @@ class StatisticsController extends Controller
                 'Saves' => (int) $listings->sum('favorites_count'),
                 'Inquiries' => (int) $listings->sum('inquiries_count'),
                 'Visit requests' => (int) $listings->sum('visit_requests_count'),
+                'Move-ins' => (int) $listings->sum('move_ins_count'),
             ],
         ]);
     }

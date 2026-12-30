@@ -22,6 +22,7 @@ class StoreReferencePointRequest extends FormRequest
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'is_active' => ['sometimes', 'boolean'],
+            'suggestion_id' => ['nullable', 'integer'],
         ];
     }
 }

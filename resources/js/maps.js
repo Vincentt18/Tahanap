@@ -166,9 +166,9 @@ document.querySelectorAll('[data-map-picker]').forEach((element) => {
         : defaultMapCenter;
     const map = createMap(element, initialCoordinates, hasCoordinates ? 16 : 12);
     const marker = L.marker(initialCoordinates, {
-        alt: translate('Listing pin; drag to adjust its location'),
+        alt: translate('Map pin; drag to adjust its location'),
         draggable: true,
-        title: translate('Drag to adjust the listing location'),
+        title: translate('Drag to adjust the location'),
     }).addTo(map);
 
     function updateInputs(coordinates) {

@@ -16,6 +16,7 @@
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('reference_point_id')" class="mt-1" />
+        <a href="{{ route('place-suggestions.create') }}" rel="nofollow" class="mt-1 inline-block text-xs leading-5 text-muted underline underline-offset-2 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">{{ __('Not listed? Suggest a place') }}</a>
     </div>
 
     <fieldset>
@@ -52,7 +53,7 @@
                 <label for="{{ $idPrefix }}walking_minutes" class="block text-sm font-semibold text-brand">{{ __('Approx. walking time') }}</label>
                 <select id="{{ $idPrefix }}walking_minutes" name="walking_minutes" class="mt-1 block w-full rounded-xl border-field text-sm focus:border-brand focus:ring-brand">
                     <option value="">{{ __('Any distance') }}</option>
-                    @foreach ([5 => 'Up to 5 minutes', 10 => 'Up to 10 minutes', 15 => 'Up to 15 minutes', 20 => '20 minutes or more'] as $value => $label)
+                    @foreach (\App\Services\ListingSearch::WALKING_TIMES as $value => $label)
                         <option value="{{ $value }}" @selected((string) ($filters['walking_minutes'] ?? '') === (string) $value)>{{ __($label) }}</option>
                     @endforeach
                 </select>
@@ -62,7 +63,7 @@
             <fieldset>
                 <legend class="text-sm font-semibold text-brand">{{ __('Included utilities') }}</legend>
                 <div class="mt-2 space-y-2">
-                    @foreach (['water' => 'Water', 'electricity' => 'Electricity', 'wi-fi' => 'Wi-Fi'] as $value => $label)
+                    @foreach (\App\Services\ListingSearch::UTILITIES as $value => $label)
                         <label class="flex items-center gap-2 text-sm text-body">
                             <input type="checkbox" name="utilities[]" value="{{ $value }}" @checked(in_array($value, $filters['utilities'] ?? [], true)) class="rounded border-field text-brand focus:ring-gold">
                             {{ __($label) }}
@@ -71,6 +72,18 @@
                 </div>
                 <x-input-error :messages="$errors->get('utilities')" class="mt-1" />
                 <x-input-error :messages="$errors->get('utilities.*')" class="mt-1" />
+            </fieldset>
+
+            <fieldset>
+                <legend class="text-sm font-semibold text-brand">{{ __('Amenities') }}</legend>
+                <div class="mt-2 grid gap-2 {{ $isBar ? 'lg:grid-cols-2' : '' }}">
+                    @foreach (\App\Services\ListingSearch::AMENITIES as $value => $label)
+                        <label class="flex items-center gap-2 text-sm text-body">
+                            <input type="checkbox" name="utilities[]" value="{{ $value }}" @checked(in_array($value, $filters['utilities'] ?? [], true)) class="rounded border-field text-brand focus:ring-gold">
+                            {{ __($label) }}
+                        </label>
+                    @endforeach
+                </div>
             </fieldset>
 
             <div>

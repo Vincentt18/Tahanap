@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreInquiryReplyRequest;
+use App\Models\ConversationReport;
 use App\Models\Inquiry;
+use App\Models\MoveIn;
 use App\Models\User;
 use App\Notifications\InquiryReplied;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +24,7 @@ class InquiryConversationController extends Controller
         Gate::authorize('participate', $inquiry);
 
         $inquiry->load([
-            'tenant:id,name,email',
+            'tenant:id,name,email,suspended_at',
             'listing.landlord:id,name,role,suspended_at',
             'listing.coverPhoto',
             'listing.rooms',
@@ -34,6 +36,13 @@ class InquiryConversationController extends Controller
 
         return view('inquiries.show', [
             'inquiry' => $inquiry,
+            'replyProblem' => $inquiry->replyProblem(),
+            'hasOpenReport' => ConversationReport::query()
+                ->whereBelongsTo($inquiry)
+                ->whereBelongsTo($request->user(), 'reporter')
+                ->where('status', 'open')
+                ->exists(),
+            'moveIn' => MoveIn::query()->whereBelongsTo($inquiry->listing)->whereBelongsTo($inquiry->tenant, 'tenant')->first(),
             'conversations' => $this->recentConversations($request->user()),
         ]);
     }

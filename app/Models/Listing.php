@@ -182,7 +182,7 @@ class Listing extends Model
 
     public function photos(): HasMany
     {
-        return $this->hasMany(Photo::class)->orderBy('sort_order');
+        return $this->hasMany(Photo::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function coverPhoto(): HasOne
@@ -234,6 +234,11 @@ class Listing extends Model
     public function inquiries(): HasMany
     {
         return $this->hasMany(Inquiry::class);
+    }
+
+    public function moveIns(): HasMany
+    {
+        return $this->hasMany(MoveIn::class);
     }
 
     public function visitRequests(): HasMany

@@ -21,6 +21,9 @@ class AmenitySeeder extends Seeder
             ['Laundry area', 'amenity'],
             ['Kitchen access', 'amenity'],
             ['Study area', 'amenity'],
+            ['Air conditioning', 'amenity'],
+            ['Own bathroom', 'amenity'],
+            ['Parking', 'amenity'],
         ];
 
         foreach ($amenities as [$name, $category]) {

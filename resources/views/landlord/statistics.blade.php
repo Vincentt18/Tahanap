@@ -45,7 +45,7 @@
         </section>
 
         <h2 class="mb-3 text-xl font-bold text-brand">{{ __('All time') }}</h2>
-        <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <dl class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
             @foreach ($totals as $label => $total)
                 <div class="rounded-2xl border border-line bg-white p-5 shadow-sm">
                     <dt class="text-sm text-muted">{{ __($label) }}</dt>
@@ -53,10 +53,10 @@
                 </div>
             @endforeach
         </dl>
-        <p class="mt-3 text-xs text-muted">{{ __('Views count each visitor once per visit to the site. Your own views are not included.') }}</p>
+        <p class="mt-3 text-xs text-muted">{{ __('Views count each visitor once per visit to the site. Your own views are not included.') }} {{ __('Move-ins are the tenants you marked as moved in.') }}</p>
 
         <div class="mt-6 overflow-x-auto rounded-2xl border border-line bg-white shadow-sm">
-            <table class="w-full min-w-[44rem] text-left text-sm">
+            <table class="w-full min-w-[48rem] text-left text-sm">
                 <caption class="sr-only">{{ __('Statistics for each listing') }}</caption>
                 <thead class="bg-cream text-xs uppercase tracking-wide text-muted">
                     <tr>
@@ -65,6 +65,7 @@
                         <th scope="col" class="px-5 py-4 text-right">{{ __('Saves') }}</th>
                         <th scope="col" class="px-5 py-4 text-right">{{ __('Inquiries') }}</th>
                         <th scope="col" class="px-5 py-4 text-right">{{ __('Visit requests') }}</th>
+                        <th scope="col" class="px-5 py-4 text-right">{{ __('Move-ins') }}</th>
                         <th scope="col" class="px-5 py-4">{{ __('Reviews') }}</th>
                     </tr>
                 </thead>
@@ -79,6 +80,7 @@
                             <td class="px-5 py-4 text-right tabular-nums">{{ number_format($listing->favorites_count) }}</td>
                             <td class="px-5 py-4 text-right tabular-nums">{{ number_format($listing->inquiries_count) }}</td>
                             <td class="px-5 py-4 text-right tabular-nums">{{ number_format($listing->visit_requests_count) }}</td>
+                            <td class="px-5 py-4 text-right tabular-nums">{{ number_format($listing->move_ins_count) }}</td>
                             <td class="px-5 py-4">
                                 @if ($listing->reviews_count > 0)
                                     <a href="{{ route('listings.show', $listing->slug) }}#reviews" class="underline decoration-gold underline-offset-2"><x-rating :average="$listing->reviews_avg_rating" :count="$listing->reviews_count" /></a>
@@ -89,7 +91,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-5"><x-empty-state compact icon="chart" heading="p" :title="__('Statistics will appear after you add a listing.')" :href="route('landlord.listings.create')" :action="__('Add a listing')" /></td>
+                            <td colspan="7" class="p-5"><x-empty-state compact icon="chart" heading="p" :title="__('Statistics will appear after you add a listing.')" :href="route('landlord.listings.create')" :action="__('Add a listing')" /></td>
                         </tr>
                     @endforelse
                 </tbody>

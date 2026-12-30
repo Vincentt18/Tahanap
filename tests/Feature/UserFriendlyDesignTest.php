@@ -13,6 +13,7 @@ use App\Models\Room;
 use App\Models\User;
 use App\Models\VisitRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class UserFriendlyDesignTest extends TestCase
@@ -182,5 +183,17 @@ class UserFriendlyDesignTest extends TestCase
         $this->assertSame('tenant', $checked(route('register')));
         $this->assertSame('landlord', $checked(route('register', ['role' => 'landlord'])));
         $this->assertSame('tenant', $checked(route('register', ['role' => 'admin'])));
+    }
+
+    public function test_site_can_be_added_to_the_home_screen(): void
+    {
+        $manifest = json_decode(File::get(public_path('site.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->get(route('home'))->assertSee('rel="manifest"', false)->assertSee('site.webmanifest');
+        $this->assertSame('standalone', $manifest['display']);
+        foreach ($manifest['icons'] as $icon) {
+            [$width, $height] = getimagesize(public_path($icon['src']));
+            $this->assertSame($icon['sizes'], "{$width}x{$height}");
+        }
     }
 }

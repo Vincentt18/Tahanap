@@ -44,6 +44,7 @@ class AdminAction extends Model
         'reference_point_created' => 'Added a reference point',
         'reference_point_updated' => 'Updated a reference point',
         'reference_point_deleted' => 'Deleted a reference point',
+        'place_suggestion_dismissed' => 'Dismissed a suggested place',
         'two_step_reset' => 'Reset two-step sign-in',
     ];
 

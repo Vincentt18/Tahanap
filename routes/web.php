@@ -1,22 +1,26 @@
 <?php
 
+use App\Http\Controllers\Admin\ConversationReportController as AdminConversationReportController;
 use App\Http\Controllers\Admin\FeaturedListingController;
 use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\LandlordVerificationController as AdminLandlordVerificationController;
 use App\Http\Controllers\Admin\ListingApprovalController;
 use App\Http\Controllers\Admin\ListingReportController as AdminListingReportController;
+use App\Http\Controllers\Admin\PlaceSuggestionController as AdminPlaceSuggestionController;
 use App\Http\Controllers\Admin\ReferencePointController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\UserSuspensionController;
 use App\Http\Controllers\Admin\VisitDisagreementController;
 use App\Http\Controllers\ComparisonController;
+use App\Http\Controllers\ConversationReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryConversationController;
 use App\Http\Controllers\Landlord\EngagementController;
 use App\Http\Controllers\Landlord\ListingAvailabilityController;
 use App\Http\Controllers\Landlord\ListingController as LandlordListingController;
+use App\Http\Controllers\Landlord\MoveInController;
 use App\Http\Controllers\Landlord\PhotoController as LandlordPhotoController;
 use App\Http\Controllers\Landlord\RoomController as LandlordRoomController;
 use App\Http\Controllers\Landlord\StatisticsController;
@@ -26,6 +30,8 @@ use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ListingReportController;
 use App\Http\Controllers\ListingSearchController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PersonalDataController;
+use App\Http\Controllers\PlaceSuggestionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicListingController;
 use App\Http\Controllers\ReviewReplyController;
@@ -84,6 +90,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/inquiries/{inquiry}/replies', [InquiryConversationController::class, 'store'])
         ->middleware('throttle:community')
         ->name('inquiries.replies.store');
+    Route::post('/inquiries/{inquiry}/reports', [ConversationReportController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('inquiries.reports.store');
+    Route::get('/places/suggest', [PlaceSuggestionController::class, 'create'])->name('place-suggestions.create');
+    Route::post('/places/suggest', [PlaceSuggestionController::class, 'store'])
+        ->middleware('throttle:community')
+        ->name('place-suggestions.store');
     Route::post('/rooms/{listing:slug}/reports', [ListingReportController::class, 'store'])
         ->middleware('throttle:community')
         ->name('listings.reports.store');
@@ -120,6 +133,13 @@ Route::middleware(['auth', 'role:landlord', 'verified'])->prefix('landlord')->na
     Route::resource('listings.rooms', LandlordRoomController::class)
         ->except(['index', 'show'])
         ->scoped();
+    Route::post('listings/{listing}/move-ins', [MoveInController::class, 'store'])->name('listings.move-ins.store');
+    Route::delete('listings/{listing}/move-ins/{moveIn}', [MoveInController::class, 'destroy'])
+        ->scopeBindings()
+        ->name('listings.move-ins.destroy');
+    Route::patch('listings/{listing}/photos/{photo}', [LandlordPhotoController::class, 'update'])
+        ->scopeBindings()
+        ->name('listings.photos.update');
     Route::delete('listings/{listing}/photos/{photo}', [LandlordPhotoController::class, 'destroy'])
         ->scopeBindings()
         ->name('listings.photos.destroy');
@@ -135,6 +155,9 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::get('/reports', [AdminListingReportController::class, 'index'])->name('reports.index');
     Route::patch('/reports/{report}/dismiss', [AdminListingReportController::class, 'dismiss'])->name('reports.dismiss');
     Route::post('/reports/{report}/take-down', [AdminListingReportController::class, 'takeDown'])->name('reports.take-down');
+    Route::patch('/conversation-reports/{report}/dismiss', [AdminConversationReportController::class, 'dismiss'])->name('conversation-reports.dismiss');
+    Route::post('/conversation-reports/{report}/suspension', [AdminConversationReportController::class, 'suspend'])->name('conversation-reports.suspend');
+    Route::patch('/place-suggestions/{suggestion}/dismiss', [AdminPlaceSuggestionController::class, 'dismiss'])->name('place-suggestions.dismiss');
     Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('/history', HistoryController::class)->name('history');
     Route::get('/visits', [VisitDisagreementController::class, 'index'])->name('visits.index');
@@ -155,6 +178,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/download', PersonalDataController::class)
+        ->middleware('throttle:6,1')
+        ->name('profile.download');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read', [NotificationController::class, 'markAllAsRead'])->name('notifications.read');
     Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');

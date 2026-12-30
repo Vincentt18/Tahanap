@@ -108,6 +108,7 @@
                     <span class="block truncate text-xs text-muted">{{ Auth::user()->email }}</span>
                 </span>
             </a>
+            <x-install-button class="menu-item rounded-xl" />
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="menu-item rounded-xl">{{ __('Log Out') }}</button>

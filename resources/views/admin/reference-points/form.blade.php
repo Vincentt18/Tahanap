@@ -9,6 +9,9 @@
             @csrf
             @if ($isEditing)
                 @method('PUT')
+            @elseif ($suggestion)
+                <input type="hidden" name="suggestion_id" value="{{ $suggestion->id }}">
+                <p class="!mt-0 rounded-2xl bg-brand-soft p-4 text-sm text-brand">{{ __('This place was suggested by a user. Check the details and place the pin before you add it.') }}</p>
             @endif
 
             <div>
@@ -36,6 +39,15 @@
                 <label for="address" class="block text-sm font-semibold text-brand">{{ __('Address (optional)') }}</label>
                 <input id="address" name="address" type="text" value="{{ old('address', $referencePoint->address) }}" maxlength="255" class="mt-1 block w-full rounded-xl border-field focus:border-brand focus:ring-brand">
                 @error('address')<p class="mt-1 text-sm text-danger">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <p class="text-sm font-semibold text-brand">{{ __('Map pin') }}</p>
+                <p class="text-sm text-muted">{{ __('Tap the map or drag the pin to mark where the place is.') }}</p>
+                <div data-map-picker data-latitude-input="latitude" data-longitude-input="longitude" role="region" aria-label="{{ __('Map to place the pin') }}" class="relative z-0 mt-2 h-72 overflow-hidden rounded-2xl border border-line bg-brand-soft">
+                    <p data-map-status role="status" class="absolute left-3 right-3 top-3 z-[1000] rounded-xl bg-white px-3 py-2 text-xs text-muted shadow">{{ __('Loading OpenStreetMap tiles…') }}</p>
+                </div>
+                <p class="mt-2 text-xs text-muted">{{ __('Map tiles © OpenStreetMap contributors.') }}</p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">

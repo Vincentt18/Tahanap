@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\ListingSearch;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,6 +15,8 @@ class ListingSearchRequest extends FormRequest
 
     public function rules(): array
     {
+        $amenitySlugs = array_keys([...ListingSearch::UTILITIES, ...ListingSearch::AMENITIES]);
+
         return [
             'q' => ['nullable', 'string', 'max:100'],
             'reference_point_id' => [
@@ -22,11 +25,11 @@ class ListingSearchRequest extends FormRequest
                 'required_if:sort,distance',
                 Rule::exists('reference_points', 'id')->where('is_active', true),
             ],
-            'walking_minutes' => ['nullable', Rule::in([5, 10, 15, 20])],
+            'walking_minutes' => ['nullable', Rule::in(array_keys(ListingSearch::WALKING_TIMES))],
             'min_rent' => ['nullable', 'integer', 'between:500,200000'],
             'max_rent' => ['nullable', 'integer', 'between:500,200000', Rule::when($this->filled('min_rent'), 'gte:min_rent')],
-            'utilities' => ['nullable', 'array', 'max:3'],
-            'utilities.*' => ['required', 'string', 'distinct', Rule::in(['water', 'electricity', 'wi-fi'])],
+            'utilities' => ['nullable', 'array', 'max:'.count($amenitySlugs)],
+            'utilities.*' => ['required', 'string', 'distinct', Rule::in($amenitySlugs)],
             'room_type' => ['nullable', Rule::in(['private', 'shared', 'studio'])],
             'gender_policy' => ['nullable', Rule::in(['any', 'women_only', 'men_only'])],
             'curfew' => ['nullable', Rule::in(['none', '20:00', '21:00', '22:00', '23:00'])],

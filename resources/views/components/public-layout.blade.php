@@ -42,6 +42,7 @@
                     @foreach (['terms' => __('Terms of Use'), 'privacy' => __('Privacy Notice'), 'contact' => __('Contact us')] as $routeName => $label)
                         <a href="{{ route($routeName) }}" class="font-medium underline decoration-gold underline-offset-4">{{ $label }}</a>
                     @endforeach
+                    <x-install-button class="font-medium underline decoration-gold underline-offset-4" />
                 </nav>
             </div>
         </footer>
