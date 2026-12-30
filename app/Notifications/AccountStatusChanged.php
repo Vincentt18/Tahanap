@@ -42,7 +42,8 @@ class AccountStatusChanged extends Notification implements ShouldQueue
                 ->subject(__('Your Tahanap account is suspended'))
                 ->line(__('You cannot sign in, and your listings are hidden. Upcoming visits were cancelled.'))
                 ->line(__('Reason: :reason', ['reason' => $this->reason]))
-                ->line(__('If you think this is a mistake, contact the Tahanap administrator.'));
+                ->line(__('If you think this is a mistake, contact us.'))
+                ->action(__('Contact us'), route('contact'));
         }
 
         return $mail

@@ -58,7 +58,7 @@
         <div class="mt-5">
             <label for="privacy_consent" class="flex items-start gap-3 text-sm leading-6 text-[#40575a]">
                 <input id="privacy_consent" type="checkbox" name="privacy_consent" value="1" @checked(old('privacy_consent')) required class="mt-1 rounded border-[#b8c5c3] text-[#123f42] focus:ring-[#c57d2a]">
-                <span>{{ __('I agree to the') }} <a href="{{ route('privacy') }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Privacy Notice') }}</a> {{ __('and consent to Tahanap using my account information to provide the service.') }}</span>
+                <span>{{ __('I agree to the') }} <a href="{{ route('terms') }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Terms of Use') }}</a> {{ __('and the') }} <a href="{{ route('privacy') }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Privacy Notice') }}</a> {{ __('and consent to Tahanap using my account information to provide the service.') }}</span>
             </label>
             <x-input-error :messages="$errors->get('privacy_consent')" class="mt-2" />
         </div>

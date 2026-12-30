@@ -29,7 +29,7 @@ class SitemapController extends Controller
             'User-agent: *',
             ...array_map(
                 fn (string $path): string => "Disallow: {$path}",
-                ['/admin/', '/landlord/', '/tenant/', '/inquiries/', '/dashboard', '/profile'],
+                ['/admin/', '/landlord/', '/tenant/', '/inquiries/', '/dashboard', '/profile', '/notifications'],
             ),
             '',
             'Sitemap: '.route('sitemap'),

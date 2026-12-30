@@ -155,8 +155,8 @@
                                 <label for="inquiry-room" class="mt-4 block text-sm font-semibold text-[#123f42]">{{ __('Room (optional)') }}</label>
                                 <select id="inquiry-room" name="inquiry_room_id" class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
                                     <option value="">{{ __('Not sure yet') }}</option>
-                                    @foreach ($listing->rooms->filter(fn ($room) => $room->isAvailable()) as $room)
-                                        <option value="{{ $room->id }}" @selected((string) old('inquiry_room_id') === (string) $room->id)>{{ $room->name }} · ₱{{ number_format($room->monthly_rent) }}/{{ __('month') }}</option>
+                                    @foreach ($listing->rooms->filter(fn ($room) => $room->isAvailable() || $room->opensOn()) as $room)
+                                        <option value="{{ $room->id }}" @selected((string) old('inquiry_room_id') === (string) $room->id)>{{ $room->name }} · ₱{{ number_format($room->monthly_rent) }}/{{ __('month') }}{{ $room->opensOn() ? ' · '.__('Available from :date', ['date' => $room->opensOn()->format('M j, Y')]) : '' }}</option>
                                     @endforeach
                                 </select>
                                 @error('inquiry_room_id')<p class="mt-1 text-sm text-[#8b3c2c]">{{ $message }}</p>@enderror

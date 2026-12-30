@@ -54,7 +54,7 @@ class ListingSearch
                 default => __('Any gender'),
             },
             'curfew' => fn (): string => $curfew === 'none' ? __('No curfew') : __('Curfew :time or later', ['time' => Carbon::parse($curfew)->format('g:i A')]),
-            'availability' => fn (): string => __('Any availability'),
+            'availability' => fn (): string => $filters['availability'] === 'soon' ? __('Opening soon') : __('Any availability'),
         ];
 
         $result = [];
@@ -182,9 +182,11 @@ class ListingSearch
      */
     private function applyRoomFilters(Builder $query, array $filters): void
     {
-        if (($filters['availability'] ?? 'available') === 'available') {
-            $query->available();
-        }
+        match ($filters['availability'] ?? 'available') {
+            'available' => $query->available(),
+            'soon' => $query->openingSoon(),
+            default => $query,
+        };
 
         if (isset($filters['min_rent'])) {
             $query->where('monthly_rent', '>=', $filters['min_rent']);

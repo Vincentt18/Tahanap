@@ -39,7 +39,11 @@
         <footer class="border-t border-[#e7e2d7] bg-[#fffefa]">
             <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-7 text-sm text-[#52676a] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                 <p><span class="font-semibold text-[#123f42]">{{ __('Tahanap.') }}</span> {{ __('Hanap-tahanan, malapit lang.') }}</p>
-                <a href="{{ route('privacy') }}" class="w-fit font-medium underline decoration-[#c57d2a] underline-offset-4">{{ __('Privacy Notice') }}</a>
+                <nav aria-label="{{ __('More information') }}" class="flex flex-wrap gap-x-5 gap-y-2">
+                    @foreach (['terms' => __('Terms of Use'), 'privacy' => __('Privacy Notice'), 'contact' => __('Contact us')] as $routeName => $label)
+                        <a href="{{ route($routeName) }}" class="font-medium underline decoration-[#c57d2a] underline-offset-4">{{ $label }}</a>
+                    @endforeach
+                </nav>
             </div>
         </footer>
         <x-bottom-nav />

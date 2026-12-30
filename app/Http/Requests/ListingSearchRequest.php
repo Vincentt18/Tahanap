@@ -30,7 +30,7 @@ class ListingSearchRequest extends FormRequest
             'room_type' => ['nullable', Rule::in(['private', 'shared', 'studio'])],
             'gender_policy' => ['nullable', Rule::in(['any', 'women_only', 'men_only'])],
             'curfew' => ['nullable', Rule::in(['none', '20:00', '21:00', '22:00', '23:00'])],
-            'availability' => ['nullable', Rule::in(['available', 'any'])],
+            'availability' => ['nullable', Rule::in(['available', 'soon', 'any'])],
             'sort' => ['nullable', Rule::in(['distance', 'rent', 'newest'])],
         ];
     }

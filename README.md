@@ -8,7 +8,8 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Public home page, approved listing search, filters, pagination, and listing details.
 - Mobile filter bottom sheet and phone-sized list/map toggle.
 - Walking times along real streets and paths, with a straight-line estimate until the route is known.
-- Free beds in shared rooms (“2 of 4 beds left”) and the date a room becomes available.
+- Free beds in shared rooms (“2 of 4 beds left”) and the date a room becomes available, with an
+  “Opening soon” search filter and a reminder to the landlord when the date arrives.
 - Leaflet maps using OpenStreetMap tiles, with attribution.
 - Exact addresses, phone numbers, and map coordinates shown only to users with a
   verified email.
@@ -34,13 +35,14 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - A notification bell for visits, listing reviews, verification, tenant reviews, and saved-search matches.
 - English and Filipino, chosen per visitor and saved to the account.
 - Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
+- Terms of use, privacy notice, and a contact page.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
 - GSAP hero and card animations that respect `prefers-reduced-motion`.
 - Dashboards that show what needs attention, a step-by-step listing form, and a phone menu bar.
 
 ## Requirements
 
-- PHP 8.3 or later and Composer, with the GD (WebP support), EXIF, and Zip extensions
+- PHP 8.4.1 or later and Composer, with the GD (WebP support), EXIF, and Zip extensions
 - Node.js and npm
 - MySQL
 
@@ -80,10 +82,16 @@ The queue worker sends notification emails. With the default `log` mailer they a
 written to `storage/logs/laravel.log` instead of being delivered. The scheduler sends
 saved-search alerts at 8:00 AM; run `php artisan saved-searches:alert` to send them now.
 It also looks up missing walking routes every 10 minutes; run `php artisan walking-routes:update`
-to do it now.
+to do it now. Notifications read more than 90 days ago are deleted every night.
 
 Open `http://localhost:8000`. Use the same address as `APP_URL`, because links in
 emails point there.
+
+## Contact details
+
+The contact page shows what you set in `.env`: `CONTACT_EMAIL`, `CONTACT_PHONE`, and
+`CONTACT_HOURS` (for example `"Mon–Fri, 9 AM–5 PM"`). Everyone can see these, so use details meant
+for the public. Until an email or phone is set, the page says the details are not available yet.
 
 ## Demo accounts
 
@@ -115,6 +123,9 @@ Tests use an in-memory SQLite database and cover authentication and roles,
 listing permissions and approval, uploads, search filters, favorites and
 comparison limits, inquiry/visit consent and ownership, admin management, and
 location privacy.
+
+GitHub Actions runs the same tests on SQLite and MySQL, builds the frontend, and checks the code
+style on every push and pull request. See the **Actions** tab on GitHub for the results.
 
 Build the production frontend assets:
 

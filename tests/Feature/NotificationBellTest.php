@@ -97,4 +97,20 @@ class NotificationBellTest extends TestCase
 
         $this->assertDatabaseCount('notifications', 0);
     }
+
+    public function test_only_notifications_read_long_ago_are_deleted(): void
+    {
+        $landlord = User::factory()->create(['role' => 'landlord']);
+        foreach (range(1, 3) as $number) {
+            $landlord->notify(new LandlordVerificationReviewed('approved'));
+        }
+        [$oldRead, $recentRead, $oldUnread] = $landlord->notifications()->get()->all();
+        $oldRead->forceFill(['read_at' => now()->subDays(91)])->save();
+        $recentRead->forceFill(['read_at' => now()->subDays(89)])->save();
+        $oldUnread->forceFill(['created_at' => now()->subYear()])->save();
+
+        $this->artisan('notifications:prune')->assertSuccessful();
+
+        $this->assertEqualsCanonicalizing([$recentRead->id, $oldUnread->id], $landlord->notifications()->pluck('id')->all());
+    }
 }

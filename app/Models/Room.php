@@ -31,6 +31,11 @@ class Room extends Model
     /** @use HasFactory<RoomFactory> */
     use HasFactory;
 
+    /**
+     * How late a reminder may still be sent, for example after the server was off.
+     */
+    public const int OPENING_REMINDER_DAYS = 7;
+
     protected function casts(): array
     {
         return [
@@ -54,6 +59,33 @@ class Room extends Model
     {
         $query->where('rooms.is_available', true)
             ->whereColumn('rooms.occupied_beds', '<', 'rooms.capacity');
+    }
+
+    /**
+     * Rooms with an opening date in the future.
+     *
+     * @param  Builder<Room>  $query
+     */
+    #[Scope]
+    protected function openingSoon(Builder $query): void
+    {
+        $query->whereDate('rooms.available_from', '>', today());
+    }
+
+    /**
+     * Closed rooms whose opening date arrived in the last few days, once for each date.
+     *
+     * @param  Builder<Room>  $query
+     */
+    #[Scope]
+    protected function dueForOpeningReminder(Builder $query): void
+    {
+        $query->where('rooms.is_available', false)
+            ->whereDate('rooms.available_from', '<=', today())
+            ->whereDate('rooms.available_from', '>=', today()->subDays(self::OPENING_REMINDER_DAYS))
+            ->where(fn (Builder $reminderQuery) => $reminderQuery
+                ->whereNull('rooms.opening_reminded_for')
+                ->orWhereColumn('rooms.opening_reminded_for', '!=', 'rooms.available_from'));
     }
 
     public function isAvailable(): bool

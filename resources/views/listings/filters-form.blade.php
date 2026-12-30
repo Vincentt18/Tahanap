@@ -41,7 +41,7 @@
         </select>
     </div>
 
-    @php($moreCount = collect($filters)->only(['walking_minutes', 'gender_policy', 'curfew'])->filter()->count() + count($filters['utilities'] ?? []) + (($filters['availability'] ?? 'available') === 'any' ? 1 : 0) + (($filters['sort'] ?? 'newest') === 'newest' ? 0 : 1))
+    @php($moreCount = collect($filters)->only(['walking_minutes', 'gender_policy', 'curfew'])->filter()->count() + count($filters['utilities'] ?? []) + (($filters['availability'] ?? 'available') === 'available' ? 0 : 1) + (($filters['sort'] ?? 'newest') === 'newest' ? 0 : 1))
     <details class="border-t border-[#eeeae2] pt-4" @if ($moreCount > 0 || $errors->hasAny(['walking_minutes', 'utilities', 'utilities.*', 'sort'])) open @endif>
         <summary class="cursor-pointer rounded-lg py-1 text-sm font-semibold text-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('More filters') }}@if ($moreCount > 0) ({{ $moreCount }})@endif</summary>
         <div class="mt-4 space-y-5">
@@ -95,6 +95,7 @@
                 <label for="{{ $idPrefix }}availability" class="block text-sm font-semibold text-[#123f42]">{{ __('Availability') }}</label>
                 <select id="{{ $idPrefix }}availability" name="availability" class="mt-1 block w-full rounded-xl border-[#d6d2c8] text-sm focus:border-[#123f42] focus:ring-[#123f42]">
                     <option value="available" @selected(($filters['availability'] ?? 'available') === 'available')>{{ __('Available now') }}</option>
+                    <option value="soon" @selected(($filters['availability'] ?? '') === 'soon')>{{ __('Opening soon') }}</option>
                     <option value="any" @selected(($filters['availability'] ?? '') === 'any')>{{ __('Any availability') }}</option>
                 </select>
             </div>

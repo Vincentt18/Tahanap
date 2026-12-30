@@ -10,5 +10,7 @@ Artisan::command('inspire', function () {
 
 Schedule::command('app:backup')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('listings:check-availability')->dailyAt('07:00')->withoutOverlapping();
+Schedule::command('notifications:prune')->dailyAt('03:00')->withoutOverlapping();
+Schedule::command('rooms:remind-openings')->dailyAt('07:00')->withoutOverlapping();
 Schedule::command('walking-routes:update')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('saved-searches:alert')->dailyAt('08:00')->withoutOverlapping();

@@ -29,12 +29,9 @@
 
         <section>
             <h2 class="font-semibold text-[#123f42]">{{ __('Keeping information safe') }}</h2>
-            <p class="mt-1">{{ __('Tahanap applies account access controls and standard safeguards. Do not share your password. Contact the Tahanap administrator if you need help with an account data request.') }}</p>
+            <p class="mt-1">{{ __('Tahanap applies account access controls and standard safeguards. Do not share your password. Contact us if you need help with an account data request.') }} <a href="{{ route('contact') }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Contact us') }}</a></p>
         </section>
     </div>
 
-    <div class="mt-8 flex items-center justify-between border-t border-[#eeeae2] pt-5 text-sm">
-        <a href="{{ url()->previous() }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Go back') }}</a>
-        <a href="{{ route('register') }}" class="font-semibold text-[#123f42] underline decoration-[#c57d2a] underline-offset-2">{{ __('Create account') }}</a>
-    </div>
+    @include('layouts.information-links')
 </x-guest-layout>

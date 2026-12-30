@@ -23,8 +23,9 @@ class StoreInquiryRequest extends FormRequest
                 'integer',
                 Rule::exists('rooms', 'id')
                     ->where('listing_id', $listingId)
-                    ->where('is_available', true)
-                    ->where(fn (Builder $query) => $query->whereColumn('occupied_beds', '<', 'capacity')),
+                    ->where(fn (Builder $query) => $query
+                        ->where(fn (Builder $roomQuery) => $roomQuery->where('is_available', true)->whereColumn('occupied_beds', '<', 'capacity'))
+                        ->orWhereDate('available_from', '>', today())),
             ],
             'inquiry_message' => ['required', 'string', 'min:10', 'max:2000'],
             'inquiry_privacy_consent' => ['accepted'],

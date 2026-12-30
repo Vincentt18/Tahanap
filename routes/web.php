@@ -44,6 +44,8 @@ Route::post('/compare/{listing}', [ComparisonController::class, 'store'])->name(
 Route::delete('/compare/{listing}', [ComparisonController::class, 'destroy'])->name('comparison.destroy');
 
 Route::view('/privacy', 'privacy')->name('privacy');
+Route::view('/terms', 'terms')->name('terms');
+Route::view('/contact', 'contact')->name('contact');
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::post('/language', LanguageController::class)->name('language.update');
