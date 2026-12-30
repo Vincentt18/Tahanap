@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateUserRoleRequest;
 use App\Http\Requests\UserSearchRequest;
 use App\Models\AdminAction;
 use App\Models\User;
+use App\Services\VisitCancellation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function updateRole(UpdateUserRoleRequest $request, User $user): RedirectResponse
+    public function updateRole(UpdateUserRoleRequest $request, User $user, VisitCancellation $visitCancellation): RedirectResponse
     {
         abort_if(
             $user->getKey() === $request->user()->getKey(),
@@ -64,7 +65,7 @@ class UserController extends Controller
             $attributes['landlord_verified_at'] = null;
         }
 
-        DB::transaction(function () use ($request, $user, $role, $attributes): void {
+        DB::transaction(function () use ($request, $user, $role, $attributes, $visitCancellation): void {
             abort_if(
                 $role !== 'admin' && $user->isLastAdmin(),
                 409,
@@ -72,6 +73,10 @@ class UserController extends Controller
             );
 
             $previousRole = $user->role;
+            if ($previousRole !== $role) {
+                $visitCancellation->cancelForUser($user);
+            }
+
             $user->update($attributes);
 
             if ($user->wasChanged('role')) {

@@ -11,10 +11,13 @@ use Illuminate\Database\Eloquent\Builder;
 class VisitCancellation
 {
     /**
-     * Cancel the upcoming visits of a tenant or landlord and tell the other person.
+     * Cancel the upcoming visits of a tenant or landlord and tell the other person. Holding the
+     * landlord's listings keeps a new visit from being booked in the meantime.
      */
     public function cancelForUser(User $user): void
     {
+        $user->listings()->orderBy('id')->lockForUpdate()->pluck('id');
+
         $visits = VisitRequest::query()->where(fn (Builder $query) => $query
             ->where('user_id', $user->getKey())
             ->orWhereHas('listing', fn (Builder $listingQuery) => $listingQuery->where('user_id', $user->getKey())));

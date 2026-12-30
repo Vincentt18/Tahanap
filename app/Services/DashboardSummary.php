@@ -31,7 +31,7 @@ class DashboardSummary
      */
     private function forTenant(User $tenant): array
     {
-        $listing = ['listing:id,user_id,title,slug,status,paused_at', 'listing.landlord:id,suspended_at'];
+        $listing = ['listing:id,user_id,title,slug,status,paused_at', 'listing.landlord:id,role,suspended_at'];
 
         return [
             'nextVisit' => $tenant->visitRequests()->with('listing:id,title')->upcoming()->oldest('requested_at')->first(),
@@ -80,7 +80,7 @@ class DashboardSummary
     private function forAdmin(): array
     {
         return [
-            'pendingListingCount' => Listing::query()->where('status', 'pending')->count(),
+            'pendingListingCount' => Listing::query()->awaitingReview()->count(),
             'openReportCount' => ListingReport::query()->where('status', 'open')->count(),
             'pendingVerificationCount' => LandlordVerification::query()
                 ->where('status', 'pending')

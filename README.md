@@ -33,7 +33,8 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Landlord verification with an ID or permit that only admins can open, and a record of
   who approved it.
 - Account suspension, which signs the person out, hides their listings, and cancels their
-  upcoming visits.
+  upcoming visits. Changing someone's role also cancels their visits, and listings are public only
+  while their owner is a landlord.
 - Page descriptions, link previews, `/sitemap.xml`, and `/robots.txt`.
 - Email notifications for inquiries, replies, visits, and listing approval or rejection.
 - A notification bell for visits, listing reviews, verification, tenant reviews, and saved-search matches.

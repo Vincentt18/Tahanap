@@ -80,7 +80,7 @@
                                 @if (Auth::id() === $user->id)
                                     <p class="text-sm text-[#52676a]">{{ __('Your own role cannot be changed here.') }}</p>
                                 @else
-                                    <form method="POST" action="{{ route('admin.users.role.update', $user) }}" class="flex flex-wrap items-center gap-2">
+                                    <form method="POST" action="{{ route('admin.users.role.update', $user) }}" data-confirm="{{ __('Change this role? Upcoming visits will be cancelled, and the listings of someone who is no longer a landlord will be hidden.') }}" class="flex flex-wrap items-center gap-2">
                                         @csrf
                                         @method('PATCH')
                                         <label for="role-{{ $user->id }}" class="sr-only">{{ __('Role for :name', ['name' => $user->name]) }}</label>

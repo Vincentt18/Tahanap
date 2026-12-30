@@ -16,7 +16,7 @@ class InquiryController extends Controller
     {
         return view('tenant.inquiries.index', [
             'inquiries' => $request->user()->inquiries()
-                ->with(['listing:id,user_id,title,slug,status,paused_at', 'listing.landlord:id,suspended_at'])
+                ->with(['listing:id,user_id,title,slug,status,paused_at', 'listing.landlord:id,role,suspended_at'])
                 ->withCount('replies')
                 ->newRepliesFirstForTenant()
                 ->paginate(10),

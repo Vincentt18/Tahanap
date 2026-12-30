@@ -48,6 +48,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->suspended_at !== null;
     }
 
+    /**
+     * Only an active landlord can manage listings, so only their listings are public.
+     */
+    public function isActiveLandlord(): bool
+    {
+        return $this->role === 'landlord' && ! $this->isSuspended();
+    }
+
     public function hasVisited(Listing $listing): bool
     {
         return $this->role === 'tenant' && $this->visitRequests()->whereBelongsTo($listing)->attended()->exists();

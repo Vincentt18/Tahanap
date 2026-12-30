@@ -28,7 +28,7 @@ class ListingController extends Controller
 
         return view('landlord.listings.index', [
             'listings' => $request->user()->listings()
-                ->with('landlord:id,suspended_at')
+                ->with('landlord:id,role,suspended_at')
                 ->withCount(['rooms', 'photos'])
                 ->latest()
                 ->paginate(10),

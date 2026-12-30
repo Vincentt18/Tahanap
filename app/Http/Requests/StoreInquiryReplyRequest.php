@@ -30,6 +30,8 @@ class StoreInquiryReplyRequest extends FormRequest
 
                 if ($inquiry->tenant->isSuspended() || $inquiry->listing->landlord->isSuspended()) {
                     $validator->errors()->add('message', __('The other person’s account is suspended, so replies are turned off.'));
+                } elseif ($inquiry->listing->landlord->role !== 'landlord') {
+                    $validator->errors()->add('message', __('This person no longer rents out rooms here, so replies are turned off.'));
                 }
 
                 if ($inquiry->status === 'closed') {

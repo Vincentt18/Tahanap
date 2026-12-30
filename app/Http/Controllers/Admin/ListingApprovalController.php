@@ -18,7 +18,7 @@ class ListingApprovalController extends Controller
     {
         return view('admin.listings.index', [
             'listings' => Listing::query()
-                ->where('status', 'pending')
+                ->awaitingReview()
                 ->with(['landlord:id,name,email', 'rooms', 'photos'])
                 ->latest()
                 ->paginate(10),
@@ -28,6 +28,7 @@ class ListingApprovalController extends Controller
     public function approve(Request $request, Listing $listing): RedirectResponse
     {
         abort_unless($listing->status === 'pending', 409, 'Only pending listings can be approved.');
+        abort_unless($listing->landlord->role === 'landlord', 409, 'This account is no longer a landlord.');
         abort_if($listing->rooms()->doesntExist(), 409, 'A listing must have at least one room before approval.');
 
         DB::transaction(function () use ($request, $listing): void {

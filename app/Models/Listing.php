@@ -66,14 +66,26 @@ class Listing extends Model
     {
         $query->where('listings.status', 'approved')
             ->whereNull('listings.paused_at')
-            ->whereHas('landlord', fn (Builder $landlordQuery) => $landlordQuery->whereNull('suspended_at'));
+            ->whereHas('landlord', fn (Builder $landlordQuery) => $landlordQuery->where('role', 'landlord')->whereNull('suspended_at'));
     }
 
     public function isPublished(): bool
     {
         return $this->status === 'approved'
             && $this->paused_at === null
-            && ! $this->landlord->isSuspended();
+            && $this->landlord->isActiveLandlord();
+    }
+
+    /**
+     * Listings waiting for an admin, without those of people who are no longer landlords.
+     *
+     * @param  Builder<Listing>  $query
+     */
+    #[Scope]
+    protected function awaitingReview(Builder $query): void
+    {
+        $query->where('listings.status', 'pending')
+            ->whereHas('landlord', fn (Builder $landlordQuery) => $landlordQuery->where('role', 'landlord'));
     }
 
     /**
