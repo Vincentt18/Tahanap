@@ -1,79 +1,61 @@
 @php($photoCount = $listing->photos->count())
-<div
-    x-data="{
-        current: 0,
-        target: null,
-        total: {{ $photoCount }},
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        show(index) {
-            this.current = this.target = (index + this.total) % this.total;
-            this.$refs.track.scrollTo({ left: this.current * this.$refs.track.clientWidth, behavior: this.behavior });
-        },
-        sync() {
-            const visible = Math.round(this.$refs.track.scrollLeft / this.$refs.track.clientWidth);
-            if (this.target === null || this.target === visible) {
-                this.current = visible;
-                this.target = null;
-            }
-        },
-        revealThumbnail() {
-            const strip = this.$refs.thumbnails;
-            const thumbnail = strip?.children[this.current];
-            if (thumbnail) {
-                strip.scrollTo({ left: thumbnail.offsetLeft - (strip.clientWidth - thumbnail.clientWidth) / 2, behavior: this.behavior });
-            }
-        },
-    }"
-    x-init="$watch('current', () => revealThumbnail())"
-    role="region"
-    aria-roledescription="carousel"
-    aria-labelledby="gallery-heading"
-    data-photo-carousel
->
-    <div class="relative overflow-hidden rounded-3xl border border-[#e7e2d7] bg-white">
-        <div
-            x-ref="track"
-            x-on:scroll.debounce.100ms="sync()"
-            x-on:pointerdown="target = null"
-            x-on:wheel.passive="target = null"
-            x-on:keydown.left.prevent="show(current - 1)"
-            x-on:keydown.right.prevent="show(current + 1)"
-            tabindex="0"
-            aria-label="{{ __('Listing photos') }}"
-            class="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c57d2a]"
-        >
-            @foreach ($listing->photos as $photo)
-                <div role="group" aria-roledescription="slide" aria-label="{{ __('Photo :number of :total', ['number' => $loop->iteration, 'total' => $photoCount]) }}" class="aspect-[4/3] w-full shrink-0 snap-center snap-always sm:aspect-[2/1]">
-                    <img src="{{ $photo->url() }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" alt="{{ $photo->alt_text ?? $listing->title }}" class="h-full w-full object-contain">
-                </div>
-            @endforeach
+@php($slides = $listing->photos->values()->map(fn ($photo, $index) => [
+    'url' => $photo->url(),
+    'label' => __('Photo :number of :total', ['number' => $index + 1, 'total' => $photoCount]),
+    'action' => __('Show photo :number', ['number' => $index + 1]),
+]))
+<div role="region" aria-roledescription="carousel" aria-labelledby="gallery-heading" data-photo-carousel>
+    @if ($photoCount === 1)
+        <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-[#e7e2d7] bg-white sm:aspect-[2/1]">
+            <img src="{{ $slides[0]['url'] }}" alt="{{ $listing->photos->first()->alt_text ?? $listing->title }}" class="h-full w-full object-contain">
         </div>
-
-        @if ($photoCount > 1)
-            <button type="button" x-on:click="show(current - 1)" aria-label="{{ __('Previous photo') }}" class="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#123f42]/85 text-white shadow hover:bg-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-            </button>
-            <button type="button" x-on:click="show(current + 1)" aria-label="{{ __('Next photo') }}" class="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#123f42]/85 text-white shadow hover:bg-[#123f42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-            </button>
-            <p class="absolute bottom-3 right-3 rounded-full bg-[#123f42]/85 px-3 py-1 text-xs font-semibold text-white" aria-hidden="true"><span x-text="current + 1">1</span> / {{ $photoCount }}</p>
-        @endif
-    </div>
-
-    @if ($photoCount > 1)
-        <div x-ref="thumbnails" class="relative mt-3 flex gap-2 overflow-x-auto p-1">
-            @foreach ($listing->photos as $photo)
-                <button
-                    type="button"
-                    x-on:click="show({{ $loop->index }})"
-                    x-bind:aria-current="current === {{ $loop->index }} ? 'true' : 'false'"
-                    aria-current="{{ $loop->first ? 'true' : 'false' }}"
-                    aria-label="{{ __('Show photo :number', ['number' => $loop->iteration]) }}"
-                    class="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-white opacity-60 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-[#123f42]"
-                >
-                    <img src="{{ $photo->thumbnailUrl() }}" loading="lazy" alt="" class="h-full w-full object-cover">
-                </button>
-            @endforeach
+    @else
+        <div x-data="photoCarousel({{ Js::from($slides) }})" class="photo-carousel">
+            <div class="mb-4 flex items-center justify-between gap-4">
+                <p class="text-sm font-semibold text-[#52676a]" aria-live="polite" x-text="slides[open].label">{{ $slides[0]['label'] }}</p>
+                <div class="flex gap-2">
+                    <button type="button" x-on:click="step(-1)" aria-label="{{ __('Previous photo') }}" class="grid h-11 w-11 place-items-center rounded-xl bg-[#123f42] text-white transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+                    </button>
+                    <button type="button" x-on:click="step(1)" aria-label="{{ __('Next photo') }}" class="grid h-11 w-11 place-items-center rounded-xl bg-[#123f42] text-white transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+                    </button>
+                </div>
+            </div>
+            <div
+                x-ref="row"
+                x-on:keydown.left.prevent="step(-1)"
+                x-on:keydown.right.prevent="step(1)"
+                x-on:touchstart.passive="touchX = $event.changedTouches[0].clientX"
+                x-on:touchend="swipe($event.changedTouches[0].clientX)"
+                x-on:pointerleave="hover = -1"
+                role="group"
+                tabindex="0"
+                aria-label="{{ __('Listing photos') }}"
+                class="photo-carousel-row rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a] focus-visible:ring-offset-2"
+            >
+                <div x-ref="strip" class="photo-carousel-strip" x-bind:class="{ 'is-still': still }" x-bind:style="stripStyle()">
+                    <template x-for="(card, place) in cards" x-bind:key="card.key">
+                        <button
+                            type="button"
+                            tabindex="-1"
+                            class="photo-carousel-panel"
+                            x-bind:style="panelStyle(place)"
+                            x-bind:aria-label="slides[card.slide].action"
+                            x-bind:aria-current="place + column === 0 ? 'true' : 'false'"
+                            x-on:pointermove="hover = $event.pointerType === 'mouse' ? place + column : -1"
+                            x-on:click="choose(place + column)"
+                        >
+                            <img x-bind:src="slides[card.slide].url" alt="" draggable="false">
+                        </button>
+                    </template>
+                </div>
+            </div>
+            <noscript>
+                @foreach ($slides as $slide)
+                    <img src="{{ $slide['url'] }}" alt="{{ $slide['label'] }}" class="mt-3 w-full rounded-2xl">
+                @endforeach
+            </noscript>
         </div>
     @endif
 </div>

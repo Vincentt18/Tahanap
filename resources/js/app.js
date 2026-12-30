@@ -25,6 +25,104 @@ window.Alpine = Alpine;
 const translations = JSON.parse(document.getElementById('js-translations')?.textContent ?? '{}');
 const translate = (text) => translations[text] ?? text;
 
+/**
+ * Photo carousel: the open photo is column 0 and the rest get narrower to its right.
+ * A step adds cards to one end of the strip; settle() trims it once the movement ends.
+ */
+Alpine.data('photoCarousel', (slides) => {
+    const visible = Math.min(slides.length, 7);
+    const slats = Math.max(visible - 4, 0);
+    const gaps = Math.min(visible, 4) - 1;
+    const shares = [0, 0.61, 0.3, 0.15];
+    const stretched = [0, 0.71, 0.4, 0.25];
+    const squeezed = [0, 0.59, 0.28, 0.13];
+    const room = `(100cqi - var(--carousel-hero) - ${gaps} * var(--carousel-gap) - ${slats * 2} * var(--carousel-slat))`;
+    const openWidth = (others) => `calc(var(--carousel-hero) + ${room} * ${(1 - others).toFixed(2)})`;
+    const wrap = (index) => ((index % slides.length) + slides.length) % slides.length;
+    let nextKey = 0;
+    let timer = null;
+    const makeCard = (slide) => ({ key: nextKey++, slide: wrap(slide) });
+
+    return {
+        slides,
+        cards: Array.from({ length: visible }, (_, index) => makeCard(index)),
+        column: 0,
+        hover: -1,
+        still: false,
+        touchX: 0,
+        get open() {
+            return this.cards[-this.column].slide;
+        },
+        step(by) {
+            clearTimeout(timer);
+            if (by > 0) {
+                const last = this.cards[this.cards.length - 1].slide;
+                this.cards.push(...Array.from({ length: by }, (_, index) => makeCard(last + 1 + index)));
+                this.column -= by;
+            } else {
+                this.settle();
+                this.cards.unshift(makeCard(this.cards[0].slide - 1));
+                this.column = -1;
+                this.moveWithoutAnimation(() => { this.column = 0; });
+            }
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            timer = setTimeout(() => this.settle(), reduced ? 0 : 1020);
+        },
+        choose(column) {
+            this.$refs.row.focus({ preventScroll: true });
+            if (column > 0) {
+                this.step(column);
+            }
+        },
+        swipe(x) {
+            if (Math.abs(x - this.touchX) > 40) {
+                this.step(x < this.touchX ? 1 : -1);
+            }
+        },
+        settle() {
+            this.cards = this.cards.slice(-this.column, visible - this.column);
+            this.column = 0;
+            this.moveWithoutAnimation();
+        },
+        moveWithoutAnimation(afterwards = () => {}) {
+            this.still = true;
+            this.$nextTick(() => {
+                this.$refs.strip.getBoundingClientRect();
+                this.still = false;
+                afterwards();
+            });
+        },
+        widthOf(column) {
+            if (column < 0 || column > 3 || column >= visible) {
+                return 'var(--carousel-slat)';
+            }
+            const isHovering = this.hover >= 0 && this.hover < Math.min(visible, 4);
+            const shareOf = (index) => (! isHovering ? shares : this.hover === index ? stretched : squeezed)[index];
+            if (column > 0) {
+                return `calc(${room} * ${shareOf(column)})`;
+            }
+
+            return openWidth([1, 2, 3].filter((index) => index < visible).reduce((sum, index) => sum + shareOf(index), 0));
+        },
+        panelStyle(place) {
+            const column = place + this.column;
+
+            return {
+                width: this.widthOf(column),
+                marginLeft: place === 0 ? '0px' : `var(${column < 4 ? '--carousel-gap' : '--carousel-slat'})`,
+            };
+        },
+        stripStyle() {
+            const others = squeezed.slice(1, visible).reduce((sum, share) => sum + share, 0);
+
+            return {
+                '--carousel-picture': openWidth(others),
+                transform: `translateX(calc(${this.column} * (var(--carousel-slat) + var(--carousel-gap))))`,
+            };
+        },
+    };
+});
+
 Alpine.start();
 
 document.addEventListener('submit', (event) => {

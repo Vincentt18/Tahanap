@@ -1,3 +1,62 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Photo carousel: one open panel, the others squeezed into narrower ones on its right. */
+.photo-carousel {
+    --carousel-height: clamp(220px, 36cqi, 400px);
+    --carousel-gap: clamp(8px, 1.5cqi, 16px);
+    --carousel-slat: 8px;
+    --carousel-hero: min(calc(var(--carousel-height) * 16 / 9), 62cqi);
+    --carousel-ease: 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+    container-type: inline-size;
+}
+
+.photo-carousel-row {
+    height: var(--carousel-height);
+    overflow: hidden;
+    overflow: clip;
+    touch-action: pan-y;
+}
+
+.photo-carousel-strip {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    transition: transform var(--carousel-ease);
+}
+
+.photo-carousel-panel {
+    position: relative;
+    flex-shrink: 0;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #e7e2d7;
+    cursor: pointer;
+    transition: width var(--carousel-ease), margin-left var(--carousel-ease);
+}
+
+.photo-carousel-panel img {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--carousel-picture);
+    min-width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    transform: translateX(-50%);
+}
+
+.photo-carousel-strip.is-still,
+.photo-carousel-strip.is-still .photo-carousel-panel {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .photo-carousel-strip,
+    .photo-carousel-panel {
+        transition: none;
+    }
+}
