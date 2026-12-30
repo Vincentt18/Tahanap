@@ -8,16 +8,18 @@
         <meta name="robots" content="noindex">
         <title>{{ $title ?? __('Account') }} · Tahanap</title>
 
+        <x-site-icons />
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-[#f7f5ef] pb-16 text-[#17383a] sm:pb-0">
+        <a href="#main-content" class="sr-only z-50 rounded-xl bg-white p-3 text-brand focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-gold">{{ __('Skip to content') }}</a>
+        <div class="min-h-screen bg-cream pb-16 text-ink sm:pb-0 {{ $hasSideMenu ? 'lg:pl-64' : '' }}">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
             @isset($header)
-                <header class="border-b border-[#e7e2d7] bg-white">
+                <header class="border-b border-line bg-white">
                     <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
@@ -25,7 +27,7 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main id="main-content">
                 {{ $slot }}
             </main>
         </div>

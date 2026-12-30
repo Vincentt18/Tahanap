@@ -1,4 +1,4 @@
 <x-error-layout code="429" :title="__('Too many tries')">
     {{ __('Please wait a few minutes before trying again.') }}
-    <x-slot name="actions"><a href="{{ url()->previous() }}" class="rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0d3032] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Go back') }}</a></x-slot>
+    <x-slot name="actions"><a href="{{ url()->previous() }}" class="btn btn-main">{{ __('Go back') }}</a></x-slot>
 </x-error-layout>

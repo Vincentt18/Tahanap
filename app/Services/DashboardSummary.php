@@ -2,17 +2,22 @@
 
 namespace App\Services;
 
+use App\Models\AdminAction;
 use App\Models\Inquiry;
 use App\Models\LandlordVerification;
 use App\Models\Listing;
 use App\Models\ListingReport;
 use App\Models\User;
 use App\Models\VisitRequest;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class DashboardSummary
 {
     private const int LIST_LIMIT = 8;
+
+    private const int ADMIN_LIST_LIMIT = 6;
 
     /**
      * @return array<string, mixed>
@@ -22,8 +27,62 @@ class DashboardSummary
         return match ($user->role) {
             'tenant' => $this->forTenant($user),
             'landlord' => $this->forLandlord($user),
-            'admin' => $this->forAdmin(),
+            'admin' => [...$this->waitingCounts($user), ...$this->forAdmin()],
         };
+    }
+
+    /**
+     * How many things wait for this person, for the menu and the dashboard.
+     *
+     * @return array<string, int>
+     */
+    public function waitingCounts(User $user): array
+    {
+        return match ($user->role) {
+            'tenant' => ['newReplyCount' => $user->inquiries()->withNewReplyForTenant()->count()],
+            'landlord' => [
+                'inquiriesToOpenCount' => $this->inquiriesFor($user)
+                    ->where(fn (Builder $query) => $query->where('status', 'new')->orWhere(fn (Builder $replyQuery) => $replyQuery->withNewReplyForLandlord()))
+                    ->count(),
+                'visitsToConfirmCount' => $this->visitsToConfirm($user)->count(),
+            ],
+            'admin' => [
+                'pendingListingCount' => Listing::query()->awaitingReview()->count(),
+                'openReportCount' => ListingReport::query()->where('status', 'open')->count(),
+                'pendingVerificationCount' => $this->pendingVerifications()->count(),
+                'visitDisagreementCount' => VisitRequest::query()->disputed()->count(),
+            ],
+            default => [],
+        };
+    }
+
+    /**
+     * @return Builder<Inquiry>
+     */
+    private function inquiriesFor(User $landlord): Builder
+    {
+        return Inquiry::query()->whereHas('listing', fn (Builder $query) => $query->where('user_id', $landlord->getKey()));
+    }
+
+    /**
+     * @return Builder<VisitRequest>
+     */
+    private function visitsToConfirm(User $landlord): Builder
+    {
+        return VisitRequest::query()
+            ->whereHas('listing', fn (Builder $query) => $query->where('user_id', $landlord->getKey()))
+            ->upcoming()
+            ->where('status', 'pending');
+    }
+
+    /**
+     * @return Builder<LandlordVerification>
+     */
+    private function pendingVerifications(): Builder
+    {
+        return LandlordVerification::query()
+            ->where('status', 'pending')
+            ->whereHas('landlord', fn (Builder $query) => $query->where('role', 'landlord'));
     }
 
     /**
@@ -31,12 +90,15 @@ class DashboardSummary
      */
     private function forTenant(User $tenant): array
     {
-        $listing = ['listing:id,user_id,title,slug,status,paused_at', 'listing.landlord:id,role,suspended_at'];
+        $listing = ['listing:id,user_id,title,slug,status,paused_at', 'listing.landlord:id,role,suspended_at', 'listing.coverPhoto'];
+        $savedListings = $tenant->favoriteListings()->published();
 
         return [
-            'nextVisit' => $tenant->visitRequests()->with('listing:id,title')->upcoming()->oldest('requested_at')->first(),
-            'newReplyCount' => $tenant->inquiries()->withNewReplyForTenant()->count(),
-            'savedCount' => $tenant->favoriteListings()->published()->count(),
+            ...$this->waitingCounts($tenant),
+            'nextVisit' => $tenant->visitRequests()->with(['listing.landlord', 'listing.coverPhoto', 'room:id,name'])->upcoming()->oldest('requested_at')->first(),
+            'upcomingVisitCount' => $tenant->visitRequests()->upcoming()->count(),
+            'savedCount' => (clone $savedListings)->count(),
+            'savedListings' => $savedListings->with('coverPhoto')->withMin('rooms as minimum_rent', 'monthly_rent')->orderByDesc('favorites.created_at')->limit(4)->get(),
             'tenantInquiries' => $tenant->inquiries()
                 ->with($listing)
                 ->withCount('replies')
@@ -56,16 +118,14 @@ class DashboardSummary
      */
     private function forLandlord(User $landlord): array
     {
-        $ownListings = fn (Builder $query) => $query->where('user_id', $landlord->getKey());
-        $newInquiries = Inquiry::query()->whereHas('listing', $ownListings)->where('status', 'new');
-        $newReplies = Inquiry::query()->whereHas('listing', $ownListings)->withNewReplyForLandlord();
-        $visitsToConfirm = VisitRequest::query()->whereHas('listing', $ownListings)->upcoming()->where('status', 'pending');
+        $newInquiries = $this->inquiriesFor($landlord)->where('status', 'new');
+        $visitsToConfirm = $this->visitsToConfirm($landlord);
         $listingsWithoutPhotos = $landlord->listings()->whereDoesntHave('photos', fn (Builder $query) => $query->where('kind', 'image'));
 
         return [
             'newInquiryCount' => $newInquiries->count(),
-            'newReplyCount' => $newReplies->count(),
-            'visitsToConfirmCount' => $visitsToConfirm->count(),
+            'newReplyCount' => $this->inquiriesFor($landlord)->withNewReplyForLandlord()->count(),
+            'visitsToConfirmCount' => (clone $visitsToConfirm)->count(),
             'listingsWithoutPhotosCount' => $listingsWithoutPhotos->count(),
             'listingCount' => $landlord->listings()->count(),
             'newInquiries' => $newInquiries->with(['tenant:id,name', 'listing:id,title'])->latest()->limit(5)->get(),
@@ -75,18 +135,56 @@ class DashboardSummary
     }
 
     /**
-     * @return array<string, int>
+     * @return array<string, mixed>
      */
     private function forAdmin(): array
     {
         return [
-            'pendingListingCount' => Listing::query()->awaitingReview()->count(),
-            'openReportCount' => ListingReport::query()->where('status', 'open')->count(),
-            'pendingVerificationCount' => LandlordVerification::query()
-                ->where('status', 'pending')
-                ->whereHas('landlord', fn (Builder $query) => $query->where('role', 'landlord'))
-                ->count(),
-            'visitDisagreementCount' => VisitRequest::query()->disputed()->count(),
+            'waitingItems' => $this->oldestWaitingItems(),
+            'recentActions' => AdminAction::query()->latest('id')->limit(self::ADMIN_LIST_LIMIT)->get(),
         ];
+    }
+
+    /**
+     * What has waited longest for an admin, from every queue.
+     *
+     * @return Collection<int, array{icon: string, title: string, label: string, since: CarbonInterface, url: string}>
+     */
+    private function oldestWaitingItems(): Collection
+    {
+        $oldest = fn (Builder $query, string $column = 'created_at'): Collection => $query->oldest($column)->limit(self::ADMIN_LIST_LIMIT)->get()->toBase();
+
+        return collect()
+            ->concat($oldest(Listing::query()->awaitingReview())->map(fn (Listing $listing): array => [
+                'icon' => 'list',
+                'title' => $listing->title,
+                'label' => __('Listing to review'),
+                'since' => $listing->created_at,
+                'url' => route('admin.listings.index', ['listing' => $listing->getKey()]),
+            ]))
+            ->concat($oldest(ListingReport::query()->where('status', 'open')->with('listing:id,title'))->map(fn (ListingReport $report): array => [
+                'icon' => 'flag',
+                'title' => $report->listing->title,
+                'label' => __('Open report'),
+                'since' => $report->created_at,
+                'url' => route('admin.reports.index'),
+            ]))
+            ->concat($oldest($this->pendingVerifications()->with('landlord:id,name'))->map(fn (LandlordVerification $verification): array => [
+                'icon' => 'shield',
+                'title' => $verification->landlord->name,
+                'label' => __('Landlord to verify'),
+                'since' => $verification->created_at,
+                'url' => route('admin.verifications.index'),
+            ]))
+            ->concat($oldest(VisitRequest::query()->disputed()->with('listing:id,title'), 'requested_at')->map(fn (VisitRequest $visitRequest): array => [
+                'icon' => 'calendar',
+                'title' => $visitRequest->listing->title,
+                'label' => __('Visit disagreement'),
+                'since' => $visitRequest->requested_at,
+                'url' => route('admin.visits.index'),
+            ]))
+            ->sortBy('since')
+            ->take(self::ADMIN_LIST_LIMIT)
+            ->values();
     }
 }

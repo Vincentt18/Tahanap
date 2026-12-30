@@ -26,13 +26,13 @@
         ],
     };
 @endphp
-<nav data-bottom-nav aria-label="{{ __('Quick menu') }}" class="fixed inset-x-0 bottom-0 z-30 border-t border-[#e7e2d7] bg-white sm:hidden">
+<nav data-bottom-nav aria-label="{{ __('Quick menu') }}" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white sm:hidden">
     <ul class="grid h-16 grid-cols-4">
         @foreach ($items as [$label, $icon, $url, $patterns])
             @php($isActive = request()->routeIs(...$patterns))
             <li class="min-w-0">
-                <a href="{{ $url }}" @if ($isActive) aria-current="page" @endif class="flex h-full flex-col items-center justify-center gap-1 px-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c57d2a] {{ $isActive ? 'text-[#123f42]' : 'text-[#66797b]' }}">
-                    <x-icon :name="$icon" class="h-6 w-6 {{ $isActive ? 'text-[#b66b1e]' : '' }}" />
+                <a href="{{ $url }}" @if ($isActive) aria-current="page" @endif class="flex h-full flex-col items-center justify-center gap-1 px-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold {{ $isActive ? 'text-brand' : 'text-muted' }}">
+                    <x-icon :name="$icon" class="h-6 w-6 {{ $isActive ? 'text-gold-dark' : '' }}" />
                     <span class="max-w-full truncate">{{ $label }}</span>
                 </a>
             </li>

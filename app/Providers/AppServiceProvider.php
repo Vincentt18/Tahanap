@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\WorkspaceMenu;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
@@ -31,6 +32,15 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.navigation', 'components.public-layout'], fn (ViewInstance $view) => $view->with(
             'unreadNotificationCount',
             Auth::user()?->unreadNotifications()->count() ?? 0,
+        ));
+
+        View::composer(['layouts.app', 'layouts.navigation'], fn (ViewInstance $view) => $view->with(
+            'hasSideMenu',
+            in_array(Auth::user()?->role, ['landlord', 'admin'], true),
+        ));
+        View::composer('layouts.navigation', fn (ViewInstance $view) => $view->with(
+            'menuItems',
+            app(WorkspaceMenu::class)->for(Auth::user()),
         ));
 
         RateLimiter::for('registration', fn (Request $request): array => [

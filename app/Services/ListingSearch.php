@@ -115,7 +115,7 @@ class ListingSearch
             ->published()
             ->whereHas('rooms', fn (Builder $roomQuery) => $this->applyRoomFilters($roomQuery, $filters))
             ->with([
-                'photos' => fn ($photoQuery) => $photoQuery->where('is_cover', true),
+                'cardPhotos',
                 'rooms' => fn (Relation $roomRelation) => $this->applyRoomFilters($roomRelation->getQuery(), $filters),
                 'amenities',
                 'landlord:id,role,landlord_verified_at',

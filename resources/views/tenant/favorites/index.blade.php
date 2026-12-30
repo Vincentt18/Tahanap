@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
-        <p class="text-sm font-semibold uppercase tracking-[0.15em] text-[#b66b1e]">{{ __('Saved places') }}</p>
-        <h1 class="mt-1 text-2xl font-bold tracking-tight text-[#123f42]">{{ __('Your favorites') }}</h1>
+        <p class="eyebrow">{{ __('Saved places') }}</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-brand">{{ __('Your favorites') }}</h1>
     </x-slot>
 
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -15,11 +15,7 @@
             </div>
             <div class="mt-6">{{ $listings->links() }}</div>
         @else
-            <div class="rounded-3xl border border-dashed border-[#cfc9bc] bg-white px-6 py-14 text-center">
-                <h2 class="text-lg font-semibold text-[#123f42]">{{ __('No favorites saved yet.') }}</h2>
-                <p class="mt-2 text-sm leading-6 text-[#52676a]">{{ __('Save a place while browsing to keep it close at hand.') }}</p>
-                <a href="{{ route('listings.search') }}" class="mt-5 inline-flex rounded-xl bg-[#123f42] px-5 py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c57d2a]">{{ __('Browse rooms') }}</a>
-            </div>
+            <x-empty-state icon="heart" :title="__('No favorites saved yet.')" :text="__('Save a place while browsing to keep it close at hand.')" :href="route('listings.search')" :action="__('Browse rooms')" />
         @endif
     </div>
 </x-app-layout>

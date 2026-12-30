@@ -56,15 +56,39 @@ class ListingPhotoTest extends TestCase
         $this->get(route('listings.search'))->assertSee('listings/1/full.webp');
     }
 
-    public function test_listing_photos_are_shown_in_a_carousel_with_controls_only_when_needed(): void
+    public function test_listing_photos_open_in_full_with_next_and_previous_only_when_needed(): void
     {
         $listing = Listing::factory()->create();
-        $listing->photos()->create(['path' => 'listings/1/first.webp', 'kind' => 'image', 'is_cover' => true]);
         $url = route('listings.show', $listing->slug);
+        $this->get($url)->assertOk()->assertDontSee('View full photo');
+        $listing->photos()->create(['path' => 'listings/1/photo-1.webp', 'kind' => 'image', 'is_cover' => true]);
 
-        $this->get($url)->assertOk()->assertSee('listings/1/first.webp')->assertDontSee('Next photo')->assertDontSee('photoCarousel(', false)->assertDontSee('View full photo');
-        $listing->photos()->create(['path' => 'listings/1/second.webp', 'kind' => 'image']);
-        $this->get($url)->assertSee('Next photo')->assertSee('Photo 2 of 2')->assertSee('listings/1/second.webp')->assertSee('photoCarousel(', false)->assertSee('View full photo');
+        $this->get($url)->assertOk()->assertSee('listings/1/photo-1.webp')->assertSee('View full photo')->assertDontSee('Next photo');
+
+        foreach (range(2, 7) as $number) {
+            $listing->photos()->create(['path' => "listings/1/photo-{$number}.webp", 'kind' => 'image', 'sort_order' => $number]);
+        }
+        $this->get($url)->assertSee('Next photo')->assertSee('Photo 7 of 7')->assertSee('listings/1/photo-7.webp')->assertSee('+2 photos');
+    }
+
+    public function test_search_cards_show_the_cover_first_and_stop_at_the_card_limit(): void
+    {
+        $listings = Listing::factory()->count(2)->create();
+        foreach ($listings as $listing) {
+            Room::factory()->for($listing)->create();
+            foreach (range(1, 7) as $number) {
+                $listing->photos()->create([
+                    'path' => "listings/{$listing->id}/photo-{$number}.webp", 'kind' => 'image', 'sort_order' => $number, 'is_cover' => $number === 7,
+                ]);
+            }
+        }
+
+        $response = $this->get(route('listings.search'))->assertOk();
+
+        foreach ($listings as $listing) {
+            $response->assertSeeInOrder(["listings/{$listing->id}/photo-7.webp", "listings/{$listing->id}/photo-1.webp", "listings/{$listing->id}/photo-4.webp"])
+                ->assertDontSee("listings/{$listing->id}/photo-5.webp");
+        }
     }
 
     public function test_listing_cannot_have_more_than_the_maximum_number_of_photos(): void

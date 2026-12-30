@@ -16,7 +16,7 @@ class FavoriteController extends Controller
             ->favoriteListings()
             ->published()
             ->with([
-                'photos' => fn ($query) => $query->where('is_cover', true),
+                'cardPhotos',
                 'rooms' => fn ($query) => $query->orderBy('monthly_rent'),
                 'amenities',
                 'landlord:id,role,landlord_verified_at',

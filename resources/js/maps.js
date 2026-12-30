@@ -48,14 +48,14 @@ function addListingPopup(marker, listing) {
 
     link.href = listing.url;
     link.textContent = listing.title;
-    link.className = 'font-semibold text-[#123f42] underline';
+    link.className = 'font-semibold text-brand underline';
     details.textContent = `${listing.neighborhood} · ₱${Number(listing.minimum_rent).toLocaleString()} / ${translate('month')}`;
-    details.className = 'mt-1 text-sm text-[#40575a]';
+    details.className = 'mt-1 text-sm text-body';
     content.append(link, details);
 
     if (listing.approximate) {
         locationNote.textContent = translate('Approximate area only');
-        locationNote.className = 'mt-1 text-xs text-[#52676a]';
+        locationNote.className = 'mt-1 text-xs text-muted';
         content.append(locationNote);
     }
 

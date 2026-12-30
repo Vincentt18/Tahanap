@@ -14,14 +14,25 @@ use Illuminate\View\View;
 
 class ListingApprovalController extends Controller
 {
-    public function index(): View
+    /**
+     * Shows the queue next to one listing: the chosen one, or the first in the list.
+     */
+    public function index(Request $request): View
     {
+        $listings = Listing::query()
+            ->awaitingReview()
+            ->with(['landlord:id,name', 'coverPhoto'])
+            ->latest()
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+        $chosenListing = Listing::query()->awaitingReview()->find($request->integer('listing'));
+        $selectedListing = $chosenListing ?? $listings->first();
+
         return view('admin.listings.index', [
-            'listings' => Listing::query()
-                ->awaitingReview()
-                ->with(['landlord:id,name,email', 'rooms', 'photos'])
-                ->latest()
-                ->paginate(10),
+            'listings' => $listings,
+            'hasChosenListing' => $chosenListing !== null,
+            'selectedListing' => $selectedListing?->load(['landlord:id,name,email', 'rooms', 'photos']),
         ]);
     }
 

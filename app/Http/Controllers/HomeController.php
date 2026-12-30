@@ -4,12 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Listing;
 use App\Models\ReferencePoint;
+use App\Services\WalkingTimeEstimator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    private const int MAX_SCHOOLS = 8;
+
+    private const int NEARBY_MINUTES = 20;
+
+    public function __invoke(WalkingTimeEstimator $walkingTimeEstimator): View
     {
         $tenantId = auth()->user()?->role === 'tenant' ? auth()->id() : null;
         $featuredListings = Listing::query()
@@ -17,7 +22,7 @@ class HomeController extends Controller
             ->where('is_featured', true)
             ->whereHas('rooms', fn (Builder $query) => $query->available())
             ->with([
-                'photos' => fn ($query) => $query->where('is_cover', true),
+                'cardPhotos',
                 'rooms' => fn ($query) => $query->available()->orderBy('monthly_rent'),
                 'landlord:id,role,landlord_verified_at',
             ])
@@ -38,6 +43,16 @@ class HomeController extends Controller
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name', 'type']),
+            'schools' => ReferencePoint::query()
+                ->where('is_active', true)
+                ->where('type', 'college')
+                ->withCount(['walkingRoutes as nearby_listing_count' => fn (Builder $query) => $query
+                    ->published()
+                    ->where('walking_routes.meters', '<=', $walkingTimeEstimator->metersForMinutes(self::NEARBY_MINUTES))])
+                ->orderByDesc('nearby_listing_count')
+                ->orderBy('name')
+                ->limit(self::MAX_SCHOOLS)
+                ->get(),
         ]);
     }
 }

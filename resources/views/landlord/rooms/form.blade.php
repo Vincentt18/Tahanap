@@ -9,7 +9,7 @@
 <div class="grid gap-5 sm:grid-cols-2">
     <div>
         <x-input-label for="room_type" :value="__('Room type')" />
-        <select id="room_type" x-model="roomType" name="room_type" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+        <select id="room_type" x-model="roomType" name="room_type" required class="mt-1 block w-full rounded-xl border-field focus:border-brand focus:ring-brand">
             @foreach (['private' => 'Private room', 'shared' => 'Shared room', 'studio' => 'Studio'] as $value => $label)
                 <option value="{{ $value }}" @selected(old('room_type', $room?->room_type ?? 'private') === $value)>{{ __($label) }}</option>
             @endforeach
@@ -18,7 +18,7 @@
     </div>
     <div>
         <x-input-label for="gender_policy" :value="__('Gender policy')" />
-        <select id="gender_policy" name="gender_policy" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+        <select id="gender_policy" name="gender_policy" required class="mt-1 block w-full rounded-xl border-field focus:border-brand focus:ring-brand">
             @foreach (['any' => 'Any gender', 'women_only' => 'Women only', 'men_only' => 'Men only'] as $value => $label)
                 <option value="{{ $value }}" @selected(old('gender_policy', $room?->gender_policy ?? 'any') === $value)>{{ __($label) }}</option>
             @endforeach
@@ -43,7 +43,7 @@
 <div>
     <x-input-label for="monthly_utilities" :value="__('Estimated monthly utilities (₱, optional)')" />
     <x-text-input id="monthly_utilities" name="monthly_utilities" type="number" min="0" max="50000" step="1" class="mt-1 block w-full" :value="old('monthly_utilities', $room?->monthly_utilities)" aria-describedby="utilities-help" />
-    <p id="utilities-help" class="mt-2 text-xs text-[#52676a]">{{ __('Used for the move-in cost shown to tenants. Enter 0 if utilities are included in the rent.') }}</p>
+    <p id="utilities-help" class="mt-2 text-xs text-muted">{{ __('Used for the move-in cost shown to tenants. Enter 0 if utilities are included in the rent.') }}</p>
     <x-input-error :messages="$errors->get('monthly_utilities')" class="mt-2" />
 </div>
 
@@ -56,7 +56,7 @@
     <div x-show="roomType === 'shared'">
         <x-input-label for="occupied_beds" :value="__('Beds already taken')" />
         <x-text-input id="occupied_beds" name="occupied_beds" type="number" min="0" max="12" step="1" class="mt-1 block w-full" :value="old('occupied_beds', $room?->occupied_beds ?? 0)" aria-describedby="occupied-beds-help" />
-        <p id="occupied-beds-help" class="mt-2 text-xs text-[#52676a]">{{ __('Tenants see how many beds are left. The room shows as full when every bed is taken.') }}</p>
+        <p id="occupied-beds-help" class="mt-2 text-xs text-muted">{{ __('Tenants see how many beds are left. The room shows as full when every bed is taken.') }}</p>
         <x-input-error :messages="$errors->get('occupied_beds')" class="mt-2" />
     </div>
     <div>
@@ -69,7 +69,7 @@
 <div class="grid gap-5 sm:grid-cols-2">
     <div>
         <x-input-label for="is_available" :value="__('Availability')" />
-        <select id="is_available" x-model="isAvailable" name="is_available" required class="mt-1 block w-full rounded-xl border-[#d6d2c8] focus:border-[#123f42] focus:ring-[#123f42]">
+        <select id="is_available" x-model="isAvailable" name="is_available" required class="mt-1 block w-full rounded-xl border-field focus:border-brand focus:ring-brand">
             <option value="1" @selected(old('is_available', ($room?->is_available ?? true) && ! $opensOn))>{{ __('Available now') }}</option>
             <option value="0" @selected(! old('is_available', ($room?->is_available ?? true) && ! $opensOn))>{{ __('Not available') }}</option>
         </select>
@@ -78,7 +78,7 @@
     <div x-show="isAvailable === '0'">
         <x-input-label for="available_from" :value="__('Available from (optional)')" />
         <x-text-input id="available_from" name="available_from" type="date" min="{{ today()->addDay()->format('Y-m-d') }}" class="mt-1 block w-full" :value="old('available_from', $opensOn?->format('Y-m-d'))" aria-describedby="available-from-help" />
-        <p id="available-from-help" class="mt-2 text-xs text-[#52676a]">{{ __('Tenants will see this date. Choose “Available now” when the room is ready.') }}</p>
+        <p id="available-from-help" class="mt-2 text-xs text-muted">{{ __('Tenants will see this date. Choose “Available now” when the room is ready.') }}</p>
         <x-input-error :messages="$errors->get('available_from')" class="mt-2" />
     </div>
 </div>

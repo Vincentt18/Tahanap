@@ -46,6 +46,8 @@ class Listing extends Model
 
     public const int MAX_FEATURED = 3;
 
+    public const int MAX_CARD_PHOTOS = 5;
+
     /**
      * Days before a landlord is asked if a listing is still available.
      */
@@ -181,6 +183,24 @@ class Listing extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(Photo::class)->orderBy('sort_order');
+    }
+
+    public function coverPhoto(): HasOne
+    {
+        return $this->hasOne(Photo::class)->where('is_cover', true);
+    }
+
+    /**
+     * The photos a listing card shows, with the cover first.
+     */
+    public function cardPhotos(): HasMany
+    {
+        return $this->hasMany(Photo::class)
+            ->where('kind', 'image')
+            ->orderByDesc('is_cover')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->limit(self::MAX_CARD_PHOTOS);
     }
 
     public function tourPhoto(): HasOne

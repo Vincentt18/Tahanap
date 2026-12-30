@@ -6,121 +6,39 @@ import { translate } from './translate';
 window.Alpine = Alpine;
 
 /**
- * Photo carousel: the open photo is column 0 and the rest get narrower to its right.
- * A step adds cards to one end of the strip; settle() trims it once the movement ends.
+ * Listing photos: tap one to see it in full, then move with buttons, arrow keys, or a swipe.
  */
-Alpine.data('photoCarousel', (slides) => {
-    const visible = Math.min(slides.length, 7);
-    const slats = Math.max(visible - 4, 0);
-    const gaps = Math.min(visible, 4) - 1;
-    const shares = [0, 0.61, 0.3, 0.15];
-    const stretched = [0, 0.71, 0.4, 0.25];
-    const squeezed = [0, 0.59, 0.28, 0.13];
-    const room = `(100cqi - var(--carousel-hero) - ${gaps} * var(--carousel-gap) - ${slats * 2} * var(--carousel-slat))`;
-    const openWidth = (others) => `calc(var(--carousel-hero) + ${room} * ${(1 - others).toFixed(2)})`;
-    const wrap = (index) => ((index % slides.length) + slides.length) % slides.length;
-    let nextKey = 0;
-    let timer = null;
-    const makeCard = (slide) => ({ key: nextKey++, slide: wrap(slide) });
-
-    return {
-        slides,
-        cards: Array.from({ length: visible }, (_, index) => makeCard(index)),
-        column: 0,
-        hover: -1,
-        still: false,
-        touchX: null,
-        isFull: false,
-        get open() {
-            return this.cards[-this.column].slide;
-        },
-        step(by) {
-            clearTimeout(timer);
-            if (by > 0) {
-                const last = this.cards[this.cards.length - 1].slide;
-                this.cards.push(...Array.from({ length: by }, (_, index) => makeCard(last + 1 + index)));
-                this.column -= by;
-            } else {
-                this.settle();
-                this.cards.unshift(makeCard(this.cards[0].slide - 1));
-                this.column = -1;
-                this.moveWithoutAnimation(() => { this.column = 0; });
+Alpine.data('photoGallery', (slides) => ({
+    slides,
+    open: 0,
+    isFull: false,
+    touchX: null,
+    showFull(index) {
+        this.open = index;
+        this.isFull = true;
+        this.$refs.fullPhoto.showModal();
+    },
+    step(by) {
+        this.open = (this.open + by + this.slides.length) % this.slides.length;
+    },
+    startSwipe(event) {
+        const isZoomed = (window.visualViewport?.scale ?? 1) > 1.05;
+        this.touchX = event.touches.length === 1 && !isZoomed ? event.touches[0].clientX : null;
+    },
+    endSwipe(event) {
+        if (this.touchX === null) {
+            return;
+        }
+        const distance = event.changedTouches[0].clientX - this.touchX;
+        this.touchX = null;
+        if (Math.abs(distance) > 40) {
+            if (event.cancelable) {
+                event.preventDefault();
             }
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            timer = setTimeout(() => this.settle(), reduced ? 0 : 1020);
-        },
-        choose(column, isRepeatClick) {
-            this.$refs.row.focus({ preventScroll: true });
-            if (column > 0) {
-                this.step(column);
-            } else if (column === 0 && ! isRepeatClick) {
-                this.showFull();
-            }
-        },
-        showFull() {
-            this.isFull = true;
-            this.$refs.fullPhoto.showModal();
-        },
-        startSwipe(event) {
-            const isZoomed = (window.visualViewport?.scale ?? 1) > 1.05;
-            this.touchX = event.touches.length === 1 && ! isZoomed ? event.touches[0].clientX : null;
-        },
-        endSwipe(event) {
-            if (this.touchX === null) {
-                return;
-            }
-            const distance = event.changedTouches[0].clientX - this.touchX;
-            this.touchX = null;
-            if (Math.abs(distance) > 40) {
-                if (event.cancelable) {
-                    event.preventDefault();
-                }
-                this.step(distance < 0 ? 1 : -1);
-            }
-        },
-        settle() {
-            this.cards = this.cards.slice(-this.column, visible - this.column);
-            this.column = 0;
-            this.moveWithoutAnimation();
-        },
-        moveWithoutAnimation(afterwards = () => {}) {
-            this.still = true;
-            this.$nextTick(() => {
-                this.$refs.strip.getBoundingClientRect();
-                this.still = false;
-                afterwards();
-            });
-        },
-        widthOf(column) {
-            if (column < 0 || column > 3 || column >= visible) {
-                return 'var(--carousel-slat)';
-            }
-            const isHovering = this.hover >= 0 && this.hover < Math.min(visible, 4);
-            const shareOf = (index) => (! isHovering ? shares : this.hover === index ? stretched : squeezed)[index];
-            if (column > 0) {
-                return `calc(${room} * ${shareOf(column)})`;
-            }
-
-            return openWidth([1, 2, 3].filter((index) => index < visible).reduce((sum, index) => sum + shareOf(index), 0));
-        },
-        panelStyle(place) {
-            const column = place + this.column;
-
-            return {
-                width: this.widthOf(column),
-                marginLeft: place === 0 ? '0px' : `var(${column < 4 ? '--carousel-gap' : '--carousel-slat'})`,
-            };
-        },
-        stripStyle() {
-            const others = squeezed.slice(1, visible).reduce((sum, share) => sum + share, 0);
-
-            return {
-                '--carousel-picture': openWidth(others),
-                transform: `translateX(calc(${this.column} * (var(--carousel-slat) + var(--carousel-gap))))`,
-            };
-        },
-    };
-});
+            this.step(distance < 0 ? 1 : -1);
+        }
+    },
+}));
 
 /**
  * Listing form: shows one step at a time and checks each step before moving on.
@@ -131,6 +49,7 @@ Alpine.data('listingForm', ({ canSaveEarly, labels }) => ({
     isReady: false,
     stepLabels: labels.steps,
     review: { title: '', description: '', address: '', pin: '', amenities: '', photos: '' },
+    preview: { title: '', neighborhood: '', photoUrl: null },
     init() {
         const form = this.$root;
         const sections = this.sections();
@@ -140,11 +59,25 @@ Alpine.data('listingForm', ({ canSaveEarly, labels }) => ({
 
         form.noValidate = true;
         ['latitude', 'longitude'].forEach((name) => form.elements[name].addEventListener('input', () => this.showPinError('')));
+        form.addEventListener('input', () => this.fillPreview());
+        form.elements.photos.addEventListener('change', () => this.showPreviewPhoto());
+        this.fillPreview();
         this.step = failedStep >= 0 ? failedStep : Math.max(linkedStep, 0);
         this.isReady = true;
         if (failedStep < 0 && linkedStep >= 0) {
             this.$nextTick(() => target.scrollIntoView({ block: 'center' }));
         }
+    },
+    fillPreview() {
+        this.preview.title = this.$root.elements.title.value;
+        this.preview.neighborhood = this.$root.elements.neighborhood.value;
+    },
+    showPreviewPhoto() {
+        const [photo] = this.$root.elements.photos.files;
+        if (this.preview.photoUrl) {
+            URL.revokeObjectURL(this.preview.photoUrl);
+        }
+        this.preview.photoUrl = photo ? URL.createObjectURL(photo) : null;
     },
     sections() {
         return [...this.$root.querySelectorAll('[data-form-step]')];

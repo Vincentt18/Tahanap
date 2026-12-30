@@ -1,0 +1,2 @@
+@props(['name'])
+<span aria-hidden="true" {{ $attributes->merge(['class' => 'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand']) }}>{{ Str::of($name)->squish()->explode(' ')->filter()->map(fn (string $word): string => Str::upper(Str::substr($word, 0, 1)))->pipe(fn ($letters) => $letters->count() > 1 ? $letters->first().$letters->last() : $letters->first()) }}</span>
