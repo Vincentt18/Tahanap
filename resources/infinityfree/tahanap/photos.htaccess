@@ -1,0 +1,6 @@
+# Only the photos that Tahanap itself saves may be opened
+Require all denied
+
+<FilesMatch "\.webp$">
+    Require all granted
+</FilesMatch>

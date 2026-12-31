@@ -146,7 +146,7 @@ class ListingPhotoStorage
             ini_set('memory_limit', '512M');
         }
 
-        if ((int) ini_get('max_execution_time') > 0) {
+        if ((int) ini_get('max_execution_time') > 0 && function_exists('set_time_limit')) {
             set_time_limit(120);
         }
     }

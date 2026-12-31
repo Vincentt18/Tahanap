@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Services\VisitTaskRunner;
 use App\Services\WorkspaceMenu;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
+use Illuminate\Queue\Events\JobQueued;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -19,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(VisitTaskRunner::class);
     }
 
     /**
@@ -28,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Markdown::withSecuredEncoding();
+
+        if (config('app.runs_tasks_on_visits')) {
+            Event::listen(JobQueued::class, fn () => app(VisitTaskRunner::class)->noteNewJob());
+            $this->app->terminating(fn () => app(VisitTaskRunner::class)->run());
+        }
 
         View::composer(['layouts.navigation', 'components.public-layout'], fn (ViewInstance $view) => $view->with(
             'unreadNotificationCount',

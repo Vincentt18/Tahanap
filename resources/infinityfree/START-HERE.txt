@@ -1,0 +1,76 @@
+TAHANAP ON INFINITYFREE
+=======================
+
+YOUR SETUP CODE:  {{CODE}}
+
+Keep this code private. The installer asks for it, so that only you can set up the site.
+
+
+1. CREATE THE WEBSITE AND THE DATABASE
+--------------------------------------
+- Sign in to InfinityFree and create a hosting account. Choose your free address.
+- Open the Control Panel, then "MySQL Databases". Create a database, for example "tahanap".
+- Keep that page open. You need the MySQL hostname, database name, username, and password.
+  The MySQL password is your hosting account password.
+
+
+2. UPLOAD THE FILES
+-------------------
+- Open the "htdocs" folder of your website in the File Manager.
+- Delete the sample files that are already in it, such as index2.html.
+
+  Way A: File Manager
+    Upload each ZIP file from the "zips" folder with "Upload Zip & Extract", straight into htdocs.
+    Upload all {{ZIPS}} of them. The order does not matter.
+
+  Way B: FTP (FileZilla)
+    Upload everything INSIDE the "htdocs" folder of this package into the htdocs folder of your site.
+    There are about {{FILES}} files, so this can take a while. Turn on "Force showing hidden files",
+    because files such as .htaccess are needed too.
+
+- When you are done, your htdocs folder must directly contain index.php, install.php, .htaccess,
+  and a folder named tahanap.
+
+
+3. GET AN EMAIL PASSWORD (GMAIL)
+--------------------------------
+- Turn on 2-Step Verification in your Google account.
+- Open https://myaccount.google.com/apppasswords and create an app password. Copy the 16 letters.
+- Your normal Gmail password does not work here. Another mail service works too, on port 587.
+
+
+4. RUN THE INSTALLER
+--------------------
+- Open your website address, starting with https://. The installer opens by itself.
+- Type the setup code, the database details, your admin account, and the email details.
+- Press "Install Tahanap" once and wait. It saves the settings (.env), creates the tables and the
+  admin, and then deletes itself.
+- Sign in. Admins must connect an authenticator app the first time. Keep the recovery codes.
+
+
+GOOD TO KNOW
+------------
+- No demo accounts or sample listings are in this package.
+- InfinityFree has no cron jobs. Tahanap sends emails and reminders just after someone opens a page,
+  so on a day without visitors they wait for the next visit.
+- Automatic backups do not run here, and InfinityFree keeps none for you. Once a week, export the
+  database in phpMyAdmin and download these folders: tahanap/storage/app and the file tahanap/.env.
+- Link previews on Facebook and Messenger do not work on InfinityFree's free hosting, because its
+  browser check blocks them.
+- To change a setting later, edit tahanap/.env in the File Manager.
+- If you later use your own domain without HTTPS, delete tahanap/storage/framework/https-only.
+
+
+UPDATING LATER
+--------------
+- Build a new package, then upload its files over the old ones. Never delete tahanap/.env or
+  tahanap/storage, because they hold your settings and uploaded photos.
+- Open https://your-address/install.php and type the setup code of the NEW package.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+- "403 Forbidden": the files are one folder too deep. index.php must be directly in htdocs.
+- "This server is not ready yet": the page lists what is missing. Usually a ZIP was not extracted.
+- The setup stopped halfway: open the site and try again. Unfinished tables are cleaned up for you.
+- "500 Server Error": open the newest file in tahanap/storage/logs to see the reason.

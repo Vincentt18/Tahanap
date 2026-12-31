@@ -93,6 +93,13 @@ to do it now. Notifications read more than 90 days ago are deleted every night.
 Open `http://localhost:8000`. Use the same address as `APP_URL`, because links in
 emails point there.
 
+## InfinityFree package
+
+`php resources/infinityfree/build.php` makes a ready-to-upload package in `dist/infinityfree`, with an installer that
+writes `.env` and adds the first admin. Follow `START-HERE.txt` in that folder. The package turns on
+`RUN_TASKS_ON_VISITS`, which sends emails and runs the scheduled commands after page visits, because that host has no
+cron jobs or queue workers. Leave it off where `queue:work` and the scheduler run.
+
 ## Contact details
 
 The contact page shows what you set in `.env`: `CONTACT_EMAIL`, `CONTACT_PHONE`, and

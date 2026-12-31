@@ -119,6 +119,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Tasks On Visits
+    |--------------------------------------------------------------------------
+    |
+    | Hosts without cron jobs and queue workers can send emails and run the
+    | scheduled commands after a page was sent to a visitor instead.
+    |
+    */
+
+    'runs_tasks_on_visits' => (bool) env('RUN_TASKS_ON_VISITS', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Maintenance Mode Driver
     |--------------------------------------------------------------------------
     |

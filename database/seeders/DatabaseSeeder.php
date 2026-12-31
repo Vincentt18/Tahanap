@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Amenity;
 use App\Models\Listing;
-use App\Models\ReferencePoint;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -37,22 +36,8 @@ class DatabaseSeeder extends Seeder
 
         $landlord = User::where('email', 'landlord@tahanap.test')->firstOrFail();
 
-        $this->call(AmenitySeeder::class);
+        $this->call([AmenitySeeder::class, ReferencePointSeeder::class]);
         $amenities = Amenity::query()->orderBy('id')->get();
-
-        $referencePoints = [
-            ['name' => 'University of the Philippines Diliman', 'type' => 'college', 'latitude' => 14.6549, 'longitude' => 121.0645],
-            ['name' => 'Ateneo de Manila University', 'type' => 'college', 'latitude' => 14.6407, 'longitude' => 121.0789],
-            ['name' => 'Miriam College', 'type' => 'college', 'latitude' => 14.6386, 'longitude' => 121.0778],
-            ['name' => 'Eastwood City', 'type' => 'factory', 'latitude' => 14.6091, 'longitude' => 121.0798],
-        ];
-
-        foreach ($referencePoints as $point) {
-            ReferencePoint::firstOrCreate(
-                ['slug' => Str::slug($point['name'])],
-                $point + ['is_active' => true],
-            );
-        }
 
         $neighborhoods = [
             'Katipunan', 'Diliman', 'Loyola Heights', 'Cubao', 'Project 4',
