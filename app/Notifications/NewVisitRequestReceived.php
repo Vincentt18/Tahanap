@@ -35,6 +35,15 @@ class NewVisitRequestReceived extends Notification implements ShouldQueue
         return ['mail', 'database'];
     }
 
+    /**
+     * Skip an email that waited until the visit was answered, cancelled, or over.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        return $channel !== 'mail'
+            || (($this->visitRequest->status ?? 'pending') === 'pending' && $this->visitRequest->requested_at->isFuture());
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         $listing = $this->visitRequest->listing;

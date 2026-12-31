@@ -57,18 +57,23 @@
                         <div class="mt-5 overflow-x-auto">
                             <table class="w-full min-w-[36rem] text-left text-sm">
                                 <thead class="text-xs uppercase tracking-wide text-muted">
-                                    <tr><th class="pb-2 pe-4">{{ __('Room') }}</th><th class="pb-2 pe-4">{{ __('Type') }}</th><th class="pb-2 pe-4">{{ __('Rent') }}</th><th class="pb-2 pe-4">{{ __('Availability') }}</th></tr>
+                                    <tr><th class="pb-2 pe-4">{{ __('Room') }}</th><th class="pb-2 pe-4">{{ __('Type') }}</th><th class="pb-2 pe-4">{{ __('Rent') }}</th><th class="pb-2 pe-4">{{ __('Deposit') }}</th><th class="pb-2 pe-4">{{ __('Move-in cost') }}</th><th class="pb-2 pe-4">{{ __('Availability') }}</th></tr>
                                 </thead>
-                                <tbody class="divide-y divide-line-soft">
+                                <tbody>
                                     @forelse ($listing->rooms as $room)
-                                        <tr>
+                                        <tr class="border-t border-line-soft">
                                             <td class="py-2 pe-4 font-medium text-brand">{{ $room->name }}</td>
                                             <td class="py-2 pe-4">{{ __(ucfirst($room->room_type)) }}</td>
                                             <td class="py-2 pe-4">₱{{ number_format($room->monthly_rent) }} / {{ __('month') }}</td>
+                                            <td class="py-2 pe-4">₱{{ number_format($room->deposit) }}</td>
+                                            <td class="py-2 pe-4">₱{{ number_format($room->moveInCost()) }}</td>
                                             <td class="py-2 pe-4"><x-room-availability :room="$room" /></td>
                                         </tr>
+                                        <tr>
+                                            <td colspan="6" class="pb-3 text-muted"><p class="sticky left-0 w-fit max-w-[calc(100vw-5rem)] leading-6"><span class="font-medium text-brand">{{ __('House rules') }}:</span> {{ implode(' · ', $room->allRules()) }}</p></td>
+                                        </tr>
                                     @empty
-                                        <tr><td colspan="4" class="py-3 text-danger">{{ __('No rooms added yet. Ask the landlord to add room information before publication.') }}</td></tr>
+                                        <tr><td colspan="6" class="py-3 text-danger">{{ __('No rooms added yet. Ask the landlord to add room information before publication.') }}</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

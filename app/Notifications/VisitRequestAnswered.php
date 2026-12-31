@@ -35,6 +35,15 @@ class VisitRequestAnswered extends Notification implements ShouldQueue
         return ['mail', 'database'];
     }
 
+    /**
+     * Skip an email that waited until the answer changed or a confirmed visit was over.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        return $channel !== 'mail'
+            || ($this->visitRequest->status === $this->status && ($this->status !== 'confirmed' || $this->visitRequest->requested_at->isFuture()));
+    }
+
     public function toMail(object $notifiable): MailMessage
     {
         $isConfirmed = $this->status === 'confirmed';

@@ -9,7 +9,18 @@
             </form>
             <x-input-error :messages="$errors->get('email_check')" class="mt-2" />
         @endif
+        @if ($failedEmailCount > 0)
+            <p class="mt-3 leading-6">{{ trans_choice(':count recent email was not sent. You can send it again after this is fixed.|:count recent emails were not sent. You can send them again after this is fixed.', $failedEmailCount) }}</p>
+        @endif
     </section>
+@elseif ($failedEmailCount > 0)
+    <div role="status" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warn-line bg-warn-soft px-5 py-4 text-sm text-warn">
+        <p class="min-w-0 max-w-prose leading-6">{{ trans_choice(':count email from the last :days days was not sent. It is skipped if it is outdated by now.|:count emails from the last :days days were not sent. Outdated ones are skipped.', $failedEmailCount, ['days' => \App\Services\FailedEmails::RESEND_WITHIN_DAYS]) }}</p>
+        <form method="POST" action="{{ route('admin.failed-emails.resend') }}">
+            @csrf
+            <button type="submit" class="btn btn-secondary btn-small">{{ __('Send again') }}</button>
+        </form>
+    </div>
 @endif
 
 @if ($isBackupOverdue)

@@ -148,6 +148,30 @@ class Room extends Model
         return $this->monthly_rent * $this->monthsPaidFirst() + $this->deposit + ($this->monthly_utilities ?? 0);
     }
 
+    public function genderLabel(): string
+    {
+        return match ($this->gender_policy) {
+            'women_only' => __('Women only'),
+            'men_only' => __('Men only'),
+            default => __('Any gender'),
+        };
+    }
+
+    public function curfewLabel(): string
+    {
+        return $this->curfew ? __('Curfew :time', ['time' => Carbon::parse($this->curfew)->format('g:i A')]) : __('No curfew');
+    }
+
+    /**
+     * Who can stay, the curfew, and the house rules.
+     *
+     * @return non-empty-list<string>
+     */
+    public function allRules(): array
+    {
+        return [$this->genderLabel(), $this->curfewLabel(), ...$this->houseRules()];
+    }
+
     /**
      * Only the rules the landlord has stated, ready to show.
      *

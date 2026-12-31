@@ -22,7 +22,7 @@ class DashboardSummary
 
     private const int ADMIN_LIST_LIMIT = 6;
 
-    public function __construct(private EmailHealth $emailHealth, private SiteBackup $siteBackup) {}
+    public function __construct(private EmailHealth $emailHealth, private SiteBackup $siteBackup, private FailedEmails $failedEmails) {}
 
     /**
      * @return array<string, mixed>
@@ -148,6 +148,7 @@ class DashboardSummary
         return [
             'emailWarning' => $this->emailHealth->warning(),
             'canCheckEmail' => ! $this->emailHealth->isTurnedOff(),
+            'failedEmailCount' => $this->failedEmails->count(),
             'isBackupOverdue' => $this->siteBackup->isOverdue(),
             'waitingItems' => $this->oldestWaitingItems(),
             'moveInCount' => MoveIn::query()->count(),

@@ -73,6 +73,15 @@
                                 </dd>
                             </div>
                             <div>
+                                <dt class="font-semibold text-brand">{{ __('House rules') }}</dt>
+                                @php($roomsByRules = $listing->rooms->groupBy(fn ($room) => implode(' · ', $room->allRules())))
+                                @forelse ($roomsByRules as $rules => $rooms)
+                                    <dd class="mt-1 break-words text-body">@if ($roomsByRules->count() > 1)<span class="font-medium text-brand">{{ $rooms->pluck('name')->unique()->join(', ') }}:</span> @endif{{ $rules }}</dd>
+                                @empty
+                                    <dd class="mt-1 text-body">{{ __('Not listed') }}</dd>
+                                @endforelse
+                            </div>
+                            <div>
                                 <dt class="font-semibold text-brand">{{ __('Utilities') }}</dt>
                                 <dd class="mt-1 text-body">{{ $listing->amenities->where('category', 'utility')->pluck('name')->map(fn ($name) => __($name))->join(', ') ?: __('Not listed') }}</dd>
                             </div>

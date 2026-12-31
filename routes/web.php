@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\ConversationReportController as AdminConversationReportController;
 use App\Http\Controllers\Admin\EmailCheckController;
+use App\Http\Controllers\Admin\FailedEmailController;
 use App\Http\Controllers\Admin\FeaturedListingController;
 use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\LandlordVerificationController as AdminLandlordVerificationController;
@@ -169,6 +170,9 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::post('/email-check', EmailCheckController::class)
         ->middleware('throttle:6,1')
         ->name('email-check');
+    Route::post('/failed-emails', FailedEmailController::class)
+        ->middleware('throttle:6,1')
+        ->name('failed-emails.resend');
     Route::get('/visits', [VisitDisagreementController::class, 'index'])->name('visits.index');
     Route::patch('/visits/{visitRequest}', [VisitDisagreementController::class, 'update'])->name('visits.update');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');

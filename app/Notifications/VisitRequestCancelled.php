@@ -8,6 +8,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Carbon;
 
 class VisitRequestCancelled extends Notification implements ShouldQueue
 {
@@ -45,6 +46,14 @@ class VisitRequestCancelled extends Notification implements ShouldQueue
     public function via(object $notifiable): array
     {
         return ['mail', 'database'];
+    }
+
+    /**
+     * Skip an email that waited until the time of the visit was over.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        return $channel !== 'mail' || Carbon::parse($this->time)->isFuture();
     }
 
     public function toMail(object $notifiable): MailMessage

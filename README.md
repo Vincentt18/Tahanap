@@ -42,7 +42,8 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - English and Filipino, chosen per visitor and saved to the account.
 - Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
 - Two-step sign-in for admins, which each admin can turn on or off, with an authenticator app, and a history of admin actions kept for one year.
-- A dashboard warning for admins when emails cannot be sent, with a test email button.
+- A dashboard warning for admins when emails cannot be sent, with a test email button. Emails that
+  failed in the last 3 days can be sent again; outdated ones are skipped.
 - A backup download for admins (database, photos, and verification documents), and a reminder after 7 days without one.
 - Terms of use, privacy notice, and a contact page.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.

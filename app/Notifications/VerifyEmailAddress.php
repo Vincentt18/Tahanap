@@ -23,4 +23,12 @@ class VerifyEmailAddress extends VerifyEmail implements ShouldQueue
     {
         $this->afterCommit();
     }
+
+    /**
+     * Skip an email that waited until the address was already confirmed.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        return ! $notifiable->hasVerifiedEmail();
+    }
 }

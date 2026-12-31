@@ -89,6 +89,48 @@ class HouseRulesTest extends TestCase
         $this->assertSame([$tag], array_column($response->viewData('filterTags'), 'label'));
     }
 
+    public function test_compare_page_names_the_rooms_only_when_their_rules_differ(): void
+    {
+        [$mixed, $same] = Listing::factory()->count(2)->create();
+        $rules = ['gender_policy' => 'women_only', 'curfew' => '22:00:00', 'pets_allowed' => false];
+        Room::factory()->for($mixed)->create([...$rules, 'name' => 'Front Room']);
+        Room::factory()->for($mixed)->create(['name' => 'Back Room', 'gender_policy' => 'any', 'curfew' => null]);
+        Room::factory()->for($same)->create([...$rules, 'name' => 'Attic Room']);
+        Room::factory()->for($same)->create([...$rules, 'name' => 'Garden Room']);
+
+        foreach ([$mixed, $same] as $listing) {
+            $this->post(route('comparison.store', $listing));
+        }
+
+        $this->get(route('comparison.index'))
+            ->assertSeeText('Front Room: Women only · Curfew 10:00 PM · No pets')
+            ->assertSeeText('Back Room: Any gender · No curfew')
+            ->assertDontSeeText('Attic Room')
+            ->assertDontSeeText('Garden Room');
+    }
+
+    public function test_admin_sees_the_costs_and_rules_before_approving(): void
+    {
+        $listing = Listing::factory()->create(['status' => 'pending']);
+        Room::factory()->for($listing)->create([
+            'monthly_rent' => 4000, 'deposit' => 7000, 'gender_policy' => 'men_only', 'curfew' => null, 'smoking_allowed' => false,
+        ]);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('admin.listings.index'))
+            ->assertSeeTextInOrder(['₱4,000', '₱7,000', '₱11,000', 'House rules:', 'Men only · No curfew · No smoking']);
+    }
+
+    public function test_safety_tip_is_shown_with_the_contact_forms(): void
+    {
+        $listing = Listing::factory()->create();
+        Room::factory()->for($listing)->create();
+        $tip = 'Visit the room before you pay any deposit';
+
+        $this->get(route('listings.show', $listing->slug))->assertDontSeeText($tip);
+        $this->actingAs(User::factory()->create())->get(route('listings.show', $listing->slug))->assertSeeText($tip);
+    }
+
     public function test_house_rule_filters_can_be_saved_as_a_search(): void
     {
         $tenant = User::factory()->create();

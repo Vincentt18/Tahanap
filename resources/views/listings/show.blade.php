@@ -76,14 +76,14 @@
                                 <div class="flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <h3 class="font-semibold text-brand">{{ $room->name }}</h3>
-                                        <p class="mt-1 text-sm text-muted">{{ __(ucfirst($room->room_type)) }} · {{ $room->gender_policy === 'any' ? __('Any gender') : ($room->gender_policy === 'women_only' ? __('Women only') : __('Men only')) }} · {{ __('Capacity :count', ['count' => $room->capacity]) }}</p>
+                                        <p class="mt-1 text-sm text-muted">{{ __(ucfirst($room->room_type)) }} · {{ $room->genderLabel() }} · {{ __('Capacity :count', ['count' => $room->capacity]) }}</p>
                                     </div>
                                     <p class="font-bold text-brand">₱{{ number_format($room->monthly_rent) }}<span class="text-sm font-medium text-muted"> / {{ __('month') }}</span></p>
                                 </div>
                                 <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                                     <x-room-availability :room="$room" class="font-semibold text-good" />
                                     <span>{{ __('Deposit: ₱:amount', ['amount' => number_format($room->deposit)]) }}</span>
-                                    <span>{{ $room->curfew ? __('Curfew :time', ['time' => \Illuminate\Support\Carbon::parse($room->curfew)->format('g:i A')]) : __('No curfew') }}</span>
+                                    <span>{{ $room->curfewLabel() }}</span>
                                 </div>
                                 @php($houseRules = $room->houseRules())
                                 @if ($houseRules !== [])
@@ -158,6 +158,13 @@
                         </section>
                     @elseif (Auth::user()->role === 'tenant')
                         <section id="contact" class="scroll-mt-4 grid gap-6 border-t border-line pt-7 sm:grid-cols-2" aria-label="{{ __('Contact the landlord') }}">
+                            <div role="note" class="flex items-start gap-3 rounded-2xl border border-warn-line bg-warn-soft p-4 text-sm leading-6 text-warn sm:col-span-2">
+                                <x-icon name="shield" class="mt-0.5" />
+                                <div>
+                                    <p class="font-bold">{{ __('Stay safe') }}</p>
+                                    <p>{{ __('Visit the room before you pay any deposit, and ask for a receipt. If something feels wrong, do not pay, and report the listing.') }}</p>
+                                </div>
+                            </div>
                             <form id="inquiry-form" method="POST" action="{{ route('tenant.inquiries.store', $listing) }}" class="scroll-mt-4 rounded-2xl border border-line bg-white p-5">
                                 @csrf
                                 <h2 class="text-lg font-bold text-brand">{{ __('Ask the landlord') }}</h2>
