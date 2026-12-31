@@ -44,6 +44,7 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Two-step sign-in for admins, which each admin can turn on or off, with an authenticator app, and a history of admin actions kept for one year.
 - A dashboard warning for admins when emails cannot be sent, with a test email button. Emails that
   failed in the last 3 days can be sent again; outdated ones are skipped.
+  Failed emails are deleted after a week.
 - A backup download for admins (database, photos, and verification documents), and a reminder after 7 days without one.
 - Terms of use, privacy notice, and a contact page.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
@@ -150,7 +151,8 @@ comparison limits, inquiry/visit consent and ownership, admin management, and
 location privacy.
 
 GitHub Actions runs the same tests on SQLite and MySQL, builds the frontend, and checks the code
-style on every push and pull request. See the **Actions** tab on GitHub for the results.
+style on every push and pull request. Every Monday, and when a package changes, it also checks the packages
+for known security problems. See the **Actions** tab on GitHub for the results.
 
 Build the production frontend assets:
 

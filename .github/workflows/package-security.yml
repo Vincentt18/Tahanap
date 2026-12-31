@@ -1,0 +1,50 @@
+name: Package security
+
+on:
+  schedule:
+    # Every Monday at 8:17 AM in Manila (GitHub uses UTC)
+    - cron: '17 0 * * 1'
+  push:
+    paths:
+      - composer.lock
+      - package-lock.json
+      - .github/workflows/package-security.yml
+  pull_request:
+    paths:
+      - composer.lock
+      - package-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Known security problems
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check the PHP packages
+        run: composer audit --locked --abandoned=report
+
+      - name: Check the JavaScript packages
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high

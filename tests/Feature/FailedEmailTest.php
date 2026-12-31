@@ -10,10 +10,14 @@ use App\Notifications\VisitRequestAnswered;
 use App\Notifications\VisitRequestCancelled;
 use App\Notifications\VisitRequestRescheduled;
 use App\Services\EmailHealth;
+use Illuminate\Console\Application as Artisan;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class FailedEmailTest extends TestCase
@@ -89,6 +93,22 @@ class FailedEmailTest extends TestCase
         $this->assertSame(['new' => false, 'moved' => false, 'confirmed' => false, 'cancelled' => false], $emails());
         $this->assertTrue((new NewVisitRequestReceived($visit))->shouldSend($tenant, 'database'), 'The bell keeps its own history.');
         $this->assertFalse((new VerifyEmailAddress)->shouldSend($tenant, 'mail'));
+    }
+
+    public function test_failed_emails_are_deleted_after_a_week(): void
+    {
+        foreach (['old' => 8, 'recent' => 6] as $uuid => $days) {
+            DB::table('failed_jobs')->insert([
+                'uuid' => $uuid, 'connection' => 'database', 'queue' => 'default', 'payload' => '{}', 'exception' => 'x', 'failed_at' => now()->subDays($days),
+            ]);
+        }
+        $command = collect(app(Schedule::class)->events())
+            ->map(fn (Event $event): string => Str::after((string) $event->command, Artisan::artisanBinary().' '))
+            ->sole(fn (string $command): bool => str_starts_with($command, 'queue:prune-failed'));
+
+        $this->artisan($command)->assertSuccessful();
+
+        $this->assertSame(['recent'], DB::table('failed_jobs')->pluck('uuid')->all());
     }
 
     public function test_only_admins_can_send_failed_emails_again(): void

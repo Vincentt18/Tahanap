@@ -16,6 +16,11 @@ class FailedEmails
      */
     public const int RESEND_WITHIN_DAYS = 3;
 
+    /**
+     * They can hold personal details, so they are deleted soon after they can no longer be sent.
+     */
+    public const int KEEP_DAYS = 7;
+
     public function __construct(private VisitTaskRunner $visitTaskRunner) {}
 
     public function count(): int
