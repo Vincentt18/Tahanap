@@ -123,6 +123,55 @@ class TwoStepSignInTest extends TestCase
         $this->withSession(['two_step_passed' => $oldMark])->get(route('admin.dashboard'))->assertRedirect(route('two-step.challenge'));
     }
 
+    public function test_admin_turns_two_step_sign_in_off_with_the_password_and_on_again(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get(route('profile.edit'))->assertSee('Turn off two-step sign-in');
+
+        $this->delete(route('two-step.turn-off'), ['current_password' => 'wrong'])->assertSessionHasErrorsIn('twoStepOff', 'current_password');
+        $this->assertTrue($admin->fresh()->hasTwoStepSignIn());
+        $this->delete(route('two-step.turn-off'), ['current_password' => 'password'])->assertRedirect(route('profile.edit'));
+        $this->assertNull($admin->fresh()->two_factor_secret);
+
+        $this->post(route('logout'));
+        $this->signIn($admin);
+        $this->get(route('admin.dashboard'))->assertOk();
+        $this->get(route('profile.edit'))->assertSee('Anyone who learns your password')->assertDontSee('Turn off two-step sign-in');
+
+        $secret = $this->get(route('two-step.setup'))->assertOk()->assertDontSee('Not now')->viewData('secret');
+        $this->post(route('two-step.enable'), ['code' => $this->code($secret)])->assertRedirect(route('two-step.recovery-codes'));
+        $this->assertTrue($admin->fresh()->hasTwoStepSignIn());
+        $this->assertSame(['two_step_turned_off', 'two_step_turned_on'], AdminAction::query()->oldest('id')->pluck('action')->all());
+
+        $this->post(route('logout'));
+        $this->signIn($admin);
+        $this->get(route('admin.dashboard'))->assertRedirect(route('two-step.challenge'));
+    }
+
+    public function test_new_admin_can_choose_not_now(): void
+    {
+        $admin = User::factory()->withoutTwoStepSignIn()->create(['role' => 'admin']);
+        $this->signIn($admin);
+        $this->get(route('admin.users.index'))->assertRedirect(route('two-step.setup'));
+        $this->get(route('two-step.setup'))->assertSee('Not now');
+
+        $this->delete(route('two-step.turn-off'))->assertRedirect(route('admin.users.index'));
+        $this->app['auth']->forgetGuards();
+
+        $this->get(route('admin.users.index'))->assertOk();
+    }
+
+    public function test_two_step_sign_in_cannot_be_turned_off_before_entering_the_code_or_by_other_roles(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->signIn($admin);
+
+        $this->delete(route('two-step.turn-off'), ['current_password' => 'password'])->assertRedirect(route('two-step.challenge'));
+
+        $this->assertTrue($admin->fresh()->hasTwoStepSignIn());
+        $this->actingAs(User::factory()->create(['role' => 'landlord']))->delete(route('two-step.turn-off'))->assertNotFound();
+    }
+
     public function test_making_new_recovery_codes_needs_the_password(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -149,6 +198,7 @@ class TwoStepSignInTest extends TestCase
         $this->artisan('admin:reset-two-step', ['email' => $admin->email])->assertSuccessful();
 
         $this->assertFalse($admin->fresh()->hasTwoStepSignIn());
+        $this->assertFalse($admin->fresh()->hasTurnedOffTwoStepSignIn(), 'The admin must be asked again.');
         $this->assertSame('two_step_reset', AdminAction::query()->sole()->action);
     }
 

@@ -12,7 +12,7 @@ class EnsureTwoStepSignIn
     public function __construct(private TwoStepSignIn $twoStepSignIn) {}
 
     /**
-     * Keep admins out of every page until they enter the code from their phone.
+     * Keep admins out of every page until they enter the code from their phone, unless they turned this off.
      *
      * @param  Closure(Request): (Response)  $next
      */
@@ -21,6 +21,7 @@ class EnsureTwoStepSignIn
         $user = $request->user();
 
         if ($user?->role !== 'admin'
+            || $user->hasTurnedOffTwoStepSignIn()
             || $request->routeIs('two-step.*', 'logout', 'language.update')
             || $this->twoStepSignIn->hasPassed($request->session(), $user)) {
             return $next($request);

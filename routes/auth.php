@@ -70,6 +70,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:10,1')
         ->name('two-step.enable');
 
+    Route::delete('two-step/setup', [TwoStepSignInController::class, 'turnOff'])
+        ->middleware('throttle:6,1')
+        ->name('two-step.turn-off');
+
     Route::get('two-step/recovery-codes', [TwoStepSignInController::class, 'recoveryCodes'])
         ->name('two-step.recovery-codes');
 

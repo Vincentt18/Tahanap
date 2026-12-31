@@ -1,7 +1,7 @@
 <x-guest-layout>
     <x-slot name="title">{{ __('Set up two-step sign-in') }}</x-slot>
     <h1 class="text-2xl font-bold tracking-tight text-brand">{{ $isReplacing ? __('Use a new phone') : __('Set up two-step sign-in') }}</h1>
-    <p class="mt-2 text-sm leading-6 text-muted">{{ __('Admins can open private documents, so signing in needs your password and a code from your phone.') }}</p>
+    <p class="mt-2 text-sm leading-6 text-muted">{{ __('Admins can open private documents. With two-step sign-in, signing in needs your password and a code from your phone.') }}</p>
 
     <ol class="mt-5 list-decimal space-y-4 pl-5 text-sm leading-6 text-body">
         <li>{{ __('Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.') }}</li>
@@ -26,9 +26,15 @@
         <button type="submit" class="btn btn-main mt-5 w-full">{{ __('Turn on') }}</button>
     </form>
 
-    @if ($isReplacing)
+    @if ($isReplacing || auth()->user()->hasTurnedOffTwoStepSignIn())
         <p class="mt-4 text-center text-sm"><a href="{{ route('profile.edit') }}" class="link">{{ __('Cancel') }}</a></p>
     @else
+        <form method="POST" action="{{ route('two-step.turn-off') }}" class="mt-3">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-secondary w-full">{{ __('Not now') }}</button>
+        </form>
+        <p class="mt-3 text-center text-xs leading-5 text-muted">{{ __('You can turn it on or off later in your profile, under Security.') }}</p>
         <form method="POST" action="{{ route('logout') }}" class="mt-4 text-center">
             @csrf
             <button type="submit" class="link">{{ __('Log Out') }}</button>

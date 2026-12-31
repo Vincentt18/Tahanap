@@ -41,7 +41,7 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - A notification bell for visits, listing reviews, verification, tenant reviews, and saved-search matches.
 - English and Filipino, chosen per visitor and saved to the account.
 - Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
-- Two-step sign-in for admins with an authenticator app, and a history of admin actions kept for one year.
+- Two-step sign-in for admins, which each admin can turn on or off, with an authenticator app, and a history of admin actions kept for one year.
 - A dashboard warning for admins when emails cannot be sent, with a test email button.
 - A backup download for admins (database, photos, and verification documents), and a reminder after 7 days without one.
 - Terms of use, privacy notice, and a contact page.
@@ -120,7 +120,8 @@ the password `password` for local development only.
 | Landlord | `landlord@tahanap.test` |
 | Admin | `admin@tahanap.test` |
 
-Admins must set up two-step sign-in the first time they sign in. If an admin loses both their phone and
+Admins are asked to set up two-step sign-in the first time they sign in. They can choose “Not now”, and turn it
+on or off later in their profile, under Security. If an admin loses both their phone and
 their recovery codes, run this on the server:
 
 ```powershell

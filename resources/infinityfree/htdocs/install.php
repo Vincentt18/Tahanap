@@ -638,8 +638,8 @@ $field = function (string $name, string $label, string $hint = '', array $attrib
             <p><?= $done === 'kept' ? 'The database already had Tahanap data, so it was kept.' : 'The settings are saved and the database is set up.' ?></p>
             <ol>
                 <li>Sign in as <strong><?= e_($setup['admin_email']) ?></strong> with the password you chose.</li>
-                <li>Admins need an authenticator app, such as Google Authenticator. Tahanap shows the steps the first time you sign in. Keep the recovery codes somewhere safe.</li>
-                <?php if ($done === 'kept') { ?><li>Every admin has to set up the authenticator app again.</li><?php } ?>
+                <li>For a safer admin account, connect an authenticator app, such as Google Authenticator. Tahanap offers this the first time you sign in. Keep the recovery codes somewhere safe.</li>
+                <?php if ($done === 'kept') { ?><li>Admins who used an authenticator app have to set it up again.</li><?php } ?>
                 <?php if ($setup['settings']['MAIL_MAILER'] === 'smtp') { ?>
                     <li>Look for the test email in your inbox, and in the spam folder too.</li>
                 <?php } else { ?>

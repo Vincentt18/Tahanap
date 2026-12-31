@@ -67,6 +67,14 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
+     * This admin chose to sign in with only a password.
+     */
+    public function hasTurnedOffTwoStepSignIn(): bool
+    {
+        return ! $this->hasTwoStepSignIn() && $this->two_factor_turned_off_at !== null;
+    }
+
+    /**
      * Locks the admin accounts, so call it in the transaction that removes one.
      */
     public function isLastAdmin(): bool
@@ -145,6 +153,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_step' => 'integer',
+            'two_factor_turned_off_at' => 'datetime',
         ];
     }
 }

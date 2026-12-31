@@ -1,7 +1,7 @@
 @php
     $openTab = match (true) {
         $errors->userDeletion->isNotEmpty() => 'delete',
-        $errors->updatePassword->isNotEmpty() || $errors->twoStep->isNotEmpty() || session('status') === 'password-updated' => 'security',
+        $errors->updatePassword->isNotEmpty() || $errors->twoStep->isNotEmpty() || $errors->twoStepOff->isNotEmpty() || in_array(session('status'), ['password-updated', 'two-step-turned-off'], true) => 'security',
         default => 'details',
     };
     $tabs = ['details' => [__('Details'), 'user'], 'security' => [__('Security'), 'shield'], 'delete' => [__('Delete Account'), 'close']];

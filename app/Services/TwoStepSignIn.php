@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -51,6 +52,7 @@ class TwoStepSignIn
             'two_factor_secret' => $secret,
             'two_factor_confirmed_at' => now(),
             'two_factor_last_step' => $step,
+            'two_factor_turned_off_at' => null,
         ]);
 
         return $this->replaceRecoveryCodes($user);
@@ -98,15 +100,32 @@ class TwoStepSignIn
     }
 
     /**
-     * Written without the model, so it also works when the saved secret can no longer be decrypted.
+     * Let an admin sign in with only a password until they turn two-step sign-in on again.
+     */
+    public function turnOff(User $user): void
+    {
+        $this->clear($user, now());
+    }
+
+    /**
+     * The admin is asked to set up two-step sign-in again at the next sign-in.
      */
     public function reset(User $user): void
+    {
+        $this->clear($user, null);
+    }
+
+    /**
+     * Written without the model, so it also works when the saved secret can no longer be decrypted.
+     */
+    private function clear(User $user, ?CarbonInterface $turnedOffAt): void
     {
         User::query()->whereKey($user->getKey())->toBase()->update([
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
             'two_factor_last_step' => 0,
+            'two_factor_turned_off_at' => $turnedOffAt,
         ]);
     }
 

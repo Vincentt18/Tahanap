@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminAction;
 use App\Models\User;
 use App\Services\TwoStepSignIn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -89,13 +91,47 @@ class TwoStepSignInController extends Controller
             'current_password' => [Rule::requiredIf($user->hasTwoStepSignIn()), Rule::when($user->hasTwoStepSignIn(), ['current_password'])],
         ])['code'];
         $secret = Crypt::decryptString($request->session()->get(self::PENDING_SECRET));
+        $wasOn = $user->hasTwoStepSignIn();
         $recoveryCodes = $this->limitAttempts($user, fn (): ?array => $this->twoStepSignIn->enable($user, $secret, $code));
+
+        if (! $wasOn) {
+            AdminAction::record($user, 'two_step_turned_on', $user->historyName());
+        }
 
         $request->session()->forget(self::PENDING_SECRET);
         $this->twoStepSignIn->markPassed($request->session(), $user);
         $request->session()->regenerate();
 
         return redirect()->route('two-step.recovery-codes')->with('recovery_codes', $recoveryCodes);
+    }
+
+    /**
+     * Also used on the first visit by an admin who does not want to set it up.
+     */
+    public function turnOff(Request $request): RedirectResponse
+    {
+        $user = $this->admin($request);
+
+        if ($this->mustEnterCodeFirst($request, $user)) {
+            return redirect()->route('two-step.challenge');
+        }
+
+        $wasOn = $user->hasTwoStepSignIn();
+        if ($wasOn) {
+            $request->validateWithBag('twoStepOff', ['current_password' => ['required', 'current_password']]);
+        }
+
+        if (! $user->hasTurnedOffTwoStepSignIn()) {
+            DB::transaction(function () use ($user): void {
+                $this->twoStepSignIn->turnOff($user);
+                AdminAction::record($user, 'two_step_turned_off', $user->historyName());
+            });
+        }
+        $request->session()->forget(self::PENDING_SECRET);
+
+        return $wasOn
+            ? redirect()->route('profile.edit')->with('status', 'two-step-turned-off')
+            : redirect()->intended(route('dashboard', absolute: false));
     }
 
     /**

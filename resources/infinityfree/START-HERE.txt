@@ -45,7 +45,8 @@ Keep this code private. The installer asks for it, so that only you can set up t
 - Type the setup code, the database details, your admin account, and the email details.
 - Press "Install Tahanap" once and wait. It saves the settings (.env), creates the tables and the
   admin, and then deletes itself.
-- Sign in. Admins must connect an authenticator app the first time. Keep the recovery codes.
+- Sign in. Tahanap offers to connect an authenticator app the first time, which is safer. Keep the
+  recovery codes. You can turn it on or off later in your profile, under Security.
 
 
 GOOD TO KNOW
