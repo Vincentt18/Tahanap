@@ -2,14 +2,13 @@
 
 namespace App\Console\Commands;
 
-use App\Models\LandlordVerification;
+use App\Services\SiteBackup;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
 use ZipArchive;
@@ -18,7 +17,7 @@ use ZipArchive;
 #[Description('Back up the database and uploaded files to a ZIP file')]
 class BackupApplication extends Command
 {
-    public function handle(): int
+    public function handle(SiteBackup $siteBackup): int
     {
         $directory = (string) config('backup.path');
         $name = 'tahanap-'.now()->format('Y-m-d-His');
@@ -29,7 +28,7 @@ class BackupApplication extends Command
         try {
             File::ensureDirectoryExists($directory, 0700);
             $databaseName = $this->dumpDatabase($databaseFile);
-            $fileCount = $this->createArchive($partialFile, $databaseFile, $databaseName);
+            $fileCount = $this->createArchive($partialFile, [$databaseName => $databaseFile, ...$siteBackup->uploadedFiles()]);
             $this->verifyArchive($partialFile, $databaseName, $fileCount);
 
             if (! File::move($partialFile, $backupFile)) {
@@ -89,20 +88,15 @@ class BackupApplication extends Command
         return 'database.sql';
     }
 
-    private function createArchive(string $path, string $databaseFile, string $databaseName): int
+    /**
+     * @param  array<string, string>  $files  Name in the ZIP file => path on this server
+     */
+    private function createArchive(string $path, array $files): int
     {
         $archive = new ZipArchive;
 
         if ($archive->open($path, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
             throw new RuntimeException('The backup file could not be created.');
-        }
-
-        $files = [$databaseName => $databaseFile];
-        foreach (['public' => 'listings', LandlordVerification::DISK => 'verifications'] as $diskName => $folder) {
-            $disk = Storage::disk($diskName);
-            foreach ($disk->allFiles($folder) as $file) {
-                $files["files/{$file}"] = $disk->path($file);
-            }
         }
 
         $password = (string) config('backup.password');

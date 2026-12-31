@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Room;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,6 +38,11 @@ class StoreRoomRequest extends FormRequest
             'available_from' => ['nullable', 'date', 'after:today'],
             'capacity' => ['required', 'integer', 'between:1,12'],
             'occupied_beds' => ['required', 'integer', 'min:0', 'lte:capacity'],
+            'visitor_rule' => ['nullable', Rule::in(array_keys(Room::VISITOR_RULES))],
+            'pets_allowed' => ['nullable', 'boolean'],
+            'smoking_allowed' => ['nullable', 'boolean'],
+            'minimum_stay_months' => ['nullable', 'integer', 'between:1,24'],
+            'advance_months' => ['nullable', 'integer', 'between:1,12'],
         ];
     }
 }

@@ -30,6 +30,7 @@
     'school' => 'M12 4.500 2.500 9.500l9.500 5 9.500-5-9.500-5ZM6.500 12v5c1.500 1.300 3.400 2 5.500 2s4-.7 5.500-2v-5M21.500 9.500V15',
     'arrow-left' => 'M20 12H4m7-7-7 7 7 7',
     'arrow-right' => 'M4 12h16m-7-7 7 7-7 7',
+    'download' => 'M12 4v11m-4.500-4.500L12 15l4.500-4.500M4.500 19.500h15',
     'close' => 'M6 6l12 12M18 6L6 18',
 ])
 <svg {{ $attributes->merge(['class' => 'h-5 w-5 shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $name === 'more' ? 3 : 1.9 }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $paths[$name] }}" /></svg>

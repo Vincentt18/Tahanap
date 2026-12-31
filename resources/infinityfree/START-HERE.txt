@@ -53,8 +53,10 @@ GOOD TO KNOW
 - No demo accounts or sample listings are in this package.
 - InfinityFree has no cron jobs. Tahanap sends emails and reminders just after someone opens a page,
   so on a day without visitors they wait for the next visit.
-- Automatic backups do not run here, and InfinityFree keeps none for you. Once a week, export the
-  database in phpMyAdmin and download these folders: tahanap/storage/app and the file tahanap/.env.
+- Automatic backups do not run here, and InfinityFree keeps none for you. Once a week, sign in as the
+  admin, open "Backup", and download the ZIP file. The dashboard reminds you when it is overdue.
+  Also download tahanap/.env once, and again after you change it. It is not in the ZIP file.
+- If emails stop working, for example after a password change, the admin dashboard shows a warning.
 - Link previews on Facebook and Messenger do not work on InfinityFree's free hosting, because its
   browser check blocks them.
 - To change a setting later, edit tahanap/.env in the File Manager.

@@ -1,3 +1,24 @@
+@if ($emailWarning)
+    <section role="alert" class="mb-6 rounded-2xl border border-danger-line bg-danger-soft p-5 text-sm text-danger" aria-labelledby="email-warning-heading">
+        <h2 id="email-warning-heading" class="text-base font-bold">{{ $canCheckEmail ? __('Emails are not being sent') : __('Emails are turned off') }}</h2>
+        <p class="mt-1 leading-6">{{ $emailWarning }}</p>
+        @if ($canCheckEmail)
+            <form method="POST" action="{{ route('admin.email-check') }}" class="mt-4">
+                @csrf
+                <button type="submit" class="btn btn-secondary btn-small">{{ __('Send me a test email') }}</button>
+            </form>
+            <x-input-error :messages="$errors->get('email_check')" class="mt-2" />
+        @endif
+    </section>
+@endif
+
+@if ($isBackupOverdue)
+    <div role="status" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warn-line bg-warn-soft px-5 py-4 text-sm text-warn">
+        <p>{{ __('No backup has been made in the last :count days.', ['count' => \App\Services\SiteBackup::REMIND_AFTER_DAYS]) }}</p>
+        <a href="{{ route('admin.backup.show') }}" class="btn btn-secondary btn-small">{{ __('Make a backup') }}</a>
+    </div>
+@endif
+
 <div class="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">
     <x-stat-tile :href="route('admin.listings.index')" icon="list" :value="$pendingListingCount" :label="trans_choice('listing to review|listings to review', $pendingListingCount)" :is-urgent="$pendingListingCount > 0" />
     <x-stat-tile :href="route('admin.reports.index')" icon="flag" :value="$openReportCount" :label="trans_choice('open report|open reports', $openReportCount)" :is-urgent="$openReportCount > 0" />

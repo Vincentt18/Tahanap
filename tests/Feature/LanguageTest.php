@@ -8,6 +8,7 @@ use App\Models\ConversationReport;
 use App\Models\LandlordVerification;
 use App\Models\Listing;
 use App\Models\ListingReport;
+use App\Models\Room;
 use App\Models\User;
 use App\Models\VisitingHour;
 use App\Notifications\ListingReviewed;
@@ -84,7 +85,8 @@ class LanguageTest extends TestCase
             ...array_values(LandlordVerification::DOCUMENT_TYPES),
             ...array_values(UserSearchRequest::STATUSES),
             ...array_values(VisitingHour::WEEKDAYS),
-            'Cancelled',
+            ...array_values(Room::VISITOR_RULES),
+            'Cancelled', 'Pets', 'Smoking',
         ]);
         foreach ([...File::allFiles(resource_path('views')), ...File::allFiles(app_path())] as $file) {
             preg_match_all("/(?:__|trans_choice|@lang)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/u", $file->getContents(), $matches);

@@ -25,6 +25,11 @@ use Illuminate\Support\Carbon;
     'available_from',
     'capacity',
     'occupied_beds',
+    'visitor_rule',
+    'pets_allowed',
+    'smoking_allowed',
+    'minimum_stay_months',
+    'advance_months',
 ])]
 class Room extends Model
 {
@@ -36,6 +41,15 @@ class Room extends Model
      */
     public const int OPENING_REMINDER_DAYS = 7;
 
+    /**
+     * @var array<string, string>
+     */
+    public const array VISITOR_RULES = [
+        'allowed' => 'Visitors allowed',
+        'day_only' => 'Day visitors only',
+        'not_allowed' => 'No visitors',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -46,6 +60,10 @@ class Room extends Model
             'available_from' => 'date',
             'capacity' => 'integer',
             'occupied_beds' => 'integer',
+            'pets_allowed' => 'boolean',
+            'smoking_allowed' => 'boolean',
+            'minimum_stay_months' => 'integer',
+            'advance_months' => 'integer',
         ];
     }
 
@@ -115,11 +133,43 @@ class Room extends Model
     }
 
     /**
-     * First month's rent, the deposit, and one month of utilities when known.
+     * Months of rent paid before moving in. The first month is always one of them.
+     */
+    public function monthsPaidFirst(): int
+    {
+        return max(1, $this->advance_months ?? 1);
+    }
+
+    /**
+     * The rent paid first, the deposit, and one month of utilities when known.
      */
     public function moveInCost(): int
     {
-        return $this->monthly_rent + $this->deposit + ($this->monthly_utilities ?? 0);
+        return $this->monthly_rent * $this->monthsPaidFirst() + $this->deposit + ($this->monthly_utilities ?? 0);
+    }
+
+    /**
+     * Only the rules the landlord has stated, ready to show.
+     *
+     * @return list<string>
+     */
+    public function houseRules(): array
+    {
+        return array_values(array_filter([
+            $this->visitor_rule === null ? null : __(self::VISITOR_RULES[$this->visitor_rule]),
+            match ($this->pets_allowed) {
+                true => __('Pets allowed'),
+                false => __('No pets'),
+                null => null,
+            },
+            match ($this->smoking_allowed) {
+                true => __('Smoking allowed'),
+                false => __('No smoking'),
+                null => null,
+            },
+            $this->minimum_stay_months === null ? null : trans_choice('Minimum stay: :count month|Minimum stay: :count months', $this->minimum_stay_months),
+            $this->advance_months === null ? null : trans_choice(':count month of advance rent|:count months of advance rent', $this->advance_months),
+        ]));
     }
 
     public function listing(): BelongsTo

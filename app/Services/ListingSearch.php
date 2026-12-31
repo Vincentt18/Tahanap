@@ -44,6 +44,11 @@ class ListingSearch
 
     private const string UP_TO_20_MINUTES = 'max20';
 
+    /**
+     * Choices for the longest acceptable minimum stay, in months.
+     */
+    public const array MINIMUM_STAYS = ['1', '3', '6'];
+
     public function __construct(private WalkingTimeEstimator $walkingTimeEstimator) {}
 
     /**
@@ -80,6 +85,9 @@ class ListingSearch
                 default => __('Any gender'),
             },
             'curfew' => fn (): string => $curfew === 'none' ? __('No curfew') : __('Curfew :time or later', ['time' => Carbon::parse($curfew)->format('g:i A')]),
+            'visitors_allowed' => fn (): string => __('Visitors allowed'),
+            'pets_allowed' => fn (): string => __('Pets allowed'),
+            'minimum_stay' => fn (): string => trans_choice('Minimum stay of :count month or less|Minimum stay of :count months or less', (int) $filters['minimum_stay']),
             'availability' => fn (): string => $filters['availability'] === 'soon' ? __('Opening soon') : __('Any availability'),
         ];
 
@@ -242,6 +250,18 @@ class ListingSearch
 
         if (isset($filters['gender_policy'])) {
             $query->where('gender_policy', $filters['gender_policy']);
+        }
+
+        if (isset($filters['visitors_allowed'])) {
+            $query->whereIn('visitor_rule', ['allowed', 'day_only']);
+        }
+
+        if (isset($filters['pets_allowed'])) {
+            $query->where('pets_allowed', true);
+        }
+
+        if (isset($filters['minimum_stay'])) {
+            $query->where('minimum_stay_months', '<=', $filters['minimum_stay']);
         }
 
         if (($filters['curfew'] ?? null) === 'none') {

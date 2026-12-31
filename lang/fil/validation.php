@@ -56,6 +56,7 @@ return [
 
     'attributes' => [
         'address' => 'address',
+        'advance_months' => 'paunang upa',
         'available_from' => 'petsa kung kailan available',
         'capacity' => 'bilang ng tao',
         'current_password' => 'kasalukuyang password',
@@ -78,6 +79,11 @@ return [
         'longitude' => 'longitude',
         'max_rent' => 'pinakamataas na upa',
         'message' => 'mensahe',
+        'minimum_stay' => 'pinakamaikling pananatili',
+        'minimum_stay_months' => 'pinakamaikling pananatili',
+        'pets_allowed' => 'alagang hayop',
+        'smoking_allowed' => 'paninigarilyo',
+        'visitor_rule' => 'mga bisita',
         'min_rent' => 'pinakamababang upa',
         'monthly_rent' => 'buwanang upa',
         'monthly_utilities' => 'buwanang utility',

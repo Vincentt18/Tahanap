@@ -40,6 +40,7 @@ class WorkspaceMenu
                     [__('Featured'), 'star', 'admin.featured.index', ['admin.featured.*'], 0],
                     [__('Reference points'), 'pin', 'admin.reference-points.index', ['admin.reference-points.*'], $counts['openSuggestionCount']],
                     [__('History'), 'clock', 'admin.history', ['admin.history'], 0],
+                    [__('Backup'), 'download', 'admin.backup.show', ['admin.backup.*'], 0],
                 ],
                 default => [],
             },

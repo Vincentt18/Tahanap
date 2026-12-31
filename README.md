@@ -19,6 +19,7 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - Landlord inquiry inbox, in-app replies between tenant and landlord, and visit-request responses.
 - Landlord statistics (views, saves, inquiries, visit requests), with charts for the last 7 days,
   30 days, or 12 weeks, and a preview of unpublished listings.
+- House rules per room (visitors, pets, smoking, minimum stay, and advance rent), with search filters.
 - Estimated move-in cost per room and a badge for verified landlords.
 - Reviews from tenants who say they went to a confirmed visit, public landlord replies, and listing reports
   for admins to review. When the landlord says the tenant did not come, an admin decides.
@@ -41,6 +42,8 @@ workplaces. Its tagline is **“Hanap-tahanan, malapit lang.”**
 - English and Filipino, chosen per visitor and saved to the account.
 - Admin listing approval, featured listings (up to 3), reports, user search, user-role management, landlord verification, and reference-point management.
 - Two-step sign-in for admins with an authenticator app, and a history of admin actions kept for one year.
+- A dashboard warning for admins when emails cannot be sent, with a test email button.
+- A backup download for admins (database, photos, and verification documents), and a reminder after 7 days without one.
 - Terms of use, privacy notice, and a contact page.
 - Privacy consent, role-specific dashboards, and rate limits on login, sign-up, and contact requests.
 - Hero and card animations that respect `prefers-reduced-motion`.

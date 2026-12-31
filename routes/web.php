@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\ConversationReportController as AdminConversationReportController;
+use App\Http\Controllers\Admin\EmailCheckController;
 use App\Http\Controllers\Admin\FeaturedListingController;
 use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\LandlordVerificationController as AdminLandlordVerificationController;
@@ -160,6 +162,13 @@ Route::middleware(['auth', 'role:admin', 'verified'])->prefix('admin')->name('ad
     Route::patch('/place-suggestions/{suggestion}/dismiss', [AdminPlaceSuggestionController::class, 'dismiss'])->name('place-suggestions.dismiss');
     Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('/history', HistoryController::class)->name('history');
+    Route::get('/backup', [BackupController::class, 'show'])->name('backup.show');
+    Route::post('/backup', [BackupController::class, 'download'])
+        ->middleware('throttle:6,1')
+        ->name('backup.download');
+    Route::post('/email-check', EmailCheckController::class)
+        ->middleware('throttle:6,1')
+        ->name('email-check');
     Route::get('/visits', [VisitDisagreementController::class, 'index'])->name('visits.index');
     Route::patch('/visits/{visitRequest}', [VisitDisagreementController::class, 'update'])->name('visits.update');
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');

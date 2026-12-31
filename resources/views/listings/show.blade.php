@@ -85,10 +85,21 @@
                                     <span>{{ __('Deposit: ₱:amount', ['amount' => number_format($room->deposit)]) }}</span>
                                     <span>{{ $room->curfew ? __('Curfew :time', ['time' => \Illuminate\Support\Carbon::parse($room->curfew)->format('g:i A')]) : __('No curfew') }}</span>
                                 </div>
+                                @php($houseRules = $room->houseRules())
+                                @if ($houseRules !== [])
+                                    <ul class="mt-3 flex flex-wrap gap-2 text-sm text-body" aria-label="{{ __('House rules') }}">
+                                        @foreach ($houseRules as $rule)
+                                            <li class="rounded-full border border-line px-3 py-1">{{ $rule }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                                 <div class="mt-3 rounded-xl bg-cream p-3 text-sm text-body">
                                     <p class="font-semibold text-brand">{{ __('Estimated move-in cost: ₱:amount', ['amount' => number_format($room->moveInCost())]) }}</p>
                                     <p class="mt-1 text-xs leading-5">
-                                        @if ($room->monthly_utilities === null)
+                                        @if ($room->monthsPaidFirst() > 1)
+                                            {{ __('Includes :count months of rent and the deposit.', ['count' => $room->monthsPaidFirst()]) }}
+                                            {{ $room->monthly_utilities === null ? __('Ask the landlord about utilities, which are not included here.') : ($room->monthly_utilities === 0 ? __('Utilities are included in the rent.') : __('Also includes about ₱:amount for utilities.', ['amount' => number_format($room->monthly_utilities)])) }}
+                                        @elseif ($room->monthly_utilities === null)
                                             {{ __('First month’s rent and deposit. Ask the landlord about utilities, which are not included here.') }}
                                         @elseif ($room->monthly_utilities === 0)
                                             {{ __('First month’s rent and deposit. Utilities are included in the rent.') }}

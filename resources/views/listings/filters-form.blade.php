@@ -45,7 +45,7 @@
         </select>
     </div>
 
-    @php($moreCount = collect($filters)->only(['walking_minutes', 'gender_policy', 'curfew'])->filter()->count() + count($filters['utilities'] ?? []) + (($filters['availability'] ?? 'available') === 'available' ? 0 : 1) + (($filters['sort'] ?? 'newest') === 'newest' ? 0 : 1))
+    @php($moreCount = collect($filters)->only(['walking_minutes', 'gender_policy', 'curfew', 'visitors_allowed', 'pets_allowed', 'minimum_stay'])->filter()->count() + count($filters['utilities'] ?? []) + (($filters['availability'] ?? 'available') === 'available' ? 0 : 1) + (($filters['sort'] ?? 'newest') === 'newest' ? 0 : 1))
     <details @if ($isBar) x-data x-on:click.outside="$el.open = false" x-on:keydown.escape="$el.open = false" @endif class="{{ $isBar ? 'lg:col-start-1 lg:row-start-2' : 'border-t border-line-soft pt-4' }}" @if ((! $isBar && $moreCount > 0) || $errors->hasAny(['walking_minutes', 'utilities', 'utilities.*', 'sort'])) open @endif>
         <summary class="w-fit cursor-pointer rounded-xl py-1 text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">{{ __('More filters') }}@if ($moreCount > 0) ({{ $moreCount }})@endif</summary>
         <div class="{{ $isBar ? 'absolute inset-x-0 top-full mt-2 grid gap-5 rounded-2xl border border-line bg-white p-5 shadow-xl lg:grid-cols-3' : 'mt-4 space-y-5' }}">
@@ -103,6 +103,29 @@
                     <option value="none" @selected(($filters['curfew'] ?? '') === 'none')>{{ __('No curfew') }}</option>
                     @foreach (['20:00' => '8:00 PM or later', '21:00' => '9:00 PM or later', '22:00' => '10:00 PM or later', '23:00' => '11:00 PM or later'] as $value => $label)
                         <option value="{{ $value }}" @selected(($filters['curfew'] ?? '') === $value)>{{ __($label) }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <fieldset>
+                <legend class="text-sm font-semibold text-brand">{{ __('House rules') }}</legend>
+                <div class="mt-2 space-y-2">
+                    @foreach (['visitors_allowed' => 'Visitors allowed', 'pets_allowed' => 'Pets allowed'] as $name => $label)
+                        <label class="flex items-center gap-2 text-sm text-body">
+                            <input type="checkbox" name="{{ $name }}" value="1" @checked(isset($filters[$name])) class="rounded border-field text-brand focus:ring-gold">
+                            {{ __($label) }}
+                        </label>
+                    @endforeach
+                </div>
+                <p class="mt-2 text-xs leading-5 text-muted">{{ __('Shows only rooms whose landlord has stated the rule.') }}</p>
+            </fieldset>
+
+            <div>
+                <label for="{{ $idPrefix }}minimum_stay" class="block text-sm font-semibold text-brand">{{ __('Minimum stay') }}</label>
+                <select id="{{ $idPrefix }}minimum_stay" name="minimum_stay" class="mt-1 block w-full rounded-xl border-field text-sm focus:border-brand focus:ring-brand">
+                    <option value="">{{ __('Any minimum stay') }}</option>
+                    @foreach (\App\Services\ListingSearch::MINIMUM_STAYS as $months)
+                        <option value="{{ $months }}" @selected((string) ($filters['minimum_stay'] ?? '') === $months)>{{ trans_choice(':count month or less|:count months or less', (int) $months) }}</option>
                     @endforeach
                 </select>
             </div>

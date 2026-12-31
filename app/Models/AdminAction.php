@@ -46,6 +46,7 @@ class AdminAction extends Model
         'reference_point_deleted' => 'Deleted a reference point',
         'place_suggestion_dismissed' => 'Dismissed a suggested place',
         'two_step_reset' => 'Reset two-step sign-in',
+        'backup_downloaded' => 'Downloaded a backup',
     ];
 
     public static function record(?User $admin, string $action, string $subject, ?string $details = null): self

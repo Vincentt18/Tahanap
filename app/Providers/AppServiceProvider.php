@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Services\EmailHealth;
 use App\Services\VisitTaskRunner;
 use App\Services\WorkspaceMenu;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Mail\Markdown;
 use Illuminate\Queue\Events\JobQueued;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Markdown::withSecuredEncoding();
+
+        Event::listen(MessageSent::class, fn () => app(EmailHealth::class)->noteSuccess());
 
         if (config('app.runs_tasks_on_visits')) {
             Event::listen(JobQueued::class, fn () => app(VisitTaskRunner::class)->noteNewJob());

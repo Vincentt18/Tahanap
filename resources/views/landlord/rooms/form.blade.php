@@ -83,3 +83,50 @@
     </div>
 </div>
 </div>
+
+<fieldset class="space-y-5 border-t border-line-soft pt-5">
+    <legend class="sr-only">{{ __('House rules') }}</legend>
+    <div>
+        <h2 class="font-bold text-brand" aria-hidden="true">{{ __('House rules') }}</h2>
+        <p class="mt-1 text-xs leading-5 text-muted">{{ __('All optional. Tenants see only the rules you state, and can search by them.') }}</p>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-3">
+        <div>
+            <x-input-label for="visitor_rule" :value="__('Visitors')" />
+            <select id="visitor_rule" name="visitor_rule" class="mt-1 block w-full rounded-xl border-field focus:border-brand focus:ring-brand">
+                <option value="">{{ __('Not stated') }}</option>
+                @foreach (\App\Models\Room::VISITOR_RULES as $value => $label)
+                    <option value="{{ $value }}" @selected(old('visitor_rule', $room?->visitor_rule) === $value)>{{ __($label) }}</option>
+                @endforeach
+            </select>
+            <x-input-error :messages="$errors->get('visitor_rule')" class="mt-2" />
+        </div>
+        @foreach (['pets_allowed' => ['Pets', 'Pets allowed', 'No pets'], 'smoking_allowed' => ['Smoking', 'Smoking allowed', 'No smoking']] as $name => [$title, $yes, $no])
+            @php($answer = old($name, $room?->{$name}))
+            <div>
+                <x-input-label :for="$name" :value="__($title)" />
+                <select id="{{ $name }}" name="{{ $name }}" class="mt-1 block w-full rounded-xl border-field focus:border-brand focus:ring-brand">
+                    <option value="">{{ __('Not stated') }}</option>
+                    <option value="1" @selected($answer !== null && (bool) $answer)>{{ __($yes) }}</option>
+                    <option value="0" @selected($answer !== null && ! $answer)>{{ __($no) }}</option>
+                </select>
+                <x-input-error :messages="$errors->get($name)" class="mt-2" />
+            </div>
+        @endforeach
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+            <x-input-label for="minimum_stay_months" :value="__('Minimum stay (months)')" />
+            <x-text-input id="minimum_stay_months" name="minimum_stay_months" type="number" min="1" max="24" step="1" class="mt-1 block w-full" :value="old('minimum_stay_months', $room?->minimum_stay_months)" />
+            <x-input-error :messages="$errors->get('minimum_stay_months')" class="mt-2" />
+        </div>
+        <div>
+            <x-input-label for="advance_months" :value="__('Advance rent (months)')" />
+            <x-text-input id="advance_months" name="advance_months" type="number" min="1" max="12" step="1" class="mt-1 block w-full" :value="old('advance_months', $room?->advance_months)" aria-describedby="advance-help" />
+            <p id="advance-help" class="mt-2 text-xs text-muted">{{ __('Include the first month. It is added to the move-in cost shown to tenants.') }}</p>
+            <x-input-error :messages="$errors->get('advance_months')" class="mt-2" />
+        </div>
+    </div>
+</fieldset>
