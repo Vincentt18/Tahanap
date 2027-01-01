@@ -27,6 +27,8 @@ class ListingWarnings
 
     private const int MAX_PHOTO_PAIRS = 4;
 
+    private const int MAX_SENTENCES = 3;
+
     private const string MONEY = '(?:pay|paying|payments?|deposits?|down ?payments?|reservations?|fees?|gcash|maya|money|bayad|bayaran|magbayad|deposito|mag-?deposit|mag-?down|padala|magpadala|ipadala)';
 
     private const string SEEING = '(?:visit|visits|visiting|view|viewing|see|seeing|tour|inspection|bumisita|bisita|bisitahin|pagbisita|bibisita|makita|tingnan|pagtingin|tumingin)';
@@ -75,31 +77,69 @@ class ListingWarnings
     }
 
     /**
-     * Compares only the cheapest room of each type, once.
+     * The warnings that a room edit can cause, each with the rent it is about, or 0 for a sentence. Rooms must be loaded.
      *
+     * @return array<string, int>
+     */
+    public function roomWarnings(Listing $listing): array
+    {
+        $warnings = [];
+        foreach ($this->cheapRooms($listing, $this->similarRents($listing)) as ['room' => $room]) {
+            $warnings['rent:'.$room->room_type] = $room->monthly_rent;
+        }
+        foreach ($this->paymentSentences($listing) as $sentence) {
+            $warnings['text:'.$sentence] = 0;
+        }
+
+        return $warnings;
+    }
+
+    /**
+     * True when a warning was not there before, or when a low rent became even lower.
+     *
+     * @param  array<string, int>  $before
+     * @param  array<string, int>  $after
+     */
+    public function hasNewRoomWarning(array $before, array $after): bool
+    {
+        return collect($after)->contains(fn (int $rent, string $warning): bool => ! isset($before[$warning]) || $rent < $before[$warning]);
+    }
+
+    /**
      * @param  array<string, array{rents: Collection<int, int>, kilometers: int}>  $similarRents
      * @return list<array{icon: string, title: string, text: string, listing: null, photoPairs: array{}}>
      */
     private function lowRents(Listing $listing, array $similarRents): array
     {
-        $warnings = [];
+        return array_map(fn (array $cheapRoom): array => $this->warning('chart', __('Very low rent'), __('“:room” costs ₱:rent a month. Similar rooms within :kilometers km usually cost about ₱:usual (:count listings compared).', [
+            'room' => $cheapRoom['room']->name,
+            'rent' => number_format($cheapRoom['room']->monthly_rent),
+            'kilometers' => $cheapRoom['kilometers'],
+            'usual' => number_format($cheapRoom['usualRent']),
+            'count' => $cheapRoom['comparedCount'],
+        ])), $this->cheapRooms($listing, $similarRents));
+    }
+
+    /**
+     * Compares only the cheapest room of each type, once.
+     *
+     * @param  array<string, array{rents: Collection<int, int>, kilometers: int}>  $similarRents
+     * @return list<array{room: Room, usualRent: int, comparedCount: int, kilometers: int}>
+     */
+    private function cheapRooms(Listing $listing, array $similarRents): array
+    {
+        $cheapRooms = [];
 
         foreach ($similarRents as $roomType => ['rents' => $rents, 'kilometers' => $kilometers]) {
             $room = $listing->rooms->where('room_type', $roomType)->sortBy('monthly_rent')->first();
             $usualRent = (int) round((float) $rents->median());
 
             if ($room->monthly_rent < $usualRent * self::LOW_RENT_SHARE) {
-                $warnings[] = $this->warning('chart', __('Very low rent'), __('“:room” costs ₱:rent a month. Similar rooms within :kilometers km usually cost about ₱:usual (:count listings compared).', [
-                    'room' => $room->name,
-                    'rent' => number_format($room->monthly_rent),
-                    'kilometers' => $kilometers,
-                    'usual' => number_format($usualRent),
-                    'count' => $rents->count(),
-                ]));
+                $cheapRooms[] = ['room' => $room, 'usualRent' => $usualRent, 'comparedCount' => $rents->count(), 'kilometers' => $kilometers];
             }
         }
 
-        return $warnings;
+        return $cheapRooms;
     }
 
     /**
@@ -194,17 +234,22 @@ class ListingWarnings
      */
     private function paymentRequests(Listing $listing): array
     {
-        $sentences = collect([$listing->title, $listing->description, ...$listing->rooms->pluck('name')])
-            ->flatMap(fn (?string $text): array => preg_split('/(?<=[.!?])\s+|[\r\n]+/u', str_replace('’', "'", (string) $text), flags: PREG_SPLIT_NO_EMPTY) ?: [])
-            ->filter(fn (string $sentence): bool => $this->asksForEarlyPayment($sentence))
-            ->unique()
-            ->take(3);
-
-        return $sentences->map(fn (string $sentence): array => $this->warning(
+        return $this->paymentSentences($listing)->take(self::MAX_SENTENCES)->map(fn (string $sentence): array => $this->warning(
             'flag',
             __('May ask for money before a visit'),
             __('The listing says: “:sentence”', ['sentence' => Str::limit(Str::squish($sentence), 200)]),
         ))->values()->all();
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function paymentSentences(Listing $listing): Collection
+    {
+        return collect([$listing->title, $listing->description, ...$listing->rooms->pluck('name')])
+            ->flatMap(fn (?string $text): array => preg_split('/(?<=[.!?])\s+|[\r\n]+/u', str_replace('’', "'", (string) $text), flags: PREG_SPLIT_NO_EMPTY) ?: [])
+            ->filter(fn (string $sentence): bool => $this->asksForEarlyPayment($sentence))
+            ->unique();
     }
 
     private function asksForEarlyPayment(string $sentence): bool

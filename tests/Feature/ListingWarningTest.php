@@ -155,6 +155,69 @@ class ListingWarningTest extends TestCase
         $this->get(route('admin.listings.index'))->assertForbidden();
     }
 
+    public function test_room_edit_with_a_new_warning_sends_a_public_listing_back_to_an_admin(): void
+    {
+        $this->similarListings([4000, 4000, 4000]);
+        $listing = $this->publicListing();
+        $room = $listing->rooms()->sole();
+
+        $this->actingAs($listing->landlord)
+            ->put(route('landlord.listings.rooms.update', [$listing, $room]), $this->roomDetails(['monthly_rent' => 900]))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', fn (string $status): bool => str_contains($status, 'An admin needs to check'));
+
+        $this->assertSame('pending', $listing->refresh()->status);
+        $this->assertSame(900, $room->refresh()->monthly_rent);
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->get(route('admin.listings.index'))->assertSee('Very low rent');
+    }
+
+    public function test_new_or_renamed_room_that_asks_for_money_first_needs_a_check(): void
+    {
+        $renamed = $this->publicListing();
+        $this->actingAs($renamed->landlord)
+            ->put(route('landlord.listings.rooms.update', [$renamed, $renamed->rooms()->sole()]), $this->roomDetails(['name' => 'Solo room, pay first']));
+        $added = $this->publicListing();
+        $this->actingAs($added->landlord)
+            ->post(route('landlord.listings.rooms.store', $added), $this->roomDetails(['name' => 'Magbayad muna sa GCash']))
+            ->assertSessionHas('status', fn (string $status): bool => str_contains($status, 'An admin needs to check'));
+
+        $this->assertSame('pending', $renamed->refresh()->status);
+        $this->assertSame('pending', $added->refresh()->status);
+        $this->assertSame(2, $added->rooms()->count());
+    }
+
+    public function test_ordinary_room_edits_stay_public(): void
+    {
+        $this->similarListings([4000, 4000, 4000]);
+        $listing = $this->publicListing();
+        $this->actingAs($listing->landlord);
+
+        $this->put(route('landlord.listings.rooms.update', [$listing, $listing->rooms()->sole()]), $this->roomDetails(['monthly_rent' => 3500, 'name' => 'Sunny room']))
+            ->assertSessionHas('status', 'Room updated.');
+        $this->post(route('landlord.listings.rooms.store', $listing), $this->roomDetails(['monthly_rent' => 2000]))
+            ->assertSessionHas('status', 'Room added.');
+
+        $this->assertSame('approved', $listing->refresh()->status);
+        $this->assertNotNull($listing->approved_at);
+    }
+
+    public function test_warning_an_admin_already_accepted_needs_a_new_check_only_when_the_rent_drops_further(): void
+    {
+        $this->similarListings([4000, 4000, 4000]);
+        $listing = $this->publicListing(rent: 1500);
+        $room = $listing->rooms()->sole();
+        $this->actingAs($listing->landlord);
+
+        foreach ([1500, 1600] as $rent) {
+            $this->put(route('landlord.listings.rooms.update', [$listing, $room]), $this->roomDetails(['monthly_rent' => $rent, 'name' => 'New name']));
+            $this->assertSame('approved', $listing->refresh()->status);
+        }
+
+        $this->put(route('landlord.listings.rooms.update', [$listing, $room]), $this->roomDetails(['monthly_rent' => 1599]));
+        $this->assertSame('pending', $listing->refresh()->status);
+    }
+
     public function test_older_photos_are_prepared_once_even_when_their_file_is_missing(): void
     {
         Storage::fake('public');
@@ -189,6 +252,23 @@ class ListingWarningTest extends TestCase
         Room::factory()->for($listing)->create(['room_type' => 'private', 'monthly_rent' => $rent]);
 
         return $listing;
+    }
+
+    private function publicListing(int $rent = 4000): Listing
+    {
+        return $this->pendingListing(['status' => 'approved'], $rent);
+    }
+
+    /**
+     * @param  array<string, mixed>  $changes
+     * @return array<string, mixed>
+     */
+    private function roomDetails(array $changes): array
+    {
+        return [
+            'name' => 'Solo room', 'room_type' => 'private', 'monthly_rent' => 4000, 'deposit' => 1000,
+            'gender_policy' => 'any', 'is_available' => '1', 'capacity' => 1, ...$changes,
+        ];
     }
 
     /**
