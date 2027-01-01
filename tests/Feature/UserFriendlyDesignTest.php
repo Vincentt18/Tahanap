@@ -196,4 +196,24 @@ class UserFriendlyDesignTest extends TestCase
             $this->assertSame($icon['sizes'], "{$width}x{$height}");
         }
     }
+
+    public function test_every_page_that_can_ask_for_confirmation_has_the_styled_dialog(): void
+    {
+        foreach (['home', 'login'] as $routeName) {
+            $this->get(route($routeName))->assertOk()->assertSee('data-confirm-dialog', false);
+        }
+
+        $this->actingAs(User::factory()->create(['role' => 'landlord']))
+            ->get(route('landlord.listings.index'))->assertOk()->assertSee('data-confirm-dialog', false);
+    }
+
+    public function test_delete_account_dialog_opens_again_after_a_wrong_password(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'tenant']));
+
+        $this->get(route('profile.edit'))->assertSee('if (false) $el.showModal()', false);
+        $this->from(route('profile.edit'))->followingRedirects()
+            ->delete(route('profile.destroy'), ['password' => 'wrong'])
+            ->assertSee('if (true) $el.showModal()', false);
+    }
 }

@@ -48,6 +48,7 @@
         </footer>
         <x-bottom-nav />
         <x-help-assistant />
+        <x-confirm-dialog />
         @include('layouts.js-translations')
     </body>
 </html>

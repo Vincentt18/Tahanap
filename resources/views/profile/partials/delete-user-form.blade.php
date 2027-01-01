@@ -16,16 +16,16 @@
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
     >{{ __('Delete Account') }}</x-danger-button>
 
-    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+    <x-modal name="confirm-user-deletion" labelledby="confirm-user-deletion-title" :show="$errors->userDeletion->isNotEmpty()">
+        <form method="post" action="{{ route('profile.destroy') }}" class="p-5 sm:p-6">
             @csrf
             @method('delete')
 
-            <h2 class="text-lg font-bold text-brand">
+            <h2 id="confirm-user-deletion-title" class="text-lg font-bold leading-snug text-brand">
                 {{ __('Are you sure you want to delete your account?') }}
             </h2>
 
-            <p class="mt-1 text-sm text-muted">
+            <p class="mt-2 leading-6">
                 {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
             </p>
 
@@ -40,12 +40,12 @@
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
+            <div class="mt-6 flex flex-wrap justify-end gap-3">
+                <x-secondary-button class="whitespace-nowrap max-sm:flex-1" x-on:click="$dispatch('close')">
                     {{ __('Cancel') }}
                 </x-secondary-button>
 
-                <x-danger-button class="ms-3">
+                <x-danger-button class="whitespace-nowrap max-sm:flex-1">
                     {{ __('Delete Account') }}
                 </x-danger-button>
             </div>

@@ -1,7 +1,7 @@
 @php($hasSuspensionError = (int) old('suspended_user_id') === $user->id && $errors->has('suspension_reason'))
 <div x-data x-init="if (@js($hasSuspensionError)) $refs.manage.showModal()" class="inline-block text-start">
     <button type="button" aria-haspopup="dialog" x-on:click="$refs.manage.showModal()" aria-label="{{ __('Manage :name', ['name' => $user->name]) }}" class="grid h-10 w-10 place-items-center rounded-xl text-brand hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"><x-icon name="more" /></button>
-    <dialog x-ref="manage" aria-labelledby="manage-{{ $user->id }}" x-on:click.self="$el.close()" class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-0 text-sm text-body shadow-xl backdrop:bg-ink/55">
+    <dialog x-ref="manage" aria-labelledby="manage-{{ $user->id }}" x-on:click.self="$el.close()" class="dialog-card">
         <div class="p-5 sm:p-6">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">

@@ -1,6 +1,7 @@
 
 
 import Alpine from 'alpinejs';
+import { ask } from './confirm-dialog';
 import helpAssistant from './help-assistant';
 import { translate } from './translate';
 
@@ -159,13 +160,6 @@ Alpine.data('listingForm', ({ canSaveEarly, labels }) => ({
 
 Alpine.start();
 
-document.addEventListener('submit', (event) => {
-    const question = event.target.dataset.confirm;
-    if (question && !window.confirm(question)) {
-        event.preventDefault();
-    }
-});
-
 const photosInput = document.querySelector('[data-max-total-megabytes]');
 if (photosInput) {
     const uploadInputs = [...photosInput.form.querySelectorAll('[data-upload-input]')];
@@ -235,7 +229,7 @@ if (isIphoneSafari && !isInstalled) {
 }
 installButtons.forEach((button) => button.addEventListener('click', async () => {
     if (installPrompt === null) {
-        window.alert(translate('Tap the Share button, then “Add to Home Screen”.'));
+        await ask({ title: button.textContent.trim(), text: translate('Tap the Share button, then “Add to Home Screen”.') });
 
         return;
     }

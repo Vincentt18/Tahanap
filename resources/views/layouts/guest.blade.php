@@ -40,6 +40,7 @@
             @endif
         </div>
         <x-help-assistant :has-bottom-nav="false" />
+        <x-confirm-dialog />
         @include('layouts.js-translations')
     </body>
 </html>
