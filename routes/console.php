@@ -19,3 +19,4 @@ Schedule::command('visits:remind')->hourly()->between('6:55', '21:05')->withoutO
 Schedule::command('rooms:remind-openings')->dailyAt('07:00')->withoutOverlapping();
 Schedule::command('walking-routes:update')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('saved-searches:alert')->dailyAt('08:00')->withoutOverlapping();
+Schedule::command('photos:fingerprint')->hourly()->withoutOverlapping();

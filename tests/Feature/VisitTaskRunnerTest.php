@@ -67,7 +67,7 @@ class VisitTaskRunnerTest extends TestCase
         $firstDay = $this->scheduledCommandsRunIn(minutes: 12);
 
         $this->assertEqualsCanonicalizing([
-            'listings:check-availability', 'notifications:prune', 'model:prune', 'queue:prune-failed', 'visits:remind', 'rooms:remind-openings', 'saved-searches:alert',
+            'listings:check-availability', 'notifications:prune', 'model:prune', 'queue:prune-failed', 'visits:remind', 'rooms:remind-openings', 'saved-searches:alert', 'photos:fingerprint',
         ], array_values(array_diff($firstDay, ['walking-routes:update'])));
         $this->assertNotContains('app:backup', $firstDay);
 

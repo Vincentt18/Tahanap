@@ -20,11 +20,13 @@ class ListingPhotoStorage
 
     private const int MAX_PIXELS = 64_000_000;
 
+    public function __construct(private PhotoFingerprint $photoFingerprint) {}
+
     /**
      * Store a compressed copy and a thumbnail. Re-encoding also removes hidden
      * metadata such as GPS coordinates. Images too large to decode are kept as is.
      *
-     * @return array{path: string, thumbnail_path: ?string}
+     * @return array{path: string, thumbnail_path: ?string, fingerprint: string}
      */
     public function store(UploadedFile $file, Listing $listing, int $maxSide = self::PHOTO_MAX_SIDE): array
     {
@@ -36,13 +38,31 @@ class ListingPhotoStorage
                 throw new RuntimeException('A listing image could not be stored.');
             }
 
-            return ['path' => $path, 'thumbnail_path' => null];
+            return ['path' => $path, 'thumbnail_path' => null, 'fingerprint' => ''];
         }
 
         return [
             'path' => $this->write($this->resize($image, $maxSide), $listing),
             'thumbnail_path' => $this->write($this->resize($image, self::THUMBNAIL_MAX_SIDE), $listing),
+            'fingerprint' => $this->photoFingerprint->of($image),
         ];
+    }
+
+    /**
+     * The fingerprint of a stored photo, or an empty text when its file is missing or unreadable.
+     */
+    public function fingerprintOf(Photo $photo): string
+    {
+        $contents = (string) Storage::disk('public')->get($photo->thumbnail_path ?? $photo->path);
+        $size = $contents === '' ? false : @getimagesizefromstring($contents);
+        if ($size === false || $size[0] * $size[1] > self::MAX_PIXELS) {
+            return '';
+        }
+
+        $this->allowLargeImages();
+        $image = @imagecreatefromstring($contents);
+
+        return $image instanceof GdImage ? $this->photoFingerprint->of($image) : '';
     }
 
     public function delete(Photo $photo): void

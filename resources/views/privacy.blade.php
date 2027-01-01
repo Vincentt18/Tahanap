@@ -14,7 +14,7 @@
 
         <section>
             <h2 class="font-semibold text-brand">{{ __('How it is used') }}</h2>
-            <p class="mt-1">{{ __('Account information supports sign-in, account management, room inquiries, visit coordination, and listing administration. Details you submit with an inquiry or visit request are shared with the landlord responsible for that listing so they can respond. Reviews are public and show your first name. Reports are visible only to admins. If you save a search, we use its filters to email you about new matches.') }} {{ __('If someone reports a conversation, admins get a copy of its messages to decide what to do. Landlords can record that a tenant moved in.') }} {{ __('To work out walking times, we send a listing’s map position to a walking route service, without names or contact details.') }}</p>
+            <p class="mt-1">{{ __('Account information supports sign-in, account management, room inquiries, visit coordination, and listing administration. Details you submit with an inquiry or visit request are shared with the landlord responsible for that listing so they can respond. Reviews are public and show your first name. Reports are visible only to admins. If you save a search, we use its filters to email you about new matches.') }} {{ __('If someone reports a conversation, admins get a copy of its messages to decide what to do. Landlords can record that a tenant moved in.') }} {{ __('To work out walking times, we send a listing’s map position to a walking route service, without names or contact details.') }} {{ __('We automatically compare the photos, rent, and text of listings to help admins notice fake ones. An admin always makes the decision.') }}</p>
         </section>
 
         <section>

@@ -1262,5 +1262,20 @@
     "Start over": "Magsimula ulit",
     "Type your question": "I-type ang iyong tanong",
     "Send": "Ipadala",
-    "Your questions are not saved.": "Hindi sine-save ang iyong mga tanong."
+    "Your questions are not saved.": "Hindi sine-save ang iyong mga tanong.",
+    "Very low rent": "Napakababang upa",
+    "“:room” costs ₱:rent a month. Similar rooms within :kilometers km usually cost about ₱:usual (:count listings compared).": "₱:rent bawat buwan ang “:room”. Karaniwang nasa ₱:usual ang mga katulad na kuwarto sa loob ng :kilometers km (:count listing ang inihambing).",
+    "Photos used by another landlord": "Mga litratong ginagamit ng ibang landlord",
+    ":count photo looks the same as one in “:title” by :name. Find out whose photo it is.|:count photos look the same as ones in “:title” by :name. Find out whose photos they are.": "May :count litratong kamukha ng nasa “:title” ni :name. Alamin kung kanino ito.|May :count litratong kamukha ng mga nasa “:title” ni :name. Alamin kung kanino ang mga ito.",
+    "May ask for money before a visit": "Maaaring humihingi ng pera bago ang pagbisita",
+    "The listing says: “:sentence”": "Sabi sa listing: “:sentence”",
+    ":count warning sign to check|:count warning signs to check": ":count babala na dapat tingnan|:count babala na dapat tingnan",
+    "These are automatic hints and can be wrong. Only admins see them.": "Awtomatikong palatandaan lang ang mga ito at maaaring mali. Mga admin lang ang nakakakita nito.",
+    "Photo in this listing": "Litrato sa listing na ito",
+    "Photo in the other listing": "Litrato sa kabilang listing",
+    "Open the other listing": "Buksan ang kabilang listing",
+    "The automatic check found no warning signs. Please still read the listing yourself.": "Walang nakitang babala ang awtomatikong pagsusuri. Basahin mo pa rin ang listing.",
+    "The rent was not compared, because there are not enough similar rooms nearby yet.": "Hindi naihambing ang upa dahil kulang pa ang mga katulad na kuwarto sa malapit.",
+    "This listing has warning signs. Approve it anyway?": "May mga babala ang listing na ito. Aprubahan pa rin?",
+    "We automatically compare the photos, rent, and text of listings to help admins notice fake ones. An admin always makes the decision.": "Awtomatiko naming inihahambing ang mga litrato, upa, at teksto ng mga listing para matulungan ang mga admin na mapansin ang mga peke. Admin pa rin ang laging nagpapasya."
 }

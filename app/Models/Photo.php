@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['listing_id', 'room_id', 'path', 'thumbnail_path', 'alt_text', 'kind', 'sort_order', 'is_cover'])]
+#[Fillable(['listing_id', 'room_id', 'path', 'thumbnail_path', 'fingerprint', 'alt_text', 'kind', 'sort_order', 'is_cover'])]
 class Photo extends Model
 {
     protected function casts(): array

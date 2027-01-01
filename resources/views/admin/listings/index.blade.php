@@ -44,6 +44,8 @@
                             </div>
                         </div>
 
+                        @include('admin.listings.warnings')
+
                         <p class="mt-5 whitespace-pre-line text-sm leading-6 text-body">{{ $listing->description }}</p>
 
                         @if ($listing->photos->isNotEmpty())
@@ -93,7 +95,7 @@
                                 </div>
                             </form>
                             @if ($listing->rooms->isNotEmpty())
-                                <form id="approve-{{ $listing->id }}" method="POST" action="{{ route('admin.listings.approve', $listing) }}">
+                                <form id="approve-{{ $listing->id }}" method="POST" action="{{ route('admin.listings.approve', $listing) }}" @if ($check['warnings'] !== []) data-confirm="{{ __('This listing has warning signs. Approve it anyway?') }}" @endif>
                                     @csrf
                                 </form>
                             @else

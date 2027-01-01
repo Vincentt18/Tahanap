@@ -7,6 +7,7 @@ use App\Http\Requests\RejectListingRequest;
 use App\Models\AdminAction;
 use App\Models\Listing;
 use App\Notifications\ListingReviewed;
+use App\Services\ListingWarnings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class ListingApprovalController extends Controller
     /**
      * Shows the queue next to one listing: the chosen one, or the first in the list.
      */
-    public function index(Request $request): View
+    public function index(Request $request, ListingWarnings $listingWarnings): View
     {
         $listings = Listing::query()
             ->awaitingReview()
@@ -28,11 +29,13 @@ class ListingApprovalController extends Controller
             ->withQueryString();
         $chosenListing = Listing::query()->awaitingReview()->find($request->integer('listing'));
         $selectedListing = $chosenListing ?? $listings->first();
+        $selectedListing?->load(['landlord:id,name,email', 'rooms', 'photos']);
 
         return view('admin.listings.index', [
             'listings' => $listings,
             'hasChosenListing' => $chosenListing !== null,
-            'selectedListing' => $selectedListing?->load(['landlord:id,name,email', 'rooms', 'photos']),
+            'selectedListing' => $selectedListing,
+            'check' => $selectedListing === null ? null : $listingWarnings->for($selectedListing),
         ]);
     }
 
