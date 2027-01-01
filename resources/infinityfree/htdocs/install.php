@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Mail;
 const FOLDER = __DIR__.'/tahanap';
 const ENV_FILE = FOLDER.'/.env';
 const CODE_FILE = FOLDER.'/setup-code.php';
+const HOST_FILE = FOLDER.'/host.php';
 const TABLES_FILE = FOLDER.'/database/tables.json';
 const PENDING_FILE = FOLDER.'/storage/framework/setup-pending.json';
 const MINIMUM_PHP = '8.4.1';
@@ -28,7 +29,7 @@ const SECONDS_PER_STEP = 5;
 /** A problem the person can fix, shown next to the field it is about. */
 final class SetupProblem extends RuntimeException
 {
-    public function __construct(public readonly string $field, string $message)
+    public function __construct(public string $field, string $message)
     {
         parent::__construct($message);
     }
@@ -37,6 +38,15 @@ final class SetupProblem extends RuntimeException
 function e_(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** The words that differ between hosting companies. */
+function hostText(string $name): string
+{
+    static $texts = null;
+    $texts ??= is_file(HOST_FILE) ? require HOST_FILE : [];
+
+    return $texts[$name] ?? '';
 }
 
 function isHttps(): bool
@@ -52,12 +62,12 @@ function serverProblems(): array
     $problems = [];
 
     if (version_compare(PHP_VERSION, MINIMUM_PHP, '<')) {
-        $problems[] = 'PHP '.MINIMUM_PHP.' or later is needed. This server has PHP '.PHP_VERSION.'.';
+        $problems[] = trim('PHP '.MINIMUM_PHP.' or later is needed. This server has PHP '.PHP_VERSION.'. '.hostText('php_help'));
     }
 
     foreach (['ctype', 'curl', 'dom', 'fileinfo', 'filter', 'gd', 'hash', 'iconv', 'json', 'mbstring', 'openssl', 'pdo_mysql', 'session', 'tokenizer'] as $extension) {
         if (! extension_loaded($extension)) {
-            $problems[] = "The PHP extension “{$extension}” is missing.";
+            $problems[] = trim("The PHP extension “{$extension}” is missing. ".hostText('extension_help'));
         }
     }
 
@@ -65,7 +75,7 @@ function serverProblems(): array
         $problems[] = 'The PHP extension “gd” has no WebP support, which listing photos need.';
     }
 
-    foreach (['hosting.php', 'vendor/autoload.php', 'bootstrap/app.php', 'database/tables.json', 'setup-code.php'] as $file) {
+    foreach (['hosting.php', 'host.php', 'vendor/autoload.php', 'bootstrap/app.php', 'database/tables.json', 'setup-code.php'] as $file) {
         if (! is_file(FOLDER.'/'.$file)) {
             $problems[] = "The file tahanap/{$file} is missing. Upload the package again.";
         }
@@ -117,7 +127,7 @@ function formErrors(array $form): array
     $isEmail = fn (string $value): bool => filter_var($value, FILTER_VALIDATE_EMAIL) !== false && strlen($value) <= 255;
 
     if (preg_match('#^https?://[A-Za-z0-9.-]+(:\d+)?/?$#', $form['site_url']) !== 1) {
-        $errors['site_url'] = 'Enter the address without a folder, for example https://tahanap.infinityfreeapp.com';
+        $errors['site_url'] = 'Enter the address without a folder, for example '.hostText('site_url_example');
     }
     foreach (['db_host' => 'the MySQL hostname', 'db_name' => 'the database name', 'db_user' => 'the MySQL username', 'admin_name' => 'a name'] as $field => $label) {
         if ($form[$field] === '') {
@@ -125,10 +135,10 @@ function formErrors(array $form): array
         }
     }
     if ($form['db_host'] !== '' && preg_match('/^[A-Za-z0-9.-]+(:\d{1,5})?$/', $form['db_host']) !== 1) {
-        $errors['db_host'] = 'Copy only the hostname, for example sql123.infinityfree.com';
+        $errors['db_host'] = hostText('db_host_error');
     }
     if ($form['db_name'] !== '' && preg_match('/^[A-Za-z0-9_$-]{1,64}$/', $form['db_name']) !== 1) {
-        $errors['db_name'] = 'Copy the full database name, for example if0_12345678_tahanap';
+        $errors['db_name'] = hostText('db_name_error');
     }
     if (mb_strlen($form['admin_name']) > 255) {
         $errors['admin_name'] = 'Use a shorter name.';
@@ -151,7 +161,7 @@ function formErrors(array $form): array
             $errors['mail_host'] = 'Enter the mail server, for example smtp.gmail.com';
         }
         if (! ctype_digit($form['mail_port']) || (int) $form['mail_port'] < 1 || (int) $form['mail_port'] > 65535) {
-            $errors['mail_port'] = 'Enter a port number. InfinityFree allows only 587.';
+            $errors['mail_port'] = hostText('mail_port_error');
         }
         if ($form['mail_user'] === '') {
             $errors['mail_user'] = 'Enter the username of the email account.';
@@ -260,9 +270,9 @@ function connect(array $settings): PDO
         );
     } catch (PDOException $exception) {
         throw match ((int) $exception->getCode()) {
-            1045 => new SetupProblem('db_password', 'The database refused this username and password. On InfinityFree the password is your hosting account password, not the one for the client area.'),
-            1044, 1049 => new SetupProblem('db_name', 'This database does not exist, or this user cannot open it. Create it in the control panel first and copy its full name.'),
-            2002, 2003, 2005, 2006 => new SetupProblem('db_host', 'No database server answered at this hostname. Copy the MySQL hostname from the control panel. It is not “localhost”.'),
+            1045 => new SetupProblem('db_password', hostText('db_password_refused')),
+            1044, 1049 => new SetupProblem('db_name', hostText('db_name_refused')),
+            2002, 2003, 2005, 2006 => new SetupProblem('db_host', hostText('db_host_unreachable')),
             default => new SetupProblem('db_host', 'The database could not be opened: '.$exception->getMessage()),
         };
     }
@@ -338,7 +348,7 @@ function sendTestEmail(array $settings, string $to): void
 
         throw $isLogin
             ? new SetupProblem('mail_password', 'The mail server refused this username and password. For Gmail, use an app password, not your normal password.')
-            : new SetupProblem('mail_host', 'The test email could not be sent. InfinityFree allows only port 587. You can also choose “Set up emails later”. Details: '.mb_strimwidth($exception->getMessage(), 0, 300, '…'));
+            : new SetupProblem('mail_host', hostText('mail_failed').' Details: '.mb_strimwidth($exception->getMessage(), 0, 300, '…'));
     }
 }
 
@@ -510,6 +520,7 @@ $isUpdate = is_file(ENV_FILE);
 $errors = [];
 $form = [
     'site_url' => (isHttps() ? 'https://' : 'http://').preg_replace('/[^A-Za-z0-9.:-]/', '', $_SERVER['HTTP_HOST'] ?? ''),
+    'db_host' => hostText('db_host'),
     'mail_mode' => 'smtp', 'mail_host' => 'smtp.gmail.com', 'mail_port' => '587', 'add_places' => '1',
 ];
 $done = null;
@@ -686,10 +697,10 @@ $field = function (string $name, string $label, string $hint = '', array $attrib
                     <p class="hint">The database details are in your hosting control panel, under MySQL Databases.</p>
                     <?= $field('site_url', 'Website address', '', ['required' => '', 'inputmode' => 'url']) ?>
                     <div class="pair">
-                        <?= $field('db_host', 'MySQL hostname', 'Looks like sql123.infinityfree.com', ['required' => '']) ?>
-                        <?= $field('db_name', 'Database name', 'Looks like if0_12345678_tahanap', ['required' => '']) ?>
-                        <?= $field('db_user', 'MySQL username', 'Looks like if0_12345678', ['required' => '']) ?>
-                        <?= $field('db_password', 'MySQL password', 'Your hosting account password') ?>
+                        <?= $field('db_host', 'MySQL hostname', hostText('db_host_hint'), ['required' => '']) ?>
+                        <?= $field('db_name', 'Database name', hostText('db_name_hint'), ['required' => '']) ?>
+                        <?= $field('db_user', 'MySQL username', hostText('db_user_hint'), ['required' => '']) ?>
+                        <?= $field('db_password', 'MySQL password', hostText('db_password_hint')) ?>
                     </div>
                 </section>
                 <section class="card">
@@ -710,7 +721,7 @@ $field = function (string $name, string $label, string $hint = '', array $attrib
                     </fieldset>
                     <div class="pair">
                         <?= $field('mail_host', 'Mail server') ?>
-                        <?= $field('mail_port', 'Port', 'InfinityFree allows only 587', ['inputmode' => 'numeric']) ?>
+                        <?= $field('mail_port', 'Port', hostText('mail_port_hint'), ['inputmode' => 'numeric']) ?>
                         <?= $field('mail_user', 'Username', 'For Gmail, the full Gmail address') ?>
                         <?= $field('mail_password', 'Password', 'For Gmail, a 16-letter app password') ?>
                     </div>

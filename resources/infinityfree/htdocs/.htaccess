@@ -7,10 +7,11 @@ DirectoryIndex index.php
 RewriteEngine On
 
 # Uploaded listing photos (this host has no symbolic links)
-RewriteRule ^storage/(.+)$ tahanap/storage/app/public/$1 [END]
+RewriteRule ^storage/(.+)$ tahanap/storage/app/public/$1 [L]
 
 # Private files, and nothing else in the application folder is public
 RewriteRule (^|/)\.ht - [F,L]
+RewriteRule ^tahanap/storage/app/public/ - [L]
 RewriteRule ^tahanap(/|$) - [F,L]
 
 RewriteCond %{HTTP:Authorization} .

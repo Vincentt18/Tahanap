@@ -1,0 +1,112 @@
+TAHANAP ON NAMECHEAP
+====================
+
+YOUR SETUP CODE:  {{CODE}}
+
+Keep this code private. The installer asks for it, so that only you can set up the site.
+
+This package is for Namecheap Shared Hosting with cPanel. The smallest plan is enough to start.
+
+
+1. CONNECT THE DOMAIN AND HTTPS
+-------------------------------
+- Buy the hosting and a domain, and connect the domain to the hosting account.
+- Wait until your address opens with https:// and without a warning. Namecheap adds the free
+  certificate by itself, but this can take a while for a new domain.
+
+
+2. CREATE THE DATABASE
+----------------------
+- Open cPanel, then the page for MySQL databases.
+- Create a database, for example "tahanap".
+- Create a MySQL user with a strong password. Keep the password.
+- Add the user to the database and choose "All Privileges". This step is easy to forget.
+- Copy the full names. cPanel puts your account name in front, like cpaneluser_tahanap.
+
+
+3. UPLOAD THE FILES
+-------------------
+- In cPanel, open "File Manager", then the folder "public_html". If you added the domain later as an
+  extra domain, open the folder of that domain instead.
+- This folder must be only for Tahanap. If it holds another website, stop and use another domain or
+  subdomain.
+- Delete the placeholder page of Namecheap if there is one, such as index.html.
+- Open "Settings" in the File Manager and turn on "Show Hidden Files".
+- Upload the ZIP file from the "zips" folder, and extract it straight into this folder.
+- The folder must now directly contain index.php, install.php, .htaccess, and a folder named tahanap.
+- Delete the uploaded ZIP file.
+
+  If extracting does not work, upload everything INSIDE the "public_html" folder of this package with
+  FTP (FileZilla). There are about {{FILES}} files, so this can take a while.
+
+
+4. CHOOSE THE PHP VERSION
+-------------------------
+- In cPanel, open "Select PHP Version". Choose 8.4 and apply it.
+- Under "Extensions", these must be on: curl, dom, fileinfo, gd, mbstring, and pdo_mysql.
+  If you see nd_pdo_mysql instead of pdo_mysql, that one is fine too. Turn on only one of them.
+
+
+5. GET AN EMAIL PASSWORD (GMAIL)
+--------------------------------
+- Turn on 2-Step Verification in your Google account.
+- Open https://myaccount.google.com/apppasswords and create an app password. Copy the 16 letters.
+- Your normal Gmail password does not work here. Another mail service works too.
+
+
+6. RUN THE INSTALLER
+--------------------
+- Open your website address, starting with https://. The installer opens by itself.
+- Type the setup code, the database details, your admin account, and the email details.
+  The MySQL hostname is localhost.
+- Press "Install Tahanap" once and wait. It saves the settings (.env), creates the tables and the
+  admin, and then deletes itself.
+- If the test email fails on port 587, try port 465. If both fail, choose "Set up emails later" and
+  ask Namecheap support whether your plan can send through smtp.gmail.com.
+- Sign in. Tahanap offers to connect an authenticator app the first time, which is safer. Keep the
+  recovery codes. You can turn it on or off later in your profile, under Security.
+
+
+7. SEND EMAILS AND REMINDERS ON TIME
+------------------------------------
+Without this step, emails and reminders wait until someone opens a page.
+- In cPanel, open "Cron Jobs" and add one that runs every 5 minutes. Namecheap does not allow less.
+- Use this command, with your own address:
+
+    curl -s https://your-domain.com/up > /dev/null 2>&1
+
+
+8. CHECK THE SITE
+-----------------
+- Add a listing with a photo, and make sure that the photo appears.
+- Create a test account, and make sure that the email arrives. Look in the spam folder too.
+
+
+GOOD TO KNOW
+------------
+- No demo accounts or sample listings are in this package.
+- Tahanap does not make automatic backups here. Once a week, sign in as the admin, open "Backup", and
+  download the ZIP file. The dashboard reminds you when it is overdue.
+  Also download tahanap/.env once, and again after you change it. It is not in the ZIP file.
+- If emails stop working, for example after a password change, the admin dashboard shows a warning.
+- To change a setting later, edit tahanap/.env in the File Manager. Keep RUN_TASKS_ON_VISITS=true.
+- If your domain ever loses HTTPS, delete tahanap/storage/framework/https-only.
+
+
+UPDATING LATER
+--------------
+- Download a backup from the admin page first.
+- Build a new package, then upload and extract its ZIP file over the old files. Never delete
+  tahanap/.env or tahanap/storage, because they hold your settings and uploaded photos.
+- Open https://your-domain.com/install.php and type the setup code of the NEW package.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+- "Tahanap needs PHP 8.4.1 or later": do step 4 again.
+- "403 Forbidden": the files are one folder too deep. index.php must be directly in the website folder.
+- "This server is not ready yet": the page lists what is missing and where to turn it on.
+- "This user cannot open it": add the MySQL user to the database with "All Privileges" (step 2).
+- The setup stopped halfway: open the site and try again. Unfinished tables are cleaned up for you.
+- "500 Server Error": open the newest file in tahanap/storage/logs to see the reason. If there is none,
+  look at "Errors" in cPanel.

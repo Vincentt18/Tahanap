@@ -1,18 +1,29 @@
 <?php
 
 /*
- * Builds the InfinityFree package in dist/infinityfree: php resources/infinityfree/build.php
+ * Builds the package for one host in dist, for example: php resources/infinityfree/build.php namecheap
+ * The installer and the other files here are the same for every host. Without a name it builds for InfinityFree.
  */
 
 declare(strict_types=1);
 
 const MAX_CODE_BYTES = 1_000_000;
 const MAX_FILE_BYTES = 10_000_000;
-const MAX_ZIP_SOURCE_BYTES = 16_000_000;
+
+/** The name of the website folder, and how many bytes of files go into one ZIP file. */
+const HOSTS = [
+    'infinityfree' => ['folder' => 'htdocs', 'zip_source_bytes' => 16_000_000],
+    'namecheap' => ['folder' => 'public_html', 'zip_source_bytes' => PHP_INT_MAX],
+];
 
 $root = dirname(__DIR__, 2);
-$dist = $root.'/dist/infinityfree';
-$site = $dist.'/htdocs';
+$host = $argv[1] ?? 'infinityfree';
+isset(HOSTS[$host]) || exit('Choose one of these hosts: '.implode(', ', array_keys(HOSTS))."\n");
+['folder' => $siteFolder, 'zip_source_bytes' => $zipSourceBytes] = HOSTS[$host];
+
+$hostFiles = "{$root}/resources/{$host}";
+$dist = "{$root}/dist/{$host}";
+$site = "{$dist}/{$siteFolder}";
 $app = $site.'/tahanap';
 
 function run(string $command, string $directory): void
@@ -80,6 +91,7 @@ foreach (['apple-touch-icon.png', 'favicon.ico', 'favicon.svg', 'site.webmanifes
 }
 copyFolder(__DIR__.'/htdocs', $site);
 copyFolder(__DIR__.'/tahanap', $app, ['photos.htaccess']);
+copy("{$hostFiles}/host.php", "{$app}/host.php") || exit("host.php could not be copied.\n");
 
 // Each folder needs a file, because ZIP tools and FTP programs skip empty folders.
 foreach (['bootstrap/cache', 'storage/app/private', 'storage/app/public', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs'] as $folder) {
@@ -124,9 +136,9 @@ $groupBytes = 0;
 foreach (filesIn($site) as $path => $file) {
     $isCode = in_array(strtolower($file->getExtension()), ['php', 'js', 'html', 'htm'], true);
     if ($file->getSize() > ($isCode ? MAX_CODE_BYTES : MAX_FILE_BYTES)) {
-        exit("{$path} is too large for InfinityFree, which would delete it.\n");
+        exit("{$path} is too large for free hosting, which would delete it.\n");
     }
-    if ($groupBytes + $file->getSize() > MAX_ZIP_SOURCE_BYTES) {
+    if ($groupBytes + $file->getSize() > $zipSourceBytes) {
         $groups[] = [];
         $groupBytes = 0;
     }
@@ -135,21 +147,21 @@ foreach (filesIn($site) as $path => $file) {
     $fileCount++;
 }
 foreach ($groups as $index => $files) {
-    $zipFile = sprintf('%s/zips/tahanap-%d-of-%d.zip', $dist, $index + 1, count($groups));
+    $zipFile = $dist.'/zips/'.(count($groups) === 1 ? 'tahanap.zip' : sprintf('tahanap-%d-of-%d.zip', $index + 1, count($groups)));
     $zip = new ZipArchive;
     $zip->open($zipFile, ZipArchive::CREATE | ZipArchive::EXCL) === true || exit("{$zipFile} could not be created.\n");
     foreach ($files as $path => $file) {
         $zip->addFile($file, $path);
     }
     $zip->close() || exit("{$zipFile} could not be written.\n");
-    filesize($zipFile) < MAX_FILE_BYTES || exit("{$zipFile} is larger than the upload limit. Lower MAX_ZIP_SOURCE_BYTES.\n");
+    $zipSourceBytes === PHP_INT_MAX || filesize($zipFile) < MAX_FILE_BYTES || exit("{$zipFile} is larger than the upload limit. Lower zip_source_bytes.\n");
 }
 
-$guide = strtr((string) file_get_contents(__DIR__.'/START-HERE.txt'), [
+$guide = strtr((string) file_get_contents("{$hostFiles}/START-HERE.txt"), [
     '{{CODE}}' => implode('-', str_split($code, 4)),
     '{{ZIPS}}' => (string) count($groups),
     '{{FILES}}' => number_format($fileCount),
 ]);
 file_put_contents("{$dist}/START-HERE.txt", str_replace("\n", "\r\n", str_replace("\r\n", "\n", $guide)));
 
-echo "Done: {$fileCount} files in dist/infinityfree/htdocs, and ".count($groups)." ZIP files in dist/infinityfree/zips.\n";
+echo "Done: {$fileCount} files in dist/{$host}/{$siteFolder}, and ".count($groups)." ZIP file(s) in dist/{$host}/zips.\n";

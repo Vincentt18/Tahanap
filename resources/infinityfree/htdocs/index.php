@@ -5,6 +5,14 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// Old PHP versions cannot even read the installer, so this has to be said here.
+if (PHP_VERSION_ID < 80401) {
+    http_response_code(503);
+    echo 'Tahanap needs PHP 8.4.1 or later, but this server uses PHP '.PHP_VERSION.'. Choose PHP 8.4 in your hosting control panel, then open this page again.';
+
+    exit;
+}
+
 $folder = __DIR__.'/tahanap';
 
 if (! is_file($folder.'/.env')) {
