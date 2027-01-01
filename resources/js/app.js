@@ -1,9 +1,12 @@
 
 
 import Alpine from 'alpinejs';
+import helpAssistant from './help-assistant';
 import { translate } from './translate';
 
 window.Alpine = Alpine;
+
+Alpine.data('helpAssistant', helpAssistant);
 
 /**
  * Listing photos: tap one to see it in full, then move with buttons, arrow keys, or a swipe.

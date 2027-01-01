@@ -36,7 +36,7 @@
         </main>
 
         <footer class="border-t border-line bg-paper">
-            <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-7 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 pb-20 pt-7 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-24 lg:px-8">
                 <p><span class="font-semibold text-brand">{{ __('Tahanap.') }}</span> {{ __('Hanap-tahanan, malapit lang.') }}</p>
                 <nav aria-label="{{ __('More information') }}" class="flex flex-wrap gap-x-5 gap-y-2">
                     @foreach (['terms' => __('Terms of Use'), 'privacy' => __('Privacy Notice'), 'contact' => __('Contact us')] as $routeName => $label)
@@ -47,6 +47,7 @@
             </div>
         </footer>
         <x-bottom-nav />
+        <x-help-assistant />
         @include('layouts.js-translations')
     </body>
 </html>

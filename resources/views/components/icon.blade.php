@@ -31,6 +31,7 @@
     'arrow-left' => 'M20 12H4m7-7-7 7 7 7',
     'arrow-right' => 'M4 12h16m-7-7 7 7-7 7',
     'download' => 'M12 4v11m-4.500-4.500L12 15l4.500-4.500M4.500 19.500h15',
+    'help' => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.600 9.700a2.500 2.500 0 1 1 3.600 2.200c-.800.400-1.200.900-1.200 1.700M12 16.700h.01',
     'close' => 'M6 6l12 12M18 6L6 18',
 ])
 <svg {{ $attributes->merge(['class' => 'h-5 w-5 shrink-0']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $name === 'more' ? 3 : 1.9 }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $paths[$name] }}" /></svg>

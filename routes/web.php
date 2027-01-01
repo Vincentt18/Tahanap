@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\VisitDisagreementController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\ConversationReportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HelpAssistantController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryConversationController;
 use App\Http\Controllers\Landlord\EngagementController;
@@ -58,6 +59,7 @@ Route::delete('/compare/{listing}', [ComparisonController::class, 'destroy'])->n
 Route::view('/privacy', 'privacy')->name('privacy');
 Route::view('/terms', 'terms')->name('terms');
 Route::view('/contact', 'contact')->name('contact');
+Route::get('/help-assistant', HelpAssistantController::class)->name('help-assistant');
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::post('/language', LanguageController::class)->name('language.update');

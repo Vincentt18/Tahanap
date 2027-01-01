@@ -14,7 +14,7 @@
     </head>
     <body class="font-sans antialiased">
         <a href="#main-content" class="sr-only z-50 rounded-xl bg-white p-3 text-brand focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-gold">{{ __('Skip to content') }}</a>
-        <div class="min-h-screen bg-cream pb-16 text-ink sm:pb-0 {{ $hasSideMenu ? 'lg:pl-64' : '' }}">
+        <div class="min-h-screen bg-cream pb-32 text-ink sm:pb-20 {{ $hasSideMenu ? 'lg:pl-64' : '' }}">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
@@ -32,6 +32,7 @@
             </main>
         </div>
         <x-bottom-nav />
+        <x-help-assistant />
         @include('layouts.js-translations')
     </body>
 </html>

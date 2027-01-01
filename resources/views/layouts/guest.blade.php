@@ -14,7 +14,7 @@
     </head>
     <body class="bg-cream font-sans text-ink antialiased">
         <div class="min-h-screen {{ $hasPhoto ? 'lg:grid lg:grid-cols-2' : '' }}">
-            <div class="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-6">
+            <div class="flex min-h-screen flex-col items-center justify-center px-4 pb-20 pt-10 sm:px-6">
                 <x-logo href="/" class="mb-8 text-2xl" />
 
                 <div class="w-full max-w-md rounded-2xl border border-line bg-white px-6 py-8 shadow-sm sm:px-9">
@@ -39,6 +39,7 @@
                 </aside>
             @endif
         </div>
+        <x-help-assistant :has-bottom-nav="false" />
         @include('layouts.js-translations')
     </body>
 </html>
